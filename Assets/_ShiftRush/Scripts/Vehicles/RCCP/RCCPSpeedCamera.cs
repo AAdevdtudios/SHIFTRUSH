@@ -25,6 +25,8 @@ namespace ShiftRush.Vehicles
         {
             rig = GetComponent<RCCP_Camera>();
             if (speedFeel == null) speedFeel = GetComponent<SpeedFeel>();
+            // Look back (a hard cut, not RCC's swing) and the rear-view mirror.
+            if (GetComponent<RearViews>() == null) gameObject.AddComponent<RearViews>();
         }
 
         void LateUpdate()

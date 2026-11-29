@@ -28152,7 +28152,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3871381197874642278, guid: c79a70d21c1337149a8e979e342516bb, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 481.52646
+      value: 485.07
       objectReference: {fileID: 0}
     - target: {fileID: 3871381197874642278, guid: c79a70d21c1337149a8e979e342516bb, type: 3}
       propertyPath: m_LocalPosition.y
@@ -28160,7 +28160,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3871381197874642278, guid: c79a70d21c1337149a8e979e342516bb, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -200.7
+      value: -203.43
       objectReference: {fileID: 0}
     - target: {fileID: 3871381197874642278, guid: c79a70d21c1337149a8e979e342516bb, type: 3}
       propertyPath: m_LocalRotation.w
@@ -201315,6 +201315,41 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8651940460770287916, guid: 82b4c1724509116458cdc753552582c9, type: 3}
   m_PrefabInstance: {fileID: 817649334}
   m_PrefabAsset: {fileID: 0}
+--- !u!21 &820300172
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Hidden/Internal-Colored
+  m_Shader: {fileID: 69, guid: 0000000000000000e000000000000000, type: 0}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Cull: 0
+    - _DstBlend: 10
+    - _SrcBlend: 5
+    - _ZBias: 0
+    - _ZTest: 8
+    - _ZWrite: 0
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!1001 &820446636
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -527859,7 +527894,7 @@ MonoBehaviour:
     linkTarget: 0
   splineType: 3
   componentMode: 2
-  renderMaterial: {fileID: 0}
+  renderMaterial: {fileID: 820300172}
   noises: []
   lineRenderCamera: {fileID: 0}
   color: {r: 1, g: 0.25, b: 0.85, a: 1}

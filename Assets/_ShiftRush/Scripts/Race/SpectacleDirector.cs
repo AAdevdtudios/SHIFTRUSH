@@ -8,7 +8,7 @@ namespace ShiftRush.Race
 {
     /// <summary>
     /// The show around the race, timed to race moments so it lands as drama, not noise:
-    /// - All race: the Channel 13 news chopper shadows whoever's leading, searchlight cone on them, rotors chopping.
+    /// - All race: the Channel 13 news chopper shadows whoever's leading, rotors chopping.
     ///   On police episodes the police chopper joins and sits on the player.
     /// - Final lap: an air-show formation (gold lead, four wingmen) comes in head-on low over the road ahead of the
     ///   player trailing magenta, cyan, white and gold smoke, booms overhead, then bomb-bursts apart. Every story
@@ -16,7 +16,7 @@ namespace ShiftRush.Race
     /// - Background: hot-air balloons, fan zones at the big corners (<see cref="FanZones"/>), checkpoint arches and
     ///   corner furniture (<see cref="TrackDressing"/>), the driving line (<see cref="DrivingLine"/>) and, on the
     ///   tracks that have one, the giant (<see cref="GiantMech"/>).
-    /// Cheap by design: a handful of low-poly models, no colliders, trails instead of particles, two spot lights.
+    /// Cheap by design: a handful of low-poly models, no colliders, trails instead of particles, no extra lights.
     /// Spawns itself in any race scene; aircraft come from Resources/SR_Spectacle.
     /// </summary>
     public class SpectacleDirector : MonoBehaviour
@@ -300,12 +300,11 @@ namespace ShiftRush.Race
 
         // ------------------------------------------------------------------ choppers
 
-        /// <summary>A helicopter that shadows a car: smooth, banking into its turns, rotors spinning, a searchlight
-        /// with a soft beam cone on the car, and the chop of its blades.</summary>
+        /// <summary>A helicopter that shadows a car: smooth, banking into its turns, rotors spinning, and the chop of
+        /// its blades. No searchlight.</summary>
         class Chopper
         {
-            Transform root, main, tail, beamRoot;
-            Light spot;
+            Transform root, main, tail;
             Vector3 vel;
             float bank;
 
@@ -323,16 +322,6 @@ namespace ShiftRush.Race
                     if (t.name == "Propeller" || t.name == "Propellers") c.main = t;
                     else if (t.name == "SmallPropeller" || t.name == "RearPropeller") c.tail = t;
                 }
-                // Searchlight under the nose, aimed each frame at the car.
-                c.beamRoot = new GameObject("Searchlight").transform;
-                c.beamRoot.SetParent(c.root, false);
-                c.beamRoot.localPosition = new Vector3(0f, -1.2f, 2f);
-                c.spot = c.beamRoot.gameObject.AddComponent<Light>();
-                c.spot.type = LightType.Spot; c.spot.color = light; c.spot.intensity = police ? 40f : 30f;
-                c.spot.range = 90f; c.spot.spotAngle = 22f; c.spot.innerSpotAngle = 10f; c.spot.shadows = LightShadows.None;
-                // The visible beam only on the news chopper: the police one flies so close to the camera that its
-                // cone would wash over the screen. Its light still lands on the road.
-                if (!police) Cone(light).SetParent(c.beamRoot, false);
                 // Start out of shot, behind and above.
                 var cam = Camera.main;
                 c.root.position = (cam != null ? cam.transform.position : Vector3.zero) + new Vector3(0f, 80f, -120f);
@@ -362,36 +351,6 @@ namespace ShiftRush.Race
                 root.rotation = Quaternion.Slerp(root.rotation, face * Quaternion.Euler(pitch, 0f, bank), dt * 3f);
                 if (main != null) main.Rotate(0f, 1500f * dt, 0f, Space.Self);
                 if (tail != null) tail.Rotate(2400f * dt, 0f, 0f, Space.Self);
-                if (beamRoot != null) beamRoot.rotation = Quaternion.LookRotation(car.position - beamRoot.position, Vector3.up);
-            }
-
-            /// <summary>A soft additive cone along the searchlight beam: reads as light in the air, costs a draw call.</summary>
-            static Transform Cone(Color c)
-            {
-                var go = new GameObject("Beam");
-                var mf = go.AddComponent<MeshFilter>(); mf.sharedMesh = ConeMesh();
-                var mr = go.AddComponent<MeshRenderer>();
-                var mat = new Material(SmokeMaterial()) { name = "Beam" };
-                mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One); // additive glow
-                mat.color = new Color(c.r, c.g, c.b, 0.025f); // a hint in daylight, a beam at dusk
-                mr.sharedMaterial = mat;
-                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                go.transform.localScale = new Vector3(1f, 1f, 1f);
-                return go.transform;
-            }
-
-            static Mesh cone;
-            static Mesh ConeMesh()
-            {
-                if (cone != null) return cone;
-                const int seg = 20; const float len = 45f, radius = 8.5f;
-                var v = new List<Vector3> { Vector3.zero };
-                var tris = new List<int>();
-                for (int i = 0; i <= seg; i++) { float a = i / (float)seg * Mathf.PI * 2f; v.Add(new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, len)); }
-                for (int i = 1; i <= seg; i++) { tris.Add(0); tris.Add(i); tris.Add(i + 1); tris.Add(0); tris.Add(i + 1); tris.Add(i); }
-                cone = new Mesh { name = "Searchlight Beam" };
-                cone.SetVertices(v); cone.SetTriangles(tris, 0); cone.RecalculateBounds();
-                return cone;
             }
 
             static AudioClip chop;

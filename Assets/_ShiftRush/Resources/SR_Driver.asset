@@ -12780,3 +12780,78 @@ MonoBehaviour:
     swatch: {r: 0.5241797, g: 0.31837592, b: 0.2927008, a: 1}
     tag: 0
     price: 200
+  - id: f_loose_helmet_02_1
+    displayName: HELMET 02
+    body: 1
+    slot: 12
+    style: F_LOOSE_HELMET_02
+    colour: 1
+    part: 
+    icon: {fileID: 21300000, guid: bd098189b69e7402c91dbfbed7231137, type: 3}
+    prefab: {fileID: 0}
+    mesh: {fileID: 4300000, guid: d3518b026b1eb440d8425ef07229a474, type: 2}
+    clearMask: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    swatch: {r: 0.18721212, g: 0.15479815, b: 0.15590934, a: 1}
+    tag: 0
+    price: 900
+  - id: f_loose_helmet_02_2
+    displayName: HELMET 02
+    body: 1
+    slot: 12
+    style: F_LOOSE_HELMET_02
+    colour: 2
+    part: 
+    icon: {fileID: 21300000, guid: 18a348c20db214f37bddd33c0b4676b2, type: 3}
+    prefab: {fileID: 0}
+    mesh: {fileID: 4300000, guid: 60b438877fadf44b28affac43c96b344, type: 2}
+    clearMask: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    swatch: {r: 0.26178172, g: 0.18748453, b: 0.14576907, a: 1}
+    tag: 0
+    price: 900
+  - id: f_loose_helmet_02_3
+    displayName: HELMET 02
+    body: 1
+    slot: 12
+    style: F_LOOSE_HELMET_02
+    colour: 3
+    part: 
+    icon: {fileID: 21300000, guid: 118267736bd18406c851d5d88a1dba99, type: 3}
+    prefab: {fileID: 0}
+    mesh: {fileID: 4300000, guid: d264bf191fe7949b2b1b774047769756, type: 2}
+    clearMask: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    swatch: {r: 0.15646744, g: 0.14425094, b: 0.18226242, a: 1}
+    tag: 0
+    price: 900
+  - id: f_loose_helmet_02_4
+    displayName: HELMET 02
+    body: 1
+    slot: 12
+    style: F_LOOSE_HELMET_02
+    colour: 4
+    part: 
+    icon: {fileID: 21300000, guid: 4c4b9b0ae1494413eb714d884d45d583, type: 3}
+    prefab: {fileID: 0}
+    mesh: {fileID: 4300000, guid: 84c27f4252b124fd5b58dfb625fdfcea, type: 2}
+    clearMask: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    swatch: {r: 0.24322861, g: 0.14822732, b: 0.14776558, a: 1}
+    tag: 0
+    price: 900
+  - id: f_loose_helmet_02_5
+    displayName: HELMET 02
+    body: 1
+    slot: 12
+    style: F_LOOSE_HELMET_02
+    colour: 5
+    part: 
+    icon: {fileID: 21300000, guid: 2a1ee4d358d30453aa3041f22314697d, type: 3}
+    prefab: {fileID: 0}
+    mesh: {fileID: 4300000, guid: 047a9bcc509484792a3ee8531bae5aaf, type: 2}
+    clearMask: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    swatch: {r: 0.36869222, g: 0.16927025, b: 0.11252627, a: 1}
+    tag: 0
+    price: 900

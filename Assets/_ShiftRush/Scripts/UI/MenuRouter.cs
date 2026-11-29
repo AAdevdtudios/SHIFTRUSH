@@ -76,11 +76,23 @@ namespace ShiftRush.UI
             ShiftRush.Core.SceneLoader.LoadTrack(track);
         }
 
-        /// <summary>The practice yard: no race, no rules, every move to play with.</summary>
+        /// <summary>
+        /// Free Roam is coming soon: a world to explore, travelling from place to place (by road, and by ship).
+        /// Until then the tile says so and pressing it posts a teaser to the Feed instead of loading anything.
+        /// The practice yard is still there for testing: hold Shift while pressing it.
+        /// </summary>
         public void FreeRoam()
         {
-            ShiftRush.Core.SceneLoader.Load("MovesLab", "Free Roam", "THE YARD  //  NO CAMERAS, NO RULES",
-                "Q and E roll you sideways. Hold Space through a corner to drift, let go to boost.");
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.shiftKey.isPressed)
+            {
+                ShiftRush.Core.SceneLoader.Load("MovesLab", "Free Roam", "THE YARD  //  NO CAMERAS, NO RULES",
+                    "Q and E roll you sideways. Hold Space through a corner to drift, let go to boost.");
+                return;
+            }
+            MenuSounds.Back();
+            var feed = FindFirstObjectByType<TheFeed>();
+            if (feed != null) feed.PostSystem("FREE ROAM is coming soon. The whole map, every district, town to town, even by ship.");
         }
 
         public void OpenCredits()

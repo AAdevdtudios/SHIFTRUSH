@@ -20,6 +20,10 @@ namespace ShiftRush.Core
         public const string TutorialKey = "SR_Tutorial";
         public const string ToonLookKey = "SR_ToonLook";
         public const string DrivingLineKey = "SR_DrivingLine";
+        public const string MirrorKey = "SR_Mirror";
+
+        /// <summary>The rear-view mirror strip at the top of the screen in races.</summary>
+        public static bool Mirror { get { return GetSwitch(MirrorKey, true); } }
 
         /// <summary>The chevron driving line painted on the road ahead (cyan go, amber ease, magenta brake).</summary>
         public static bool DrivingLine { get { return GetSwitch(DrivingLineKey, true); } }

@@ -45,6 +45,7 @@ namespace ShiftRush.Race
         float driftSince;
         const float RollGap = 4f; // seconds between a rival's own rolls
         float raceStartedAt;
+        float dodgeRoll; // how good this rival is at reading a strike circle
 
         public void Init(RaceManager race, RaceManager.Racer me, RivalField.Rival profile, RivalField field, float startLane)
         {
@@ -55,6 +56,7 @@ namespace ShiftRush.Race
             tank = vehicle as INitroTank;
             reset = GetComponent<VehicleReset>();
             lane = startLane;
+            dodgeRoll = Random.value;
             // Each rival keeps to its own part of the road, so they don't all queue on the centreline.
             baseLane = Mathf.Clamp(startLane * 0.5f + Random.Range(-2f, 2f), -5f, 5f);
             foreach (var r in FindObjectsByType<ShiftRamp>(FindObjectsSortMode.None)) ramps.Add(r.transform);
@@ -117,6 +119,9 @@ namespace ShiftRush.Race
             {
                 float laneTarget = Avoid(p, ref vLimit);
                 if (!float.IsNaN(wantLane)) laneTarget = wantLane;
+                // An air-strike circle on the road ahead: the sharper drivers steer round it.
+                float dodge = Skills.Tornado.DodgeLane(d, lane, line.halfWidth, line.length);
+                if (!float.IsNaN(dodge) && profile.driftSkill + 0.35f > dodgeRoll) laneTarget = dodge;
                 lane = Mathf.MoveTowards(lane, laneTarget, dt * 3.5f);
                 float td = d + look;
                 int ti = line.IndexAt(td);

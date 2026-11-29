@@ -45,6 +45,9 @@ namespace ShiftRush.Race
         public float Bust { get; private set; }
         public static PoliceChase Current { get; private set; }
 
+        /// <summary>The Scrambler skill: the bust meter back to empty.</summary>
+        public void ClearBust() { Bust = 0f; }
+
         RaceManager race;
         readonly List<Cop> cops = new List<Cop>();
         Image fill;

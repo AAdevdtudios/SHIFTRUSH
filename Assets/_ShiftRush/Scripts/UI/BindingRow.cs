@@ -74,11 +74,25 @@ namespace ShiftRush.UI
             else if (keyLabel != null) keyLabel.text = text;
         }
 
+        bool Skill { get { return ShiftRush.Race.Skills.SkillControls.Owns(actionName); } }
+
+        InputAction Action()
+        {
+            if (Skill) return ShiftRush.Race.Skills.SkillControls.Asset.FindAction(actionName);
+            return ControlBindings.Asset != null ? ControlBindings.Asset.FindAction(actionName) : null;
+        }
+
+        int Index(InputAction action)
+        {
+            return Skill ? ShiftRush.Race.Skills.SkillControls.PrimaryBinding(action) : ControlBindings.FindKeyboardBinding(action, composite, part);
+        }
+
         public void Refresh()
         {
-            var action = ControlBindings.Asset != null ? ControlBindings.Asset.FindAction(actionName) : null;
-            int i = ControlBindings.FindKeyboardBinding(action, composite, part);
+            var action = Action();
+            int i = Index(action);
             if (i < 0) { Show("—"); return; }
+            if (Skill) { Show(ShiftRush.Race.Skills.SkillControls.Label(actionName)); return; }
             string shown = action.GetBindingDisplayString(i, InputBinding.DisplayStringOptions.DontIncludeInteractions);
             Show(string.IsNullOrEmpty(shown) ? "UNBOUND" : shown.ToUpperInvariant());
         }
@@ -87,24 +101,26 @@ namespace ShiftRush.UI
         public void StartRebind()
         {
             if (operation != null) return;
-            var asset = ControlBindings.Asset;
-            var action = asset != null ? asset.FindAction(actionName) : null;
-            int i = ControlBindings.FindKeyboardBinding(action, composite, part);
+            var action = Action();
+            int i = Index(action);
             if (i < 0) return;
 
             bool wasEnabled = action.enabled;
             action.Disable();
-            Show("PRESS A KEY");
+            Show(Skill ? "PRESS A KEY OR CLICK" : "PRESS A KEY");
             MenuSounds.Tick();
 
             listening++;
-            operation = action.PerformInteractiveRebinding(i)
+            var op = action.PerformInteractiveRebinding(i)
                 .WithControlsHavingToMatchPath("<Keyboard>")
                 .WithCancelingThrough("<Keyboard>/escape")
-                .WithControlsExcluding("<Mouse>")
-                .OnMatchWaitForAnother(0.08f)
-                .OnComplete(op => Finish(action, wasEnabled, true))
-                .OnCancel(op => Finish(action, wasEnabled, false))
+                .OnMatchWaitForAnother(0.08f);
+            // Skill buttons may sit on a mouse button (the defaults do); everything else stays on the keyboard.
+            if (Skill) op = op.WithControlsHavingToMatchPath("<Mouse>").WithControlsExcluding("<Mouse>/position").WithControlsExcluding("<Mouse>/delta").WithControlsExcluding("<Mouse>/scroll").WithControlsExcluding("<Pointer>/position");
+            else op = op.WithControlsExcluding("<Mouse>");
+            operation = op
+                .OnComplete(o => Finish(action, wasEnabled, true))
+                .OnCancel(o => Finish(action, wasEnabled, false))
                 .Start();
         }
 
@@ -115,7 +131,7 @@ namespace ShiftRush.UI
             listening = Mathf.Max(0, listening - 1);
             lastFinishFrame = Time.frameCount;
             if (wasEnabled) action.Enable();
-            if (changed) { ControlBindings.Save(); MenuSounds.Select(); }
+            if (changed) { if (Skill) ShiftRush.Race.Skills.SkillControls.Save(); else ControlBindings.Save(); MenuSounds.Select(); }
             else MenuSounds.Back();
             Refresh();
         }

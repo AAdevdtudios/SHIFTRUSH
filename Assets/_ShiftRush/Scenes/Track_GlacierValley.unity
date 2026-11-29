@@ -85976,23 +85976,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2300252221041356107, guid: ec19095fa5e82f54d950b639893b4c42, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -3.8701904
+      value: -3.8701906
       objectReference: {fileID: 0}
     - target: {fileID: 2300252221041356107, guid: ec19095fa5e82f54d950b639893b4c42, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.98112416
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2300252221041356107, guid: ec19095fa5e82f54d950b639893b4c42, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.08084157
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2300252221041356107, guid: ec19095fa5e82f54d950b639893b4c42, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.17507984
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2300252221041356107, guid: ec19095fa5e82f54d950b639893b4c42, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.01439103
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2300252221041356107, guid: ec19095fa5e82f54d950b639893b4c42, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -142422,6 +142422,41 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!21 &740300008
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Hidden/Internal-Colored
+  m_Shader: {fileID: 69, guid: 0000000000000000e000000000000000, type: 0}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Cull: 0
+    - _DstBlend: 10
+    - _SrcBlend: 5
+    - _ZBias: 0
+    - _ZTest: 8
+    - _ZWrite: 0
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!43 &740500119
 Mesh:
   m_ObjectHideFlags: 0
@@ -311737,7 +311772,7 @@ MonoBehaviour:
     linkTarget: 0
   splineType: 3
   componentMode: 2
-  renderMaterial: {fileID: 0}
+  renderMaterial: {fileID: 740300008}
   noises: []
   lineRenderCamera: {fileID: 0}
   color: {r: 1, g: 0.25, b: 0.85, a: 1}
@@ -376633,6 +376668,10 @@ PrefabInstance:
     - target: {fileID: 618919482974570354, guid: f7cef4fc8817248b58bee806fb810876, type: 3}
       propertyPath: m_Name
       value: Car_Zephyr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7098472344259326400, guid: f7cef4fc8817248b58bee806fb810876, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 7444688673250302358, guid: f7cef4fc8817248b58bee806fb810876, type: 3}
       propertyPath: m_LocalPosition.x

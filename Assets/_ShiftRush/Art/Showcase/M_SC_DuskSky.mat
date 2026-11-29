@@ -12,17 +12,22 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _C1_ATMOSPHERE2_ON
   - _CELESTIAL_ON
-  - _CLOUDS2_ON
+  - _CLOUD2_HIGHLIGHTS_ON
   - _CLOUDS_ON
-  - _TWO_COLOR_MODE
+  - _CLOUD_HIGHLIGHTS_ON
+  - _GODRAYS_ROTATE_WITH_CAMERA
   m_InvalidKeywords:
   - _ATMOSPHERE_ON
+  - _C1_ATMOSPHERE_ON
   - _C1_ATMOSPHERE_PHASE_ON
+  - _C1_GLOW_ON
   - _C1_INNER_GLOW_ON
   - _C2_GLOW_ON
   - _C2_INNER_GLOW_ON
   - _CLOUD_FOG_ON
+  - _GLOW_ON
   - _INNER_GLOW_ON
   - _SUNSHAFTS_ON
   m_LightmapFlags: 4

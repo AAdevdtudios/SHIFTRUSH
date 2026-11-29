@@ -47,6 +47,7 @@ namespace ShiftRush.Vehicles
         Bounds local;
         float t = -1f, duration, vy, g, pushSpeed, fwdSpeed, rollAngle, strength;
         int side, chain;
+        bool flip;
         Vector3 fwdDir, pushDir;
         GameObject attacker;
         HashSet<Rigidbody> hitSet;
@@ -58,10 +59,20 @@ namespace ShiftRush.Vehicles
         /// </summary>
         public static bool Hit(Rigidbody target, Vector3 pushDir, float strength, GameObject attacker, int chain, HashSet<Rigidbody> hitSet)
         {
+            return Hit(target, pushDir, strength, attacker, chain, hitSet, false);
+        }
+
+        /// <summary>
+        /// As above. tumble false (the Q / E roll knock): a hard shove along pushDir with the wheels kept on the road,
+        /// no lift and no flip. tumble true (a wreck): the full thrown barrel roll.
+        /// </summary>
+        public static bool Hit(Rigidbody target, Vector3 pushDir, float strength, GameObject attacker, int chain, HashSet<Rigidbody> hitSet, bool tumble)
+        {
             if (target == null) return false;
             var k = target.GetComponent<KnockTumble>();
             if (k == null) k = target.gameObject.AddComponent<KnockTumble>();
             if (k.Tumbling) return false;
+            k.flip = tumble;
             k.Begin(pushDir, strength, attacker, chain, hitSet);
             return true;
         }
@@ -90,7 +101,8 @@ namespace ShiftRush.Vehicles
 
             float k01 = Mathf.InverseLerp(0.3f, 2f, strength);
             duration = tumbleTime * Mathf.Lerp(0.75f, 1.2f, k01);
-            float h = liftMeters * Mathf.Lerp(0.3f, 1.6f, k01);
+            if (!flip) duration *= 0.7f; // a shove is quicker than a throw
+            float h = !flip ? 0f : liftMeters * Mathf.Lerp(0.3f, 1.6f, k01);
             vy = 4f * h / duration;
             g = 8f * h / (duration * duration);
             pushSpeed = pushMeters * strength / duration;
@@ -102,6 +114,13 @@ namespace ShiftRush.Vehicles
 
             float damage = baseDamage * strength * Mathf.Pow(chainFactor, chain - 1);
             if (Knocked != null) Knocked(attacker, gameObject, damage, chain);
+            if (!flip && IsPlayerCar(gameObject)) CameraFX.SpeedFeel.Jolt(Mathf.Clamp01(0.5f + 0.25f * strength));
+        }
+
+        static bool IsPlayerCar(GameObject go)
+        {
+            var m = go.GetComponent<GripMoves>();
+            return m != null && m.IsPlayer;
         }
 
         void FixedUpdate()
@@ -110,6 +129,18 @@ namespace ShiftRush.Vehicles
             float dt = Time.fixedDeltaTime;
             t += dt;
             float k = Mathf.Clamp01(t / duration);
+            if (!flip)
+            {
+                // Shove: thrown sideways hard at first then easing off, wheels stay down, gravity and the car's
+                // own rotation untouched so it just slides out of the lane.
+                Vector3 v = body.linearVelocity;
+                Vector3 across = pushDir * (pushSpeed * 2f * (1f - k));
+                Vector3 keep = v - pushDir * Vector3.Dot(v, pushDir);
+                body.linearVelocity = keep + across;
+                if (chain < maxChain && k < 0.6f) Chain();
+                if (k >= 1f) { t = -1f; var st = GetComponent<KnockStabilizer>(); if (st == null) st = gameObject.AddComponent<KnockStabilizer>(); st.duration = 0.5f; st.Kick(); }
+                return;
+            }
             body.useGravity = false;
             if (air != null) air.enabled = false;
 
@@ -145,7 +176,7 @@ namespace ShiftRush.Vehicles
                 Vector3 away = Vector3.ProjectOnPlane(rb.worldCenterOfMass - centre, Vector3.up);
                 Vector3 push = (pushDir + (away.sqrMagnitude > 0.01f ? away.normalized : Vector3.zero)).normalized;
                 float s = strength * chainFactor * Mathf.Clamp(body.mass / Mathf.Max(1f, rb.mass), 0.5f, 1.5f);
-                Hit(rb, push, s, attacker, chain + 1, hitSet);
+                Hit(rb, push, s, attacker, chain + 1, hitSet, flip);
                 if (chain + 1 >= maxChain) return;
             }
         }

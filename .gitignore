@@ -206,3 +206,26 @@ docs/comic/intro_[0-9]*.png
 # Mega City (paid, Asset Store)
 /[Aa]ssets/JC_LP_MegaCity/
 /[Aa]ssets/JC_LP_MegaCity.meta
+
+# Third-party packs (store licences, keep out of the public repo)
+/Assets/MasterStylizedProjectiles/
+/Assets/MasterStylizedProjectiles.meta
+/Assets/CaptainCatSparrow/
+/Assets/CaptainCatSparrow.meta
+/Assets/Vefects/
+/Assets/Vefects.meta
+/Assets/MasterStylizedFX/
+/Assets/MasterStylizedFX.meta
+/Assets/OccaSoftware/
+/Assets/OccaSoftware.meta
+/Assets/VFX_Klaus/
+/Assets/VFX_Klaus.meta
+/Assets/SineVFX/
+/Assets/SineVFX.meta
+
+# Unity scene recovery backups
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+
+# Test screenshots from tuning sessions (docs/media and docs/comic stay tracked)
+/docs/*.png

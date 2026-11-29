@@ -157,7 +157,7 @@ namespace ShiftRush.EditorTools
                 ("STORY", "ACT 1 · THE CASE BOARD", 276, 128, false, false, null, router.OpenStory, false),
                 ("QUICK RACE", "LAST TRACK", 228, 112, false, false, null, router.QuickRace, false),
                 ("GARAGE", "YOUR CARS", 190, 112, false, false, null, router.OpenGarage, false),
-                ("FREE ROAM", "NO RULES", 200, 112, false, false, null, router.FreeRoam, false),
+                ("FREE ROAM", "COMING SOON", 200, 112, false, false, null, router.FreeRoam, false),
                 ("SETTINGS", null, 168, 40, true, false, null, router.OpenSettings, false),
                 ("CREDITS", null, 168, 40, true, false, null, router.OpenCredits, false),
                 ("QUIT", null, 168, 40, true, false, null, router.AskQuit, true),

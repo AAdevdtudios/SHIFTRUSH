@@ -93,8 +93,20 @@ namespace ShiftRush.Race
         readonly RaycastHit[] hits = new RaycastHit[8];
         readonly Dictionary<RaceManager.Racer, float> lastNitroUse = new Dictionary<RaceManager.Racer, float>();
 
-        void OnEnable() { DriftMoves.Ended += OnDriftEnded; }
-        void OnDisable() { DriftMoves.Ended -= OnDriftEnded; }
+        void OnEnable() { DriftMoves.Ended += OnDriftEnded; StreamHud.HypeGained += OnHype; }
+        void OnDisable() { DriftMoves.Ended -= OnDriftEnded; StreamHud.HypeGained -= OnHype; }
+
+        /// <summary>How much slower the plain driving refill is than the difficulty's recharge time.</summary>
+        const float TrickleSlowdown = 6f;
+        /// <summary>Nitro per point of stream hype the player earns (a 380 hype monster drift: about 13% of a tank).</summary>
+        const float NitroPerHype = 0.00035f;
+
+        void OnHype(int hype)
+        {
+            RaceManager.Racer p;
+            if (hype <= 0 || !Live(out p)) return;
+            if (p.vehicle is INitroTank t && t.Nitro01 >= 0f) t.AddNitro(hype * NitroPerHype);
+        }
 
         /// <summary>A clean drift pays nitro by its tier: the player with the pop and chain, rivals quietly.</summary>
         void OnDriftEnded(DriftMoves drift, int tier, float held)
@@ -121,7 +133,10 @@ namespace ShiftRush.Race
                 if (dash != null && dash.NitroActive) { lastNitroUse[r] = Time.time; continue; }
                 lastNitroUse.TryGetValue(r, out float used);
                 float refill = Core.Difficulty.Current.rechargeSeconds > 0f ? Core.Difficulty.Current.rechargeSeconds : rechargeSeconds;
-                float gain = Time.time - used > rechargeDelay ? dt / refill : 0f;
+                // Just driving refills very slowly (several minutes for a tank), and only while actually moving:
+                // nitro really comes from drifting, the Nitro skill and the stream's hype.
+                bool moving = Mathf.Abs(r.vehicle.SpeedKmh) > 30f;
+                float gain = Time.time - used > rechargeDelay && moving ? dt / (refill * TrickleSlowdown) : 0f;
                 var drift = r.vehicle.Transform.GetComponent<DriftMoves>();
                 if (drift != null && drift.Drifting) gain += driftTrickle * dt * (r.isPlayer ? Core.Difficulty.Current.bonusNitro : 0.8f);
                 if (gain > 0f && tank.Nitro01 < 1f) tank.AddNitro(gain);

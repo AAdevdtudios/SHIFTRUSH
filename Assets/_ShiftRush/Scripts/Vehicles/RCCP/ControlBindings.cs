@@ -16,7 +16,9 @@ namespace ShiftRush.Vehicles
         const string SaveKey = "SR_Bindings", VersionKey = "SR_BindingsVersion";
         // Q / E are Grip Pro's leap keys, so RCCP's indicators come off them.
         static readonly string[] UnbindKeyboard = { "Gear Shift Up", "Gear Shift Down", "Record", "Replay", "Feature Lab", "Indicator Left", "Indicator Right" };
-        static readonly string[] UnbindGamepad = { "Gear Shift Up", "Gear Shift Down" };
+        static readonly string[] UnbindGamepad = { "Gear Shift Up", "Gear Shift Down", "Start/Stop Engine", "Indicator Left", "Indicator Right", "Indicator Hazard" };
+        // The mouse buttons and wheel are the skill buttons (Race.Skills.SkillControls): RCC's camera hold and zoom come off them.
+        static readonly string[] UnbindMouse = { "Hold", "Zoom" };
 
         public static InputActionAsset Asset
         {
@@ -57,6 +59,15 @@ namespace ShiftRush.Vehicles
                 if (action == null) continue;
                 for (int i = 0; i < action.bindings.Count; i++)
                     if (action.bindings[i].path.StartsWith("<Gamepad>"))
+                        action.ApplyBindingOverride(i, string.Empty);
+            }
+
+            foreach (var name in UnbindMouse)
+            {
+                var action = asset.FindAction(name);
+                if (action == null) continue;
+                for (int i = 0; i < action.bindings.Count; i++)
+                    if (action.bindings[i].path.StartsWith("<Mouse>"))
                         action.ApplyBindingOverride(i, string.Empty);
             }
 
@@ -119,6 +130,7 @@ namespace ShiftRush.Vehicles
         public static void ResetToDefaults()
         {
             PlayerPrefs.DeleteKey(SaveKey);
+            ShiftRush.Race.Skills.SkillControls.ResetToDefaults();
             Apply();
         }
 

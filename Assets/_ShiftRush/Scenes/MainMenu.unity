@@ -140334,7 +140334,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: NO RULES
+  m_text: COMING SOON
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2aa6a549793ef4e008081c1f0d117471, type: 2}
   m_sharedMaterial: {fileID: 4967706635476046557, guid: 2aa6a549793ef4e008081c1f0d117471, type: 2}

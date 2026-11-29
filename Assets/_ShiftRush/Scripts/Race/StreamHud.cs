@@ -17,6 +17,15 @@ namespace ShiftRush.Race
     public class StreamHud : MonoBehaviour
     {
         public const string HypeKey = "GripPro.Hype";
+        const int SkillHitHype = 90;
+
+        /// <summary>The player earned hype (the amount): nitro listens (RushBonus).</summary>
+        public static event System.Action<int> HypeGained;
+
+        static float hypeBoostUntil;
+        /// <summary>The Hype Boost skill: hype counts double for a while.</summary>
+        public static void HypeBoost(float seconds) { hypeBoostUntil = Time.time + seconds; }
+        static bool Boosted { get { return Time.time < hypeBoostUntil; } }
 
         [Header("Stream corner")]
         [SerializeField] TMP_Text viewersText;
@@ -119,6 +128,7 @@ namespace ShiftRush.Race
             DriftMoves.TierUp += OnTierUp;
             DriftMoves.Ended += OnDriftEnded;
             KnockTumble.Knocked += OnKnocked;
+            Skills.SkillHit.Landed += OnSkillHit;
             GripMoves.Landed += OnLanded;
             if (race != null) race.Finished += OnFinished;
         }
@@ -128,6 +138,7 @@ namespace ShiftRush.Race
             DriftMoves.TierUp -= OnTierUp;
             DriftMoves.Ended -= OnDriftEnded;
             KnockTumble.Knocked -= OnKnocked;
+            Skills.SkillHit.Landed -= OnSkillHit;
             GripMoves.Landed -= OnLanded;
             if (race != null) race.Finished -= OnFinished;
         }
@@ -174,6 +185,15 @@ namespace ShiftRush.Race
             if (dare == DareKind.Knock) DareDone();
         }
 
+        // A skill that only spun them out (a roll is paid as a knock, through KnockTumble).
+        void OnSkillHit(ShiftRush.Race.Skills.SkillUser attacker, ShiftRush.Race.Skills.SkillUser victim, ShiftRush.Race.Skills.SkillType skill, bool rolled)
+        {
+            if (rolled || attacker == null || !attacker.IsPlayer || victim == attacker) return;
+            int h = Award(SkillHitHype, ref knockHype, 0.15f);
+            Callout(ShiftRush.Race.Skills.Skills.Name(skill) + " HIT", "+" + h + " HYPE", true);
+            if (Random.value < 0.5f) Chat(KnockLines);
+        }
+
         void OnLanded(GripMoves m, bool clean, float air)
         {
             if (m != grip || !clean) return;
@@ -187,7 +207,8 @@ namespace ShiftRush.Race
         /// <summary>Adds Hype for a move with the current streak, and builds the streak.</summary>
         int Award(int baseHype, ref int bucket, float streakGain)
         {
-            int h = Mathf.RoundToInt(baseHype * streak);
+            int h = Mathf.RoundToInt(baseHype * streak * (Boosted ? 2f : 1f));
+            HypeGained?.Invoke(h);
             bucket += h;
             sessionHype += h;
             streakHype += h - baseHype;

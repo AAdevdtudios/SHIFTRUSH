@@ -9,7 +9,7 @@ namespace ShiftRush.Core
     [CreateAssetMenu(menuName = "SHIFT RUSH/Spectacle Kit", fileName = "SR_Spectacle")]
     public class SpectacleKit : ScriptableObject
     {
-        [Tooltip("Shadows the race leader all race, searchlight on.")]
+        [Tooltip("Shadows the race leader all race.")]
         public GameObject newsChopper;
         [Tooltip("Joins on police episodes and sits on the player.")]
         public GameObject policeChopper;
@@ -19,7 +19,7 @@ namespace ShiftRush.Core
         public GameObject wingJet;
         [Tooltip("Drift far off in the background.")]
         public GameObject balloon;
-        [Tooltip("Transparent particle material for jet smoke and searchlight beams (an asset, so builds keep its shader).")]
+        [Tooltip("Transparent particle material for jet smoke (an asset, so builds keep its shader).")]
         public Material smoke;
         [Tooltip("Font for the fan zones' Channel 13 banners.")]
         public TMPro.TMP_FontAsset bannerFont;
