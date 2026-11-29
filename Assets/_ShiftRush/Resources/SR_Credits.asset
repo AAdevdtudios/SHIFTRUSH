@@ -48,13 +48,10 @@ MonoBehaviour:
   - headerTitle: Music
     headerTitleKey: 
     items:
-    - '"Chosen One" by OctoSound (Pixabay)'
-    - '"Background Music" by Andrii Poradovskyi (Pixabay)'
-    - '"Trap Dynamic Brass Thunder Power" by alexzavesa (Pixabay)'
-    - '"Dance Funk" by roybushband (Pixabay)'
     - '"Bricks" by Soundroll (Uppbeat, license HT0NEZRASPO4VVV7)'
     - '"Dodgin'' Bullets" by Bosnow (Uppbeat, license H0XZQHXDFK9YUU62)'
     - '"Furious" by FASS (Uppbeat, license GQHZBDC576X1ZPK5)'
+    - Electronic music pack by Ovani Sound
   - headerTitle: Controller graphics
     headerTitleKey: 
     items:

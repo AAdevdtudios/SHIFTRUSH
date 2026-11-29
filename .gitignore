@@ -229,3 +229,11 @@ docs/comic/intro_[0-9]*.png
 
 # Test screenshots from tuning sessions (docs/media and docs/comic stay tracked)
 /docs/*.png
+
+# Ovani Sound Electronic music pack (paid)
+/Assets/_ShiftRush/Electronic/
+/Assets/_ShiftRush/Electronic.meta
+
+# Futuristics Weapons Vol 2 (paid, from Fanatical)
+/Assets/_ShiftRush/Futuristics Weapons Vol 2/
+/Assets/_ShiftRush/Futuristics Weapons Vol 2.meta
