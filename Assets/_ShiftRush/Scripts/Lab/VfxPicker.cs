@@ -43,6 +43,7 @@ namespace ShiftRush.Lab
         const string UISND = "Assets/UI SFX Mega Pack";
         const string KLS = "Assets/VFX_Klaus/Prefabs";
         const string VAR = "Assets/_ShiftRush/Art/FX/Variants";
+        const string FWV2 = "Assets/_ShiftRush/Futuristics Weapons Vol 2"; // sound-only pack (Pulse Rifle, Trace Rifle)
         const string LSE = "Assets/SineVFX/LightningSystem/CompleteEffectsPrefabs/SingleVFXOnly/Enchant";
         const string PicksPath = "Assets/_ShiftRush/Lab/SR_VfxPicks.asset";
 
@@ -201,7 +202,9 @@ namespace ShiftRush.Lab
         void GatherSounds(SlotDef s)
         {
 #if UNITY_EDITOR
-            foreach (var pool in s.soundPools)
+            var pools = new List<string>(s.soundPools);
+            if (!pools.Contains(FWV2)) pools.Add(FWV2);
+            foreach (var pool in pools)
             {
                 var parts = pool.Split('|');
                 if (!UnityEditor.AssetDatabase.IsValidFolder(parts[0])) continue;

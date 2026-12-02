@@ -7,7 +7,7 @@ namespace ShiftRush.Race.Skills
 {
     /// <summary>
     /// The skill bar, bottom centre (it takes the place of the HUD's old power-up placeholder): the selected skill
-    /// big, the other two small, each a slanted ink plate with the painted icon and a rim in its kind's colour
+    /// in three cards in slot order (the selected one raised like a played card, the wheel skips empty ones), each a slanted ink plate with the painted icon and a rim in its kind's colour
     /// (cyan defence, magenta attack, gold boost). The big slot shows the fire keys with which way they shoot, a
     /// charge ring that fills while you hold, a cooldown sweep, the shield's time left and JAMMED when scrambled.
     /// Also owns the screen-edge static of the charge cue and the warning strip (incoming, air strike, towed).
@@ -24,7 +24,8 @@ namespace ShiftRush.Race.Skills
             public TMP_Text empty;
         }
 
-        Slot big; readonly Slot[] small = new Slot[2];
+        Slot big; readonly Slot[] cards = new Slot[3];
+        const float CardSize = 96f, CardGap = 108f, CardX = 18f, CardY = 34f, CardRaise = 30f;
         Image chargeRing, shieldBar, dmgFill;
         RectTransform dmgRoot;
         TMP_Text dmgText;
@@ -50,6 +51,7 @@ namespace ShiftRush.Race.Skills
         SkillUser player;
         SkillType lastShown = SkillType.None;
         TMP_FontAsset font;
+        const float HealthX = 18f, HealthY = 204f;
         Sprite ringSprite, discSprite;
 
         public static void Ensure()
@@ -126,20 +128,32 @@ namespace ShiftRush.Race.Skills
 
             var root = Rect("Skills", transform);
             root.anchorMin = root.anchorMax = root.pivot = new Vector2(0.5f, 0f);
-            root.anchoredPosition = new Vector2(0f, 34f);
-            root.sizeDelta = new Vector2(340f, 170f);
+            root.anchoredPosition = new Vector2(0f, 58f);
+            root.sizeDelta = new Vector2(340f, 230f);
 
+            // Three cards in slot order, always in the same place. The selected one rises like a card being played.
+            for (int i = 0; i < cards.Length; i++)
+            {
+                var r = Rect("Card " + (i + 1), root);
+                r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 0f);
+                r.anchoredPosition = new Vector2(CardX + i * CardGap, CardY);
+                r.sizeDelta = new Vector2(CardSize, CardSize);
+                r.localEulerAngles = new Vector3(0f, 0f, 3f);
+                cards[i] = MakeSlot(r, CardSize, 16);
+            }
+            big = cards[0];
+
+            // The selected card's extras (charge ring, shield time, ammo, jammed) ride on top of whichever card is up.
             bigFrame = Rect("Selected", root);
             bigFrame.anchorMin = bigFrame.anchorMax = bigFrame.pivot = new Vector2(0f, 0f);
-            bigFrame.anchoredPosition = new Vector2(34f, 40f);
-            bigFrame.sizeDelta = new Vector2(120f, 120f);
+            bigFrame.anchoredPosition = new Vector2(CardX, CardY + CardRaise);
+            bigFrame.sizeDelta = new Vector2(CardSize, CardSize);
             bigFrame.localEulerAngles = new Vector3(0f, 0f, 3f);
-            big = MakeSlot(bigFrame, 120f, 26);
 
             // The charge ring sits round the big slot.
             var ring = Rect("Charge", bigFrame);
             ring.anchorMin = ring.anchorMax = ring.pivot = new Vector2(0.5f, 0.5f);
-            ring.sizeDelta = new Vector2(176f, 176f);
+            ring.sizeDelta = new Vector2(142f, 142f);
             chargeRing = ring.gameObject.AddComponent<Image>();
             chargeRing.sprite = ringSprite;
             chargeRing.type = Image.Type.Filled;
@@ -168,27 +182,17 @@ namespace ShiftRush.Race.Skills
             ammoText.rectTransform.sizeDelta = new Vector2(80f, 40f);
             ammoText.outlineWidth = 0.25f; ammoText.outlineColor = Skills.Ink;
 
-            for (int i = 0; i < 2; i++)
-            {
-                var r = Rect("Reserve " + (i + 1), root);
-                r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 0f);
-                r.anchoredPosition = new Vector2(178f + i * 82f, 46f);
-                r.sizeDelta = new Vector2(70f, 70f);
-                r.localEulerAngles = new Vector3(0f, 0f, 3f);
-                small[i] = MakeSlot(r, 70f, 12);
-            }
-
             nameText = Text(root, "Name", "", 26, Skills.Paper, TextAlignmentOptions.BottomLeft);
-            Place(nameText.rectTransform, new Vector2(178f, 122f), new Vector2(170f, 34f));
+            Place(nameText.rectTransform, new Vector2(CardX, 168f), new Vector2(320f, 30f));
             keysText = Text(root, "Keys", "", 15, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.TopLeft);
-            Place(keysText.rectTransform, new Vector2(178f, 14f), new Vector2(170f, 30f));
+            Place(keysText.rectTransform, new Vector2(CardX, 8f), new Vector2(320f, 24f));
             hintText = Text(root, "Hint", "", 13, new Color(1f, 1f, 1f, 0.5f), TextAlignmentOptions.Center);
-            Place(hintText.rectTransform, new Vector2(0f, -4f), new Vector2(340f, 18f));
+            Place(hintText.rectTransform, new Vector2(0f, -14f), new Vector2(340f, 18f));
 
-            // The damage bar, a slanted ink strip over the skill slots: fills gold to red as the car takes hits.
-            dmgRoot = Rect("Damage", root);
+            // Health: a slanted ink strip over the skill cards, cyan when healthy, magenta then red as hits land.
+            dmgRoot = Rect("Health", root);
             dmgRoot.anchorMin = dmgRoot.anchorMax = dmgRoot.pivot = Vector2.zero;
-            dmgRoot.anchoredPosition = new Vector2(30f, 176f); dmgRoot.sizeDelta = new Vector2(300f, 16f);
+            dmgRoot.anchoredPosition = new Vector2(HealthX, HealthY); dmgRoot.sizeDelta = new Vector2(300f, 16f);
             dmgRoot.localEulerAngles = new Vector3(0f, 0f, 3f);
             var dl = Rect("Lip", dmgRoot); Fill(dl); dl.offsetMin = new Vector2(5f, -5f); dl.offsetMax = new Vector2(5f, -5f);
             dl.gameObject.AddComponent<Image>().color = Skills.Magenta;
@@ -196,11 +200,11 @@ namespace ShiftRush.Race.Skills
             var df = Rect("Fill", dmgRoot); Fill(df); df.offsetMin = new Vector2(3f, 3f); df.offsetMax = new Vector2(-3f, -3f);
             dmgFill = df.gameObject.AddComponent<Image>();
             dmgFill.sprite = discSprite; dmgFill.type = Image.Type.Filled; dmgFill.fillMethod = Image.FillMethod.Horizontal; dmgFill.fillAmount = 0f;
-            dmgText = Text(dmgRoot, "Label", "DAMAGE", 13, Skills.Paper, TextAlignmentOptions.BottomLeft);
+            dmgText = Text(dmgRoot, "Label", "HEALTH", 17, Skills.Paper, TextAlignmentOptions.BottomLeft);
             Place(dmgText.rectTransform, new Vector2(0f, 18f), new Vector2(300f, 18f));
             foreach (var g in dmgRoot.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             // No damage bar on screen for now (damage still counts under the hood, and a full load wrecks the car).
-            dmgRoot.gameObject.SetActive(false);
+            dmgRoot.gameObject.SetActive(true);
 
             // The Shunt alarm: a slanted hazard plate with a warning sign, centre screen just above the car.
             alarm = Rect("Shunt Alarm", transform);
@@ -298,8 +302,17 @@ namespace ShiftRush.Race.Skills
 
             UpdateAlarm(dt);
 
-            Show(big, player.slots[player.Selected], true);
-            for (int i = 0; i < 2; i++) Show(small[i], player.slots[(player.Selected + 1 + i) % Skills.Slots], false);
+            float ease = 1f - Mathf.Exp(-14f * dt);
+            for (int i = 0; i < cards.Length; i++)
+            {
+                bool sel = i == player.Selected;
+                Show(cards[i], player.slots[i], sel);
+                var r = cards[i].root;
+                r.anchoredPosition = Vector2.Lerp(r.anchoredPosition, new Vector2(CardX + i * CardGap, CardY + (sel ? CardRaise : 0f)), ease);
+                r.localScale = Vector3.Lerp(r.localScale, Vector3.one * (sel ? 1.1f : 0.9f), ease);
+            }
+            big = cards[player.Selected];
+            bigFrame.anchoredPosition = big.root.anchoredPosition;
 
             var cur = player.Current;
             big.sweep.fillAmount = player.Jammed ? 1f : player.CooldownLeft01;
@@ -307,21 +320,22 @@ namespace ShiftRush.Race.Skills
             ammoText.text = cur != SkillType.None && Skills.Uses(cur) > 1 ? "x" + player.CurrentAmmo : "";
             chargeRing.fillAmount = player.Charging ? player.Charge01 : 0f;
             chargeRing.color = player.Charge01 >= 1f ? Color.Lerp(Skills.Paper, Skills.KindColor(cur), Mathf.Repeat(Time.time * 6f, 1f) < 0.5f ? 0f : 1f) : Skills.KindColor(cur);
-            // Damage: the fill catches up, flashes white on a hit, the strip shakes; red and WRECKED when it fills.
+            // Health: the fill catches up, flashes white on a hit, the strip shakes. WRECKED when it empties.
             dmgShown = Mathf.MoveTowards(dmgShown, player.Damage01, Time.unscaledDeltaTime * 1.5f);
-            dmgFill.fillAmount = dmgShown;
+            float health = 1f - dmgShown;
+            dmgFill.fillAmount = health;
             float hurt = Mathf.Clamp01(1f - (Time.time - player.LastHurtAt) / 0.35f);
-            Color dc = dmgShown < 0.5f ? Color.Lerp(Skills.Gold, Skills.Magenta, dmgShown * 2f) : Color.Lerp(Skills.Magenta, new Color(1f, 0.12f, 0.15f), (dmgShown - 0.5f) * 2f);
+            Color dc = health > 0.5f ? Color.Lerp(Skills.Magenta, Skills.Cyan, (health - 0.5f) * 2f) : Color.Lerp(new Color(1f, 0.12f, 0.15f), Skills.Magenta, health * 2f);
             dmgFill.color = Color.Lerp(dc, Color.white, hurt);
-            dmgRoot.anchoredPosition = new Vector2(30f + Mathf.Sin(Time.time * 70f) * 4f * hurt, 176f);
+            dmgRoot.anchoredPosition = new Vector2(HealthX + Mathf.Sin(Time.time * 70f) * 4f * hurt, HealthY);
             bool wrecked = Time.time - player.WreckedAt < 1.6f;
-            dmgText.text = wrecked ? "WRECKED" : player.Untouchable ? "DAMAGE  //  REPAIRED" : "DAMAGE  " + Mathf.RoundToInt(player.Damage) + "%";
+            dmgText.text = wrecked ? "WRECKED" : player.Untouchable ? "HEALTH  //  REPAIRED" : "HEALTH  " + Mathf.RoundToInt(SkillUser.MaxDamage - player.Damage);
             dmgText.color = wrecked ? new Color(1f, 0.2f, 0.2f) : Skills.Paper;
             shieldBar.enabled = player.Shielded;
             shieldBar.fillAmount = player.ShieldLeft01;
 
             float s = 1f + punch * 0.18f + flash * 0.1f + (player.Charging ? Mathf.Sin(Time.time * 40f) * 0.012f * player.Charge01 : 0f);
-            bigFrame.localScale = Vector3.one * s;
+            bigFrame.localScale = big.root.localScale * s;
 
             if (cur != lastShown)
             {

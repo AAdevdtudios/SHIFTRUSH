@@ -94,6 +94,11 @@ namespace ShiftRush.Race.Skills
             if (dt <= 0f) return;
             if (Time.time - born > life) { Blow(null); return; }
 
+            // A Shunt loses its lock when the target rolls (dodge window) or puts a shield up while it's closing in.
+            if (skill == SkillType.Shunt && Target != null && Target.Vehicle != null && (Target.Dodging || Target.Shielded)
+                && Vector3.Distance(Target.Vehicle.Transform.position, transform.position) < LockBreakMetres)
+                LoseLock();
+
             if (Target != null && Target.Vehicle != null && turnRate > 0f)
             {
                 var tt = Target.Vehicle.Transform;
@@ -117,12 +122,17 @@ namespace ShiftRush.Race.Skills
                 float len = step.magnitude;
                 float along = len > 0f ? Mathf.Clamp(Vector3.Dot(c - p, step / len), 0f, len) : 0f;
                 Vector3 closest = p + (len > 0f ? step / len * along : Vector3.zero);
-                if ((closest - c).magnitude < reach) { transform.position = closest; Blow(u); return; }
+                if ((closest - c).magnitude < reach)
+                {
+                    if (u.Dodging && u != Owner) { u.Evaded(); continue; } // rolled out of its way: it flies on
+                    transform.position = closest; Blow(u); return;
+                }
             }
             if (Physics.SphereCast(p, 0.3f, step.normalized, out var wall, step.magnitude, ~0, QueryTriggerInteraction.Ignore))
             {
                 var hitCar = SkillUser.Of(wall.rigidbody);
-                if (hitCar == null || hitCar != Owner || Time.time - born >= 0.6f)
+                if (hitCar != null && hitCar.Dodging && hitCar != Owner) hitCar.Evaded();
+                else if (hitCar == null || hitCar != Owner || Time.time - born >= 0.6f)
                 {
                     transform.position = wall.point;
                     Blow(hitCar);
@@ -132,6 +142,21 @@ namespace ShiftRush.Race.Skills
             transform.position = p + step;
             if (vel.sqrMagnitude > 1f) transform.rotation = Quaternion.LookRotation(vel, Vector3.up);
             if (spin != 0f && look != null) look.transform.Rotate(0f, 0f, spin * dt, Space.Self);
+        }
+
+        /// <summary>How close a Shunt must be for a roll or shield to shake its lock, metres.</summary>
+        const float LockBreakMetres = 45f;
+
+        void LoseLock()
+        {
+            if (Target != null && Target.IsPlayer) SkillBar.Warn("LOCK BROKEN");
+            Target = null;
+        }
+
+        /// <summary>Every Shunt locked on this racer loses its lock (a shield going up, a buffed Barge).</summary>
+        public static void BreakLocksOn(SkillUser who)
+        {
+            foreach (var p in live.ToArray()) if (p != null && p.Target == who && p.skill == SkillType.Shunt) p.LoseLock();
         }
 
         void Blow(SkillUser hit)

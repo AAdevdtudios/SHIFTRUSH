@@ -132,7 +132,11 @@ namespace ShiftRush.Race.Skills
                 if (u.Vehicle == null) continue;
                 if (u == owner && Time.time - born < 2f) continue;
                 Vector3 to = u.Vehicle.Transform.position - here; to.y *= 0.5f;
-                if (to.magnitude < Radius) { Blow(u); return; }
+                if (to.magnitude < Radius)
+                {
+                    if (u.Dodging) { u.Evaded(); continue; } // rolled over it: it stays live
+                    Blow(u); return;
+                }
             }
         }
 

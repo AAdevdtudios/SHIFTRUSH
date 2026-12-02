@@ -72,6 +72,9 @@ namespace ShiftRush.Vehicles
             var k = target.GetComponent<KnockTumble>();
             if (k == null) k = target.gameObject.AddComponent<KnockTumble>();
             if (k.Tumbling) return false;
+            // Car combat: the attacker's shove against the victim's steadiness (a heavy barely moves, pushes hard).
+            if (attacker != null) strength *= CarCombat.Shove(attacker.transform);
+            strength /= CarCombat.Steadiness(target);
             k.flip = tumble;
             k.Begin(pushDir, strength, attacker, chain, hitSet);
             return true;

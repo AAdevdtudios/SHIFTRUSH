@@ -20,9 +20,13 @@ namespace ShiftRush.Race.Skills
             if (victim == null || victim.Vehicle == null || victim.Body == null) return;
             if (victim.Racer != null && (victim.Racer.finished || victim.Racer.suspended)) return;
             if (victim.Untouchable) return;
+            // Rolled out of it: the attack misses (a roll's dodge window, see GripMoves).
+            if (victim.Dodging) { victim.Evaded(); return; }
 
             if (victim.Shielded)
             {
+                // A tornado can't hurt or pop a shield: the car rides through it.
+                if (skill == SkillType.Shock) return;
                 bool reflect = victim.ShieldReflects;
                 victim.ShieldTook();
                 SkillFx.SlotBurst("shield.hit", victim.Vehicle.Transform.position + Vector3.up, Quaternion.identity, 2f, 1f, victim.IsPlayer);
@@ -58,6 +62,7 @@ namespace ShiftRush.Race.Skills
                 var kit2 = SkillKit.Instance;
                 CarLightning.On(victim.Vehicle.Transform, kit2 != null ? kit2.Prefab("shock.zap") : null, CarLightning.Blue, 1.4f, 1f);
             }
+            if (victim.IsPlayer && (skill == SkillType.Shunt || power >= 2f)) CinematicMoment.Play(CinematicMoment.Reason.BigHit, 1.1f);
             victim.AddDamage(damage, attacker);
             Landed?.Invoke(attacker, victim, skill, roll);
         }

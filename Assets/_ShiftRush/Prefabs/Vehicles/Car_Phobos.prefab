@@ -333,7 +333,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   autoCreateNMCurve: 1
-  maximumTorqueAsNM: 760
+  maximumTorqueAsNM: 780
   peakRPM: 4000
   engineRevLimiter: 1
   cutFuel: 0
@@ -369,7 +369,7 @@ MonoBehaviour:
   engineBrakingThrottleCutoff: 0.05
   overRevEngineBrakingMultiplier: 2.5
   autoCalculateDifferentialRatio: 1
-  maximumSpeed: 160
+  maximumSpeed: 165
   maximumSpeed_Old: 240
   outputEvent:
     m_PersistentCalls:
@@ -559,6 +559,7 @@ GameObject:
   - component: {fileID: 6428701058294045872}
   - component: {fileID: 8450504539201533514}
   - component: {fileID: 7788501698038771433}
+  - component: {fileID: 213145032387781961}
   m_Layer: 8
   m_Name: Car_Phobos
   m_TagString: Untagged
@@ -743,6 +744,9 @@ MonoBehaviour:
   leapAirTime: 0.65
   leapSide: 4.5
   leapCooldown: 0.8
+  dodgeWindow: 0.55
+  dodgeRecharge: 2.5
+  perfectDodge: 0.2
   frontWindow: 0.08
   airSteer: 30
   leanDegrees: 14
@@ -807,6 +811,16 @@ MonoBehaviour:
   dragKmh: 10.434984
   dragKmhOnThrottle: 2.981424
   handbrakeDragKmh: 14
+  brakeStartsDrift: 1
+  steerHoldsDrift: 1
+  steerHoldAmount: 0.25
+  powerSlide: 1
+  powerSlideAccelKmh: 14
+  powerSlideTopKmh: 210
+  driftTurnBoost: 2
+  minTurnDegPerSec: 30
+  tightenFrom: 0.6
+  tightenScrubKmh: 10
   sideGripWhileDrifting: 0.25
   tierCharge:
   - 0.9
@@ -867,6 +881,21 @@ MonoBehaviour:
   rearTrail: 0.35
   widthPad: 1.25
   heightPad: 1.35
+--- !u!114 &213145032387781961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2235965477127437176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1615e1292c2a24da58c42da66981acbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.Vehicles.CarCombat
+  armour: 0.6
+  shove: 1.6
+  steadiness: 1.8
 --- !u!1 &2401397957563461839
 GameObject:
   m_ObjectHideFlags: 0

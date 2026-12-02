@@ -74,6 +74,29 @@ namespace ShiftRush.Vehicles
         public float dragKmhOnThrottle = 1.5f;
         [Tooltip("Extra speed lost per second while Space is held, km/h (the handbrake costs something).")]
         public float handbrakeDragKmh = 10f;
+
+        [Header("Input feel (from the drift study)")]
+        [Tooltip("A brake tap (S) while steering at speed also starts a drift, like a real brake-induced slide.")]
+        public bool brakeStartsDrift = true;
+        [Tooltip("Once sliding, steering into the turn keeps the slide going without holding Space. Straighten up or counter-steer to end it.")]
+        public bool steerHoldsDrift = true;
+        [Tooltip("How far into the turn (0..1 of full lock) counts as holding the slide by steering.")]
+        [Range(0.05f, 1f)] public float steerHoldAmount = 0.25f;
+        [Tooltip("Power slide: on the throttle the car keeps driving forward and picks up speed while it slides, instead of losing it.")]
+        public bool powerSlide = true;
+        [Tooltip("Speed gained per second while sliding on the throttle, km/h.")]
+        public float powerSlideAccelKmh = 14f;
+        [Tooltip("The power slide stops adding speed above this, km/h.")]
+        public float powerSlideTopKmh = 210f;
+        [Header("Drift arc (less sliding wide)")]
+        [Tooltip("How much harder the slide can turn than the car's corner grip alone. 1 = old wide arc, 2 = goes much more where it points.")]
+        [Range(1f, 4f)] public float driftTurnBoost = 2f;
+        [Tooltip("The slide can always turn at least this fast at full steering, degrees per second, however fast you go. Stops the arc getting huge at high speed.")]
+        public float minTurnDegPerSec = 30f;
+        [Tooltip("Power slide: steering into the turn past this (0..1 of full lock) means you want it tighter, so the throttle stops adding speed.")]
+        [Range(0f, 1f)] public float tightenFrom = 0.6f;
+        [Tooltip("Speed scrubbed per second at full steering into the turn, km/h, so the slide tightens instead of running wide.")]
+        public float tightenScrubKmh = 10f;
         [Tooltip("Tyre side grip while drifting, as a share of normal. Lower lets the slide run without the wheels fighting it.")]
         [Range(0.05f, 1f)] public float sideGripWhileDrifting = 0.15f;
 
@@ -241,7 +264,9 @@ namespace ShiftRush.Vehicles
             // The player's own steering, not the car controller's: RCC Pro limits steering at speed, which would make a
             // drift impossible to start (and to widen) above about 150 km/h.
             float steer = player && driftInput != null ? driftInput.SteerIntent : (vehicle != null ? vehicle.SteerInput : 0f);
-            bool held = player ? (driftInput != null && driftInput.HandbrakeInput > 0.5f) : aiHold;
+            bool space = player && driftInput != null && driftInput.HandbrakeInput > 0.5f;
+            bool brake = player && brakeStartsDrift && vehicle != null && vehicle.PitchInput < -0.4f;
+            bool held = player ? space : aiHold;
             float kmh = Kmh;
             bool grounded = vehicle == null || vehicle.AnyWheelGrounded;
 
@@ -252,7 +277,7 @@ namespace ShiftRush.Vehicles
             if (!Drifting)
             {
                 int wantDir = player ? (Mathf.Abs(steer) >= steerToStart ? (steer > 0f ? 1 : -1) : 0) : aiDir;
-                if (held && wantDir != 0 && kmh >= minKmh && grounded && !Busy) Begin(wantDir);
+                if ((held || brake) && wantDir != 0 && kmh >= minKmh && grounded && !Busy) Begin(wantDir);
                 return;
             }
 
@@ -267,6 +292,9 @@ namespace ShiftRush.Vehicles
             // Rivals steer by the direction of travel, so their steer is how much more (or less) the line must bend.
             if (!player) s = Mathf.Clamp(steer * Direction * 1.6f, -1f, 1f);
             bool throttle = vehicle != null && vehicle.PitchInput > 0.3f;
+            // Steering into the turn holds the slide like Space does (only Space costs the handbrake's extra speed).
+            bool spaceHeld = held;
+            if (player && steerHoldsDrift && s >= steerHoldAmount) held = true;
             // Like a real handbrake: while Space is held the rear is loose and the tail keeps swinging out; the moment it's
             // released the rear grips again and the car straightens itself. Steering can't keep the slide alive.
             if (held) commit = Mathf.Min(maxAngle, commit + kickRate * dt);
@@ -287,14 +315,28 @@ namespace ShiftRush.Vehicles
             // ---- the line: bends at the rate the car can really corner at this speed, more steering = tighter
             Vector3 v = body.linearVelocity;
             float actual = Vector3.ProjectOnPlane(v, Vector3.up).magnitude;
-            float maxTurn = latAccel / Mathf.Max(8f, driftSpeed) * Mathf.Rad2Deg;   // degrees per second
+            float maxTurn = latAccel * driftTurnBoost / Mathf.Max(8f, driftSpeed) * Mathf.Rad2Deg;   // degrees per second
+            maxTurn = Mathf.Max(maxTurn, minTurnDegPerSec);
             float turn = maxTurn * Mathf.Lerp(0.1f, 1f, u) * (held ? 1.15f : 1f) * Direction;
             lineDir = (Quaternion.AngleAxis(turn * dt, Vector3.up) * lineDir).normalized;
 
             // Only the set drag takes speed off. A real hit (a wall, a car) still slows it.
             driftSpeed = Mathf.Min(driftSpeed, actual + 6f); // a crash costs far more than 6 m/s in one step; tyre scrub never does
-            float drag = (throttle ? dragKmhOnThrottle : dragKmh) + (held ? handbrakeDragKmh : 0f);
-            driftSpeed = Mathf.Max(0f, driftSpeed - drag / 3.6f * dt);
+            if (throttle && powerSlide && player)
+            {
+                // Power slide: the engine keeps driving. The car slides sideways but keeps moving forward and gains speed.
+                // Steering hard into the turn means the slide is running wide: stop adding speed and scrub a little so it
+                // tightens. Lighter steering keeps the forward push.
+                float tighten = Mathf.InverseLerp(tightenFrom, 1f, u * 2f - 1f);
+                float top = powerSlideTopKmh / 3.6f;
+                if (driftSpeed < top) driftSpeed = Mathf.Min(top, driftSpeed + powerSlideAccelKmh * (1f - tighten) / 3.6f * dt);
+                driftSpeed = Mathf.Max(0f, driftSpeed - tightenScrubKmh * tighten / 3.6f * dt);
+            }
+            else
+            {
+                float drag = (throttle ? dragKmhOnThrottle : dragKmh) + (spaceHeld ? handbrakeDragKmh : 0f);
+                driftSpeed = Mathf.Max(0f, driftSpeed - drag / 3.6f * dt);
+            }
             body.linearVelocity = lineDir * driftSpeed + Vector3.up * v.y;
 
             // Nose into the turn, the slide angle off the line.

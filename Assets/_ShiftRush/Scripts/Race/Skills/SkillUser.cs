@@ -48,6 +48,54 @@ namespace ShiftRush.Race.Skills
 
         public float Damage { get; private set; }
         public float Damage01 { get { return Damage / MaxDamage; } }
+        /// <summary>When this car last took damage (Time.time), for rival health bars.</summary>
+        public float LastDamagedAt { get; private set; } = -100f;
+
+        GripMoves moves;
+        /// <summary>The car's moves (rolls), if it has them (the player's car does).</summary>
+        public GripMoves Moves { get { if (moves == null && Vehicle != null) moves = Vehicle.Transform.GetComponent<GripMoves>(); return moves; } }
+        /// <summary>True while a roll's dodge window is open: attacks pass this car by.</summary>
+        public bool Dodging { get { var m = Moves; return m != null && m.Dodging; } }
+
+        /// <summary>An attack missed because this car rolled out of it. A perfect dodge slows time for a beat.</summary>
+        public void Evaded()
+        {
+            var m = Moves; if (m == null) return;
+            bool perfect = m.Evade();
+            if (!IsPlayer) return;
+            SkillBar.Warn(perfect ? "PERFECT DODGE" : "DODGED");
+            SkillFx.Tint(false, perfect ? 0.6f : 0.35f);
+            if (perfect && !dodgeSlowMo) StartCoroutine(DodgeSlowMo());
+        }
+
+        bool dodgeSlowMo;
+        const float DodgeSlowMoScale = 0.4f;
+        IEnumerator DodgeSlowMo()
+        {
+            dodgeSlowMo = true;
+            if (Time.timeScale > DodgeSlowMoScale) Time.timeScale = DodgeSlowMoScale;
+            yield return new WaitForSecondsRealtime(0.35f);
+            if (Mathf.Approximately(Time.timeScale, DodgeSlowMoScale)) Time.timeScale = 1f;
+            dodgeSlowMo = false;
+        }
+
+        /// <summary>
+        /// Rival health bar visibility, 0..1, for the HUD (drawn by the UI): shows while the rival is close to the viewer
+        /// or was just hurt, then fades. Name plates can always show.
+        /// </summary>
+        public static float BarAlpha(SkillUser rival, SkillUser viewer, float nearMetres = 40f, float holdSeconds = 3f, float fadeSeconds = 1f)
+        {
+            if (rival == null || rival.Vehicle == null) return 0f;
+            float near = 0f;
+            if (viewer != null && viewer.Vehicle != null)
+            {
+                float d = Vector3.Distance(rival.Vehicle.Transform.position, viewer.Vehicle.Transform.position);
+                near = Mathf.Clamp01((nearMetres - d) / (nearMetres * 0.25f));
+            }
+            float since = Time.time - rival.LastDamagedAt;
+            float hurt = since < holdSeconds ? 1f : Mathf.Clamp01(1f - (since - holdSeconds) / fadeSeconds);
+            return Mathf.Max(near, hurt);
+        }
         /// <summary>Time of the last hit that did damage (the HUD flashes).</summary>
         public float LastHurtAt { get; private set; } = -10f;
         public float WreckedAt { get; private set; } = -10f;
@@ -146,7 +194,10 @@ namespace ShiftRush.Race.Skills
         public void AddDamage(float amount, SkillUser by)
         {
             if (amount <= 0f || Untouchable || wrecking) return;
+            // The car's armour (CarCombat): heavy cars soak hits, light speed cars break easier.
+            if (Vehicle != null) amount *= CarCombat.Armour(Vehicle.Transform);
             Damage = Mathf.Min(MaxDamage, Damage + amount);
+            LastDamagedAt = Time.time;
             LastHurtAt = Time.time;
             if (Damage < MaxDamage) return;
             StartCoroutine(Wreck(by));
@@ -169,13 +220,18 @@ namespace ShiftRush.Race.Skills
             if (body != null)
             {
                 Vector3 v = body.linearVelocity;
-                body.linearVelocity = new Vector3(v.x * 0.35f, Mathf.Max(v.y, 0f) + 9f, v.z * 0.35f);
-                KnockTumble.Hit(body, Flat(t.right), 2.2f, by != null && by.Vehicle != null ? by.Vehicle.Transform.gameObject : null, 1, null, true);
+                // A big shove, no flip (owner's call): speed cut hard and the car thrown sideways on its wheels.
+                body.linearVelocity = new Vector3(v.x * 0.35f, v.y, v.z * 0.35f);
+                KnockTumble.Hit(body, Flat(t.right), 1.1f, by != null && by.Vehicle != null ? by.Vehicle.Transform.gameObject : null, 1, null, false);
+                var stab = body.GetComponent<KnockStabilizer>();
+                if (stab == null) stab = body.gameObject.AddComponent<KnockStabilizer>();
+                stab.Kick(); // stays on its wheels through the shove
             }
             Wrecked?.Invoke(this, by);
             if (IsPlayer)
             {
                 SkillBar.Warn("WRECKED");
+                CinematicMoment.Play(CinematicMoment.Reason.Wreck, 1.7f);
                 CameraFX.SpeedFeel.Jolt(1f);
                 SkillFx.Tint(true, 1f);
                 var kit = SkillKit.Instance;
@@ -197,6 +253,7 @@ namespace ShiftRush.Race.Skills
                 SkillFx.SlotBurst("repair.aura", Vehicle.Transform.position + Vector3.up * 0.8f, Vehicle.Transform.rotation, 2.5f, OnCar, IsPlayer);
             }
             Damage = 0f;
+            RepairBody();
             untouchableUntil = Time.time + 2.5f;
             wrecking = false;
         }
@@ -204,6 +261,14 @@ namespace ShiftRush.Race.Skills
         public void Repair(float amount)
         {
             Damage = Mathf.Max(0f, Damage - amount);
+            RepairBody();
+        }
+
+        /// <summary>Springs the body panels back (the car controller's own dent repair), through the vehicle layer.</summary>
+        void RepairBody()
+        {
+            var r = Vehicle as IVehicleRepair;
+            if (r != null) r.RepairBody();
         }
 
         // ------------------------------------------------------------------ charge and fire
@@ -300,6 +365,7 @@ namespace ShiftRush.Race.Skills
                     shieldFor = buffed ? 9f : 6f;
                     shieldUntil = Time.time + shieldFor;
                     ShieldReflects = buffed;
+                    Projectile.BreakLocksOn(this); // a shield shakes off any Shunt locked on you
                     if (bubble == null)
                     {
                         bubble = SkillFx.Slot("shield.bubble", t.position, t.rotation, t);
@@ -347,6 +413,7 @@ namespace ShiftRush.Race.Skills
                     // A defence too: shots and bombs close by are wiped out.
                     Projectile.ClearNear(t.position, radius, this);
                     Mine.ClearNear(t.position, radius, this);
+                    if (buffed) { Tornado.ClearNear(t.position, radius); Projectile.BreakLocksOn(this); }
                     foreach (var u in All.ToArray())
                     {
                         if (u == this || u.Vehicle == null) continue;

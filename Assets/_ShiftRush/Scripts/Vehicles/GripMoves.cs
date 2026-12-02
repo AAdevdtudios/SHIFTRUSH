@@ -34,6 +34,14 @@ namespace ShiftRush.Vehicles
         [Tooltip("How far a side leap lands to the side, metres (about one lane).")]
         public float leapSide = 4.5f;
         public float leapCooldown = 0.8f;
+
+        [Header("Dodge (a roll evades attacks)")]
+        [Tooltip("Seconds from the start of a road roll during which shots, mines and tornadoes miss the car.")]
+        public float dodgeWindow = 0.55f;
+        [Tooltip("Seconds before another roll gets a dodge window. Rolling sooner still rolls, but without the protection.")]
+        public float dodgeRecharge = 2.5f;
+        [Tooltip("An attack that misses within this many seconds of the roll starting is a perfect dodge (rolled at the last moment).")]
+        public float perfectDodge = 0.2f;
         [Tooltip("Q and E pressed this close together make a front leap.")]
         public float frontWindow = 0.08f;
         [Tooltip("How much steering turns the car in the air, degrees per second.")]
@@ -112,6 +120,25 @@ namespace ShiftRush.Vehicles
         public static event System.Action<GripMoves, int> Leapt;
         /// <summary>Landing from a leap: clean (upright, boosted) or not, and seconds in the air.</summary>
         public static event System.Action<GripMoves, bool, float> Landed;
+        /// <summary>An attack missed this car because it was rolling. bool = perfect (rolled at the last moment). Once per roll.</summary>
+        public static event System.Action<GripMoves, bool> Dodged;
+
+        float dodgeStart = -10f, lastDodgeGrant = -10f;
+        bool dodgeReported;
+        /// <summary>True while a roll's dodge window is open: attacks miss.</summary>
+        public bool Dodging { get { return Time.time - dodgeStart < dodgeWindow; } }
+        /// <summary>Seconds since the current dodge window opened.</summary>
+        public float DodgeAge { get { return Time.time - dodgeStart; } }
+        /// <summary>0..1, how ready the next dodge window is (1 = the next roll protects you). For the HUD.</summary>
+        public float DodgeReady01 { get { return Mathf.Clamp01((Time.time - lastDodgeGrant) / Mathf.Max(0.01f, dodgeRecharge)); } }
+
+        /// <summary>Called when an attack misses because of the dodge. Returns true for a perfect dodge.</summary>
+        public bool Evade()
+        {
+            bool perfect = DodgeAge <= perfectDodge;
+            if (!dodgeReported) { dodgeReported = true; Dodged?.Invoke(this, perfect); }
+            return perfect;
+        }
 
         // ---- state the HUD / debug overlay reads ----
         public bool Leaping { get { return leapT >= 0f || rollT >= 0f || awaitLand; } }
@@ -284,6 +311,7 @@ namespace ShiftRush.Vehicles
             leapLat = (barrel ? rollSide : leapSide) / airTime;
             leapT = 0f;
             leapStartTime = Time.time;
+            if (Time.time - lastDodgeGrant >= dodgeRecharge) { dodgeStart = Time.time; lastDodgeGrant = Time.time; dodgeReported = false; }
             rollHits = new HashSet<Rigidbody> { body };
             LastMove = dir == 0 ? "Forward spiral roll" : dir < 0 ? "Spiral roll left" : "Spiral roll right";
             Leapt?.Invoke(this, dir);

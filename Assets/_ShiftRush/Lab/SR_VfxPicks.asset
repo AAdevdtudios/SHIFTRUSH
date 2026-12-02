@@ -16,7 +16,7 @@ MonoBehaviour:
   - slot: shunt.orb
     prefab: {fileID: 6506258205088307110, guid: 60c2ace5e29f85444ab0910a783b3ed8, type: 3}
     scale: 0.65751624
-    sound: {fileID: 8300000, guid: 81573894d556b094aabe935d639baeb6, type: 3}
+    sound: {fileID: 8300000, guid: 4627e73be31bc41fca217d4532df23d5, type: 3}
   - slot: shunt.blast
     prefab: {fileID: 82855965759615315, guid: adba7694712da2b499b4bc4728de865f, type: 3}
     scale: 0.86956525
@@ -24,7 +24,7 @@ MonoBehaviour:
   - slot: bolt.shot
     prefab: {fileID: 8378503196372639160, guid: 4bcd982074500ac49a758e0db1c4a4f8, type: 3}
     scale: 1
-    sound: {fileID: 8300000, guid: 8f9c27c737a2ff747807d525b3178e2c, type: 3}
+    sound: {fileID: 8300000, guid: 796b8e83a746b4bbda9852a6c62654ff, type: 3}
   - slot: bolt.hit
     prefab: {fileID: 2181103459639678294, guid: fa4d8adc4b68c7d42a388eb929963220, type: 3}
     scale: 1
@@ -32,7 +32,7 @@ MonoBehaviour:
   - slot: mine.bomb
     prefab: {fileID: 393581652449465104, guid: dab1ff3334b9c444dbdba39c78e62e50, type: 3}
     scale: 0.72
-    sound: {fileID: 8300000, guid: 4b2d4196af9881b46b18b39f7f78f15f, type: 3}
+    sound: {fileID: 8300000, guid: 5332ad71c71674c02bb2befcbc5355f4, type: 3}
   - slot: mine.blast
     prefab: {fileID: 868468853075218060, guid: 1088de5662f7a1346b1d36be122c094a, type: 3}
     scale: 1
@@ -40,11 +40,11 @@ MonoBehaviour:
   - slot: barge.wave
     prefab: {fileID: 5943807625997872971, guid: 1094cf3d9468de543a78ff27d7799405, type: 3}
     scale: 0.7561437
-    sound: {fileID: 8300000, guid: 81573894d556b094aabe935d639baeb6, type: 3}
+    sound: {fileID: 8300000, guid: 608e6165e837d496a9421e3d76280482, type: 3}
   - slot: shock.tornado
     prefab: {fileID: 8015373888706998467, guid: 81d6ab876b7310f48af776ce84af9da3, type: 3}
     scale: 1
-    sound: {fileID: 8300000, guid: fa19fe10008be7e419cfea1d4f8be98e, type: 3}
+    sound: {fileID: 8300000, guid: f410347cd73d04d31b4789a4a5de7a35, type: 3}
   - slot: shock.hit
     prefab: {fileID: 3628913460639372172, guid: fb625641b0ee28e4b978cb942dd744c4, type: 3}
     scale: 1
@@ -52,7 +52,7 @@ MonoBehaviour:
   - slot: shield.bubble
     prefab: {fileID: 1756713697765045915, guid: a17d270bf058947418cb88d3256beacd, type: 3}
     scale: 0.65751624
-    sound: {fileID: 8300000, guid: 218eb0551f6dcfa448cde94dfb92d698, type: 3}
+    sound: {fileID: 8300000, guid: 74617df9f698445c59b042e567949559, type: 3}
   - slot: shield.hit
     prefab: {fileID: 3347887276389172240, guid: 7a95a551d4e444f42bd0658421346636, type: 3}
     scale: 1
@@ -109,3 +109,7 @@ MonoBehaviour:
     prefab: {fileID: 8343215061742918490, guid: d789540a1436fdf419bd5b1597fdf939, type: 3}
     scale: 1
     sound: {fileID: 0}
+  - slot: hold.sound
+    prefab: {fileID: 0}
+    scale: 1
+    sound: {fileID: 8300000, guid: 7a3050c68c48c4041a6d2fb5dcca2249, type: 3}

@@ -40,7 +40,8 @@ namespace ShiftRush.EditorTools
             // The card: bottom centre, between the minimap and the speedometer.
             var card = new GameObject("Card", typeof(RectTransform)).GetComponent<RectTransform>();
             card.SetParent(layer, false);
-            Place(card, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(1040, 330));
+            // Top centre, just under the rear-view mirror: the bottom of the screen belongs to the skill cards and health.
+            Place(card, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0f, -20f), new Vector2(1040, 330));
 
             var bg = Img(card, "Bg", slant, new Color(Panel.r, Panel.g, Panel.b, 0.88f));
             bg.type = Image.Type.Sliced;
@@ -70,12 +71,12 @@ namespace ShiftRush.EditorTools
             Place(body.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 0.5f), new Vector2(-260, 104), new Vector2(700, 30));
 
             // One pip per lesson, under the card.
-            var pips = new Image[5];
+            var pips = new Image[8];
             for (int k = 0; k < pips.Length; k++)
             {
                 pips[k] = Img(card, "Lesson " + (k + 1), slant, new Color(1, 1, 1, 0.18f));
                 pips[k].type = Image.Type.Sliced; pips[k].pixelsPerUnitMultiplier = 4f;
-                Place(pips[k].rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2((k - 2) * 70, 46), new Vector2(60, 10));
+                Place(pips[k].rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2((k - 3.5f) * 50, 46), new Vector2(42, 10));
             }
 
             var so = new SerializedObject(coach);

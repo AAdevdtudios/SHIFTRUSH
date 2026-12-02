@@ -1,5 +1,6 @@
 using ShiftRush.Audio;
 using ShiftRush.Core;
+using ShiftRush.Race.Skills;
 using ShiftRush.Shift;
 using ShiftRush.UI;
 using ShiftRush.Vehicles;
@@ -20,13 +21,20 @@ namespace ShiftRush.Race
     ///     the player lands a SHIFT (<see cref="AssistShift"/>).
     ///  4. WORLD: what to do in Ring Rush or Trap Run.
     ///  5. NITRO: once nitro has been earned, until it's been used.
+    ///  6. DRIFT: a little way into the race, until the player has drifted (Space, or a brake tap, while steering).
+    ///  7. SKILL: when the first skill is picked up: fire it (LMB forward, RMB back, hold to charge, wheel to switch).
+    ///  8. DODGE: when a Shunt locks on (or a while into the race): Q / E rolls dodge attacks, last moment is perfect.
     /// A "stuck? press R" card comes up when needed. It's for first-timers: it switches itself off (Settings → Gameplay
-    /// → Tutorial) after the first race, or as soon as all five are done; switching it back on replays it.
+    /// → Tutorial) after a few races (<see cref="racesToFinish"/>), or as soon as all eight are done; switching it back
+    /// on replays it.
     /// </summary>
     public class RaceCoach : MonoBehaviour
     {
-        enum Lesson { Drive, Ramp, Timing, World, Nitro, Stuck, Missed, Done, None }
-        const int Counted = 5;
+        enum Lesson { Drive, Ramp, Timing, World, Nitro, Drift, Skill, Dodge, Stuck, Missed, Done, None }
+        const int Counted = 8;
+        const string RacesKey = "SR_TutorialRaces";
+        [Tooltip("The tutorial switches itself off after this many races, even if some lessons never came up.")]
+        [SerializeField] int racesToFinish = 3;
         const int AllDone = (1 << Counted) - 1;
         const string ProgressKey = "SR_TutorialProgress";
 
@@ -53,6 +61,11 @@ namespace ShiftRush.Race
         ShiftArena arena;
         bool missedPending;
         float racedSeconds; // counted here: on leaving the scene the race may already be gone
+        bool raceCounted, skillPicked;
+        int snoozed; // lessons that timed out this race: they come back next race
+        bool Snoozed(Lesson l) { return (snoozed & (1 << (int)l)) != 0; }
+        void Snooze(Lesson l) { snoozed |= 1 << (int)l; Hide(); }
+        bool Gap { get { return Time.unscaledTime - shownAt > 8f; } } // a breath between cards
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
@@ -72,8 +85,11 @@ namespace ShiftRush.Race
             SceneManager.MoveGameObjectToScene(coach.gameObject, scene);
         }
 
+        float cardY;
+
         void Awake()
         {
+            if (card != null) cardY = card.anchoredPosition.y;
             if (group != null) { group.alpha = 0f; group.blocksRaycasts = false; group.interactable = false; }
         }
 
@@ -86,12 +102,17 @@ namespace ShiftRush.Race
             ShiftDirector.NitroAwarded += OnNitro;
             RushBonus.Awarded += OnBonus;
             VehicleReset.Respawned += OnRespawned;
+            DriftMoves.Ended += OnDriftEnded;
+            SkillUser.Picked += OnPicked;
+            SkillUser.Fired += OnFired;
+            GripMoves.Leapt += OnLeapt;
+            GripMoves.Dodged += OnDodged;
         }
 
         void OnDisable()
         {
             // Left the first race part-way (restart, back to menu): it still counts once they've really raced.
-            if (racedSeconds > 30f) EndTutorial();
+            if (racedSeconds > 30f) RaceDone();
             ShiftDirector.TimingStarted -= OnTimingStarted;
             ShiftDirector.TimingEnded -= OnTimingEnded;
             ShiftDirector.Warped -= OnWarped;
@@ -99,6 +120,11 @@ namespace ShiftRush.Race
             ShiftDirector.NitroAwarded -= OnNitro;
             RushBonus.Awarded -= OnBonus;
             VehicleReset.Respawned -= OnRespawned;
+            DriftMoves.Ended -= OnDriftEnded;
+            SkillUser.Picked -= OnPicked;
+            SkillUser.Fired -= OnFired;
+            GripMoves.Leapt -= OnLeapt;
+            GripMoves.Dodged -= OnDodged;
             AssistShift = false;
         }
 
@@ -169,6 +195,28 @@ namespace ShiftRush.Race
 
         void OnBonus(string label, float fill) { OnNitro(fill); }
 
+        // ------------------------------------------------------------------ drift, skill and dodge events
+
+        void OnDriftEnded(DriftMoves d, int tier, float boost) { if (active && d.IsPlayer) Complete(Lesson.Drift); }
+
+        void OnPicked(SkillUser u, SkillType s)
+        {
+            if (!active || !u.IsPlayer || s == SkillType.Nitro) return;
+            skillPicked = true;
+        }
+
+        void OnFired(SkillUser u, SkillType s, int slot, bool back) { if (active && u.IsPlayer) Complete(Lesson.Skill); }
+
+        void OnLeapt(GripMoves m, int dir) { if (active && m.IsPlayer && showing == Lesson.Dodge) Complete(Lesson.Dodge); }
+
+        void OnDodged(GripMoves m, bool perfect) { if (active && m.IsPlayer) Complete(Lesson.Dodge); }
+
+        SkillUser MySkills()
+        {
+            foreach (var u in SkillUser.All) if (u != null && u.IsPlayer) return u;
+            return null;
+        }
+
         void OnRespawned(VehicleReset r)
         {
             if (showing == Lesson.Stuck) Complete(Lesson.Stuck);
@@ -205,7 +253,7 @@ namespace ShiftRush.Race
             if (race.CurrentState == RaceManager.State.Finished || p.finished)
             {
                 if (showing != Lesson.None && showing != Lesson.Done) Hide();
-                EndTutorial(); // first-timers only: one race and it's done
+                RaceDone(); // first-timers only: a few races and it's done
                 return;
             }
 
@@ -241,6 +289,13 @@ namespace ShiftRush.Race
                 case Lesson.Nitro:
                     if (dash != null && dash.NitroActive) nitroHeld += Time.unscaledDeltaTime;
                     if (nitroHeld > 0.5f) Complete(Lesson.Nitro);
+                    else if (Time.unscaledTime - shownAt > 25f) Snooze(Lesson.Nitro);
+                    return;
+                case Lesson.Drift:
+                case Lesson.Skill:
+                case Lesson.Dodge:
+                    // Cleared by doing it. Steps aside if it's been up a long time (comes back next race).
+                    if (Time.unscaledTime - shownAt > 25f) Snooze(showing);
                     return;
                 case Lesson.Stuck:
                     if (speed > 30f) Hide();
@@ -270,7 +325,7 @@ namespace ShiftRush.Race
 
             // The tank also refills on its own: once there's a useful amount, it's time for the nitro lesson.
             if (!IsDone(Lesson.Nitro) && nitroReadyAt < 0f && dash != null && dash.Nitro01 > 0.3f) nitroReadyAt = Time.unscaledTime;
-            if (!IsDone(Lesson.Nitro) && nitroReadyAt > 0f && Time.unscaledTime >= nitroReadyAt && dash != null && dash.Nitro01 > 0.05f)
+            if (!IsDone(Lesson.Nitro) && !Snoozed(Lesson.Nitro) && Gap && nitroReadyAt > 0f && Time.unscaledTime >= nitroReadyAt && dash != null && dash.Nitro01 > 0.05f)
             {
                 Show(Lesson.Nitro);
                 return;
@@ -280,6 +335,21 @@ namespace ShiftRush.Race
                 Show(Lesson.Ramp);
                 return;
             }
+
+            // Skills: the moment the first one is in a slot.
+            if (!IsDone(Lesson.Skill) && !Snoozed(Lesson.Skill) && skillPicked && Gap)
+            {
+                var me = MySkills();
+                if (me != null && me.Current != SkillType.None) { Show(Lesson.Skill); return; }
+            }
+            // Dodge: a Shunt is locking on, or a minute in.
+            if (!IsDone(Lesson.Dodge) && !Snoozed(Lesson.Dodge) && Gap)
+            {
+                var me = MySkills();
+                if ((me != null && Projectile.IncomingShunt(me) != null) || racedSeconds > 60f) { Show(Lesson.Dodge); return; }
+            }
+            // Drift: once they're up to speed a little way in.
+            if (!IsDone(Lesson.Drift) && !Snoozed(Lesson.Drift) && racedSeconds > 12f && speed > 80f && Gap) { Show(Lesson.Drift); return; }
 
             // Stuck: barely moving for a few seconds while the race is on (scaled time, so the pause doesn't count).
             bool controllable = !p.suspended && !PauseMenu.IsPaused;
@@ -314,8 +384,20 @@ namespace ShiftRush.Race
             GameSfx.Play(Sfx.BestLap, 1f, 0.8f);
         }
 
+        /// <summary>One race done (finished, or left after really racing). After a few races the tutorial ends.</summary>
+        void RaceDone()
+        {
+            if (raceCounted) return;
+            raceCounted = true;
+            int races = PlayerPrefs.GetInt(RacesKey, 0) + 1;
+            PlayerPrefs.SetInt(RacesKey, races);
+            Core.Difficulty.MarkRaced();
+            PlayerPrefs.Save();
+            if (races >= racesToFinish) EndTutorial();
+        }
+
         /// <summary>
-        /// The tutorial is for first-timers: after one race (or all five lessons) it switches itself off. Switching it
+        /// The tutorial is for first-timers: after a few races (or all eight lessons) it switches itself off. Switching it
         /// back on in Settings replays every lesson.
         /// </summary>
         void EndTutorial()
@@ -325,6 +407,7 @@ namespace ShiftRush.Race
             AssistShift = false;
             progress = AllDone;
             PlayerPrefs.SetInt(ProgressKey, AllDone);
+            PlayerPrefs.SetInt(RacesKey, 0); // switching it back on gives a fresh run
             PlayerPrefs.SetString("Switch_" + GameSettings.TutorialKey, "false");
             Core.Difficulty.MarkRaced();
             PlayerPrefs.Save();
@@ -424,6 +507,21 @@ namespace ShiftRush.Race
                     head = "NITRO'S LOADED: HOLD " + nitro;
                     body = "Drift to earn it: a longer, wider slide pays more. It also refills slowly on its own.";
                     return;
+                case Lesson.Drift:
+                    key = hand;
+                    head = "DRIFT: STEER + " + hand;
+                    body = "Or tap " + M + brake + E + " while steering. Stay on the throttle to keep speed. Steer harder to tighten it. Straighten up to cash the boost.";
+                    return;
+                case Lesson.Skill:
+                    key = "LMB";
+                    head = "SKILL LOADED: CLICK TO FIRE";
+                    body = M + "LMB" + E + " fires forward  //  " + M + "RMB" + E + " fires back  //  hold to charge  //  " + M + "wheel" + E + " switches skill";
+                    return;
+                case Lesson.Dodge:
+                    key = "Q E";
+                    head = "ROLL TO DODGE: Q OR E";
+                    body = "Roll as a shot or a lock-on arrives and it misses you. Last moment = " + M + "PERFECT DODGE" + E + ". " + M + "Q + E" + E + " rolls forward.";
+                    return;
                 case Lesson.Stuck:
                     key = "R";
                     head = "STUCK? PRESS R";
@@ -463,7 +561,7 @@ namespace ShiftRush.Race
             group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, dt * (visible ? 6f : 4f));
             appear = Mathf.MoveTowards(appear, 1f, dt * 4f);
             float e = 1f - (1f - appear) * (1f - appear) * (1f - appear);
-            if (card != null) card.anchoredPosition = new Vector2(0f, Mathf.Lerp(-40f, 0f, e));
+            if (card != null) card.anchoredPosition = new Vector2(0f, cardY + Mathf.Lerp(40f, 0f, e)); // drops in from above
             cleared = Mathf.MoveTowards(cleared, 0f, dt * 1.5f);
             if (frame != null) frame.color = Color.Lerp(accent, green, cleared);
             if (card != null) card.localScale = Vector3.one * (1f + 0.04f * cleared);

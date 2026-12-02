@@ -130,6 +130,7 @@ namespace ShiftRush.Race
             KnockTumble.Knocked += OnKnocked;
             Skills.SkillHit.Landed += OnSkillHit;
             GripMoves.Landed += OnLanded;
+            GripMoves.Dodged += OnDodged;
             if (race != null) race.Finished += OnFinished;
         }
 
@@ -140,6 +141,7 @@ namespace ShiftRush.Race
             KnockTumble.Knocked -= OnKnocked;
             Skills.SkillHit.Landed -= OnSkillHit;
             GripMoves.Landed -= OnLanded;
+            GripMoves.Dodged -= OnDodged;
             if (race != null) race.Finished -= OnFinished;
         }
 
@@ -202,6 +204,18 @@ namespace ShiftRush.Race
             Callout("CLEAN LANDING", "+" + h + " HYPE", true);
             if (Random.value < 0.4f) Chat(RollLines);
             if (dare == DareKind.CleanLandings) { dareCount++; if (dareCount >= dareGoal) DareDone(); }
+        }
+
+        static readonly string[] DodgeLines = { "HOW DID HE DODGE THAT", "matrix moment", "too slow lol", "ROLLED OUT OF IT", "untouchable" };
+        const int DodgeHype = 60, PerfectDodgeHype = 220;
+
+        // An attack missed because the player rolled out of it. A last-moment roll is a perfect dodge.
+        void OnDodged(GripMoves m, bool perfect)
+        {
+            if (m != grip) return;
+            int h = Award(perfect ? PerfectDodgeHype : DodgeHype, ref rollHype, perfect ? 0.35f : 0.15f);
+            Callout(perfect ? "PERFECT DODGE" : "DODGE", "+" + h + " HYPE", perfect);
+            if (perfect || Random.value < 0.4f) Chat(DodgeLines);
         }
 
         /// <summary>Adds Hype for a move with the current streak, and builds the streak.</summary>

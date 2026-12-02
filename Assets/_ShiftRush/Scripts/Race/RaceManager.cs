@@ -143,6 +143,7 @@ namespace ShiftRush.Race
                 foreach (var src in r.vehicle.Transform.GetComponentsInChildren<AudioSource>(true))
                     src.priority = r.isPlayer ? 16 : 200;
             CurrentState = State.Countdown;
+            CinematicMoment.Play(CinematicMoment.Reason.Intro, 2.5f);
             countdownStart = Time.time;
             CountdownNumber = -1;
         }
@@ -375,6 +376,7 @@ namespace ShiftRush.Race
                 {
                     Racers.Sort((a, b) => b.Score(Line.length).CompareTo(a.Score(Line.length))); // final standings now
                     CurrentState = State.Finished;
+                    CinematicMoment.Play(CinematicMoment.Reason.Finish, 3f);
                     Finished?.Invoke(r);
                 }
                 return;

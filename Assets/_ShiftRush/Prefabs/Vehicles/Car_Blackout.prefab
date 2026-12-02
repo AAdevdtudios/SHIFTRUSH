@@ -429,7 +429,7 @@ MonoBehaviour:
   camber: 0
   caster: 0
   offset: 0
-  grip: 0.92
+  grip: 0.88
   totalWheelTemp: 20
   bumpForce: 0
   oldForce: 0
@@ -551,7 +551,7 @@ MonoBehaviour:
   camber: 0
   caster: 0
   offset: 0
-  grip: 0.92
+  grip: 0.88
   totalWheelTemp: 20
   bumpForce: 0
   oldForce: 0
@@ -799,7 +799,7 @@ MonoBehaviour:
   camber: 0
   caster: 0
   offset: 0
-  grip: 0.92
+  grip: 0.88
   totalWheelTemp: 20
   bumpForce: 0
   oldForce: 0
@@ -1225,7 +1225,7 @@ MonoBehaviour:
   camber: 0
   caster: 0
   offset: 0
-  grip: 0.92
+  grip: 0.88
   totalWheelTemp: 20
   bumpForce: 0
   oldForce: 0
@@ -1639,7 +1639,7 @@ MonoBehaviour:
   steerSpeed: 1
   isGrounded: 0
   maxBrakeTorque: 5000
-  maxSteerAngle: 34
+  maxSteerAngle: 33
   tractionHelpedSidewaysStiffness: 1
   producedMotorTorqueNM_Left: 0
   producedMotorTorqueNM_Right: 0
@@ -2509,7 +2509,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   autoCreateNMCurve: 1
-  maximumTorqueAsNM: 560
+  maximumTorqueAsNM: 600
   peakRPM: 4000
   engineRevLimiter: 1
   cutFuel: 0
@@ -2545,7 +2545,7 @@ MonoBehaviour:
   engineBrakingThrottleCutoff: 0.05
   overRevEngineBrakingMultiplier: 2.5
   autoCalculateDifferentialRatio: 1
-  maximumSpeed: 196
+  maximumSpeed: 195
   maximumSpeed_Old: 240
   outputEvent:
     m_PersistentCalls:
@@ -2731,6 +2731,7 @@ GameObject:
   - component: {fileID: 1328822387051431320}
   - component: {fileID: 5593967570349830097}
   - component: {fileID: 7981244912178278131}
+  - component: {fileID: 5768688789253139996}
   m_Layer: 8
   m_Name: Car_Blackout
   m_TagString: Untagged
@@ -2763,7 +2764,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8722409306801786800}
   serializedVersion: 5
-  m_Mass: 1520
+  m_Mass: 1550
   m_LinearDamping: 0.0025
   m_AngularDamping: 0.35
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -2915,6 +2916,9 @@ MonoBehaviour:
   leapAirTime: 0.65
   leapSide: 4.5
   leapCooldown: 0.8
+  dodgeWindow: 0.55
+  dodgeRecharge: 2.5
+  perfectDodge: 0.2
   frontWindow: 0.08
   airSteer: 30
   leanDegrees: 14
@@ -2979,6 +2983,16 @@ MonoBehaviour:
   dragKmh: 7.3984346
   dragKmhOnThrottle: 1.3872066
   handbrakeDragKmh: 10
+  brakeStartsDrift: 1
+  steerHoldsDrift: 1
+  steerHoldAmount: 0.25
+  powerSlide: 1
+  powerSlideAccelKmh: 14
+  powerSlideTopKmh: 210
+  driftTurnBoost: 2
+  minTurnDegPerSec: 30
+  tightenFrom: 0.6
+  tightenScrubKmh: 10
   sideGripWhileDrifting: 0.65
   tierCharge:
   - 0.9
@@ -3039,6 +3053,21 @@ MonoBehaviour:
   rearTrail: 0.35
   widthPad: 1.25
   heightPad: 1.35
+--- !u!114 &5768688789253139996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8722409306801786800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1615e1292c2a24da58c42da66981acbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.Vehicles.CarCombat
+  armour: 0.85
+  shove: 1.25
+  steadiness: 1.2
 --- !u!1 &9188059835449438668
 GameObject:
   m_ObjectHideFlags: 0

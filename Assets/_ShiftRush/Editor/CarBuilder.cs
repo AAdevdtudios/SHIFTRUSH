@@ -11,7 +11,8 @@ namespace ShiftRush.EditorTools
     /// axles, stability, nitro, the game's own scripts) with another model's body and wheels dropped in, then tuned
     /// to its role. Registers them in the RaceCatalog with stats, a nitro effect and a picture. Once a car has a
     /// nitro effect, rebuilding leaves its nitro alone (tune it in SHIFT RUSH → Cars → Nitro Bench).
-    /// SHIFT RUSH → Build Cars. Safe to run again: prefabs are rebuilt, catalog entries updated in place.
+    /// SHIFT RUSH → Cars → Build Car Ladder. Safe to run again: new cars are built, existing ones retuned in place
+    /// (their damage, nitro points and parts are kept), catalog entries updated and put in garage order.
     /// </summary>
     public static class CarBuilder
     {
@@ -27,8 +28,11 @@ namespace ShiftRush.EditorTools
             public bool shelved;
             [Tooltip("Rear tyre grip, if different from the front (lower = slides more). 0 = same as grip.")]
             public float rearGrip;
-            public int top, accel, handling, boost;
             public Color accent;
+            public CarTier tier = CarTier.Street;
+            public int price;
+            [Tooltip("Combat (CarCombat): damage taken times this, shove power, and resistance to being shoved.")]
+            public float armour = 1f, shove = 1f, steadiness = 1f;
             public float mass, torque, maxKmh, steer, grip = 1f;
             public float nosMultiplier = 2.5f, nosSeconds = 3f, nitroScale = 0.3f;
             public float suspension = 0.2f, spring = 35000f, damper = 4500f;
@@ -41,39 +45,145 @@ namespace ShiftRush.EditorTools
 
         }
 
+        // The garage ladder, in garage order. Three tiers of four: each tier has a grip, a speed, a drift and a
+        // muscle-or-heavy car. A higher tier beats a lower one overall, cars in the same tier trade strengths
+        // (the heavies trade top speed for armour and shove). Stat bars on the cards are worked out from these
+        // physics numbers (see Stats), so a card never lies. Add a car: add a Spec here and run Build Car Ladder.
         static List<Spec> Specs()
         {
             return new List<Spec>
             {
-                new Spec { id = "fireburst", name = "Fireburst", model = "Racing/R Class/Fireburst",
-                    tagline = "Flat out or nothing. Twitchy at the limit.",
-                    top = 9, accel = 7, handling = 5, boost = 5, accent = new Color32(56, 225, 255, 255),
-                    mass = 1180f, torque = 520f, maxKmh = 215f, steer = 37f, grip = 0.95f, thruster = "02", type = CarType.Supercar },
-                new Spec { id = "predator", name = "Predator", model = "Racing/R Class/Predator",
-                    tagline = "A race car on a leash. Corners like it's on rails.",
-                    top = 6, accel = 6, handling = 9, boost = 5, accent = new Color32(255, 150, 30, 255),
-                    mass = 1300f, torque = 440f, maxKmh = 182f, steer = 42f, grip = 1.25f, thruster = "10", type = CarType.RaceCar },
-                new Spec { id = "blackout", name = "Blackout", model = "Racing/B Class/Blackout",
-                    tagline = "All muscle. The biggest, longest nitro burn.",
-                    top = 7, accel = 8, handling = 4, boost = 9, accent = new Color32(40, 110, 255, 255),
-                    mass = 1520f, torque = 560f, maxKmh = 196f, steer = 34f, grip = 0.92f,
-                    nosMultiplier = 3.3f, nosSeconds = 4.5f, nitroScale = 0.36f, thruster = "03", type = CarType.Muscle },
-                new Spec { id = "tetsuo", name = "Tetsuo", model = "Racing/R Class/Tetsuo",
-                    tagline = "Born sideways. Throw it in and hold the slide.",
-                    top = 7, accel = 7, handling = 7, boost = 6, accent = new Color32(255, 60, 80, 255),
-                    mass = 1220f, torque = 470f, maxKmh = 192f, steer = 45f, grip = 1.08f, rearGrip = 0.86f, thruster = "07", type = CarType.Tuner },
-                // The heavy type: slow to turn, impossible to stop, wins every knock.
-                new Spec { id = "phobos", name = "Phobos", model = "Racing/X Class/Phobos", type = CarType.Heavy,
-                    tagline = "Monster truck. Huge air off SHIFT ramps, shrugs off bumps.",
-                    top = 4, accel = 5, handling = 5, boost = 6, accent = new Color32(150, 255, 60, 255),
-                    mass = 2400f, torque = 760f, maxKmh = 160f, steer = 33f, grip = 1.0f, nitroScale = 0.42f,
+                // ---------------- STREET
+                new Spec { id = "zephyr", name = "Zephyr", model = "Racing/S Class/Zephyr", tier = CarTier.Street, price = 0,
+                    tagline = "The all-rounder. No weak spot, no superpower.", accent = new Color32(255, 64, 216, 255),
+                    mass = 1250f, torque = 420f, maxKmh = 185f, steer = 40f, grip = 1.0f, type = CarType.AllRounder },
+                new Spec { id = "tetsuo", name = "Tetsuo", model = "Racing/R Class/Tetsuo", tier = CarTier.Street, price = 1500,
+                    tagline = "Born sideways. Best drifter on the street, light in a fight.", accent = new Color32(255, 60, 80, 255),
+                    mass = 1150f, torque = 430f, maxKmh = 180f, steer = 45f, grip = 1.05f, rearGrip = 0.82f, thruster = "07",
+                    armour = 1.15f, shove = 0.85f, type = CarType.Tuner },
+                new Spec { id = "blackout", name = "Blackout", model = "Racing/B Class/Blackout", tier = CarTier.Street, price = 3000,
+                    tagline = "All muscle. Brutal launch, the longest nitro, hates corners.", accent = new Color32(40, 110, 255, 255),
+                    mass = 1550f, torque = 600f, maxKmh = 195f, steer = 33f, grip = 0.88f,
+                    nosMultiplier = 3.3f, nosSeconds = 4.5f, nitroScale = 0.36f, thruster = "03",
+                    armour = 0.85f, shove = 1.25f, steadiness = 1.2f, type = CarType.Muscle },
+                new Spec { id = "phobos", name = "Phobos", model = "Racing/X Class/Phobos", tier = CarTier.Street, price = 4000,
+                    tagline = "Monster truck. Slow, but nothing stops it and it wins every shove.", accent = new Color32(150, 255, 60, 255),
+                    mass = 2400f, torque = 780f, maxKmh = 165f, steer = 33f, grip = 1.0f, nitroScale = 0.42f,
                     suspension = 0.45f, spring = 70000f, damper = 7000f, comY = -0.7f, antiroll = 16000f,
-                    cameraDistance = 7.2f, cameraHeight = 2.7f, thruster = "04" },
+                    cameraDistance = 7.2f, cameraHeight = 2.7f, thruster = "04",
+                    armour = 0.6f, shove = 1.6f, steadiness = 1.8f, type = CarType.Heavy },
+
+                // ---------------- PRO
+                new Spec { id = "predator", name = "Predator", model = "Racing/R Class/Predator", tier = CarTier.Pro, price = 6000,
+                    tagline = "A race car on a leash. Corners like it's on rails.", accent = new Color32(255, 150, 30, 255),
+                    mass = 1250f, torque = 480f, maxKmh = 205f, steer = 42f, grip = 1.3f, thruster = "10", type = CarType.RaceCar },
+                new Spec { id = "fireburst", name = "Fireburst", model = "Racing/R Class/Fireburst", tier = CarTier.Pro, price = 8000,
+                    tagline = "Flat out or nothing. Fastest in Pro, twitchy and fragile.", accent = new Color32(56, 225, 255, 255),
+                    mass = 1180f, torque = 540f, maxKmh = 225f, steer = 37f, grip = 0.95f, thruster = "02",
+                    armour = 1.2f, shove = 0.9f, type = CarType.Supercar },
+                new Spec { id = "kurumi", name = "Kurumi", model = "Racing/R Class/Kurumi", tier = CarTier.Pro, price = 9500,
+                    tagline = "Drift royalty. Holds a slide forever, big drift boosts.", accent = new Color32(255, 120, 200, 255),
+                    mass = 1150f, torque = 520f, maxKmh = 210f, steer = 47f, grip = 1.1f, rearGrip = 0.8f, thruster = "06",
+                    armour = 1.15f, shove = 0.85f, type = CarType.Tuner },
+                new Spec { id = "vindicator", name = "Vindicator", model = "Racing/B Class/Vindicator", tier = CarTier.Pro, price = 11000,
+                    tagline = "A battering ram with a rocket. Huge nitro, huge shove.", accent = new Color32(255, 200, 40, 255),
+                    mass = 1600f, torque = 700f, maxKmh = 220f, steer = 33f, grip = 0.9f,
+                    nosMultiplier = 3.6f, nosSeconds = 5f, nitroScale = 0.38f, thruster = "05",
+                    armour = 0.8f, shove = 1.35f, steadiness = 1.3f, type = CarType.Muscle },
+
+                // ---------------- ELITE
+                new Spec { id = "nemean", name = "Nemean", model = "Racing/R Class/Nemean", tier = CarTier.Elite, price = 14000,
+                    tagline = "Glued to the road. The best grip in the game.", accent = new Color32(60, 255, 190, 255),
+                    mass = 1220f, torque = 560f, maxKmh = 230f, steer = 42f, grip = 1.45f, thruster = "09", type = CarType.RaceCar },
+                new Spec { id = "kratos", name = "Kratos", model = "Racing/X Class/Kratos", tier = CarTier.Elite, price = 16000,
+                    tagline = "The tank. Takes half damage and flattens anything it touches.", accent = new Color32(180, 180, 200, 255),
+                    mass = 2600f, torque = 950f, maxKmh = 195f, steer = 33f, grip = 1.05f, nitroScale = 0.42f,
+                    suspension = 0.45f, spring = 75000f, damper = 7500f, comY = -0.7f, antiroll = 16000f,
+                    cameraDistance = 7.2f, cameraHeight = 2.7f, thruster = "08",
+                    armour = 0.5f, shove = 1.8f, steadiness = 2f, type = CarType.Heavy },
+                new Spec { id = "saturn", name = "Saturn", model = "Racing/S Class/Saturn", tier = CarTier.Elite, price = 19000,
+                    tagline = "The ultimate drifter. Fast, loose, made for style.", accent = new Color32(170, 90, 255, 255),
+                    mass = 1150f, torque = 600f, maxKmh = 235f, steer = 48f, grip = 1.12f, rearGrip = 0.78f, thruster = "11",
+                    armour = 1.15f, shove = 0.85f, type = CarType.Tuner },
+                new Spec { id = "ragnarok", name = "Ragnarok", model = "Racing/R Class/Ragnarok", tier = CarTier.Elite, price = 25000,
+                    tagline = "Hypercar. The fastest thing in the game, and the easiest to break.", accent = new Color32(255, 40, 40, 255),
+                    mass = 1150f, torque = 680f, maxKmh = 255f, steer = 35f, grip = 0.95f, thruster = "01",
+                    armour = 1.3f, shove = 0.8f, type = CarType.Supercar },
             };
         }
 
+        /// <summary>The card's 0..10 bars from the real physics numbers.</summary>
+        static void Stats(Spec s, out int top, out int accel, out int handling, out int boost)
+        {
+            top = Bar(s.maxKmh, 150f, 260f);
+            accel = Bar(s.torque / s.mass, 0.28f, 0.6f);
+            handling = Bar(Mathf.Lerp(s.grip, s.rearGrip > 0f ? s.rearGrip : s.grip, 0.5f) * (s.steer / 40f), 0.75f, 1.45f);
+            boost = Bar(s.nosMultiplier * s.nosSeconds, 6f, 18f);
+        }
+
+        static int Bar(float v, float lo, float hi) { return Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(2f, 10f, Mathf.InverseLerp(lo, hi, v))), 1, 10); }
+
+        [MenuItem("SHIFT RUSH/Cars/Build Car Ladder")]
+        public static void BuildLadder()
+        {
+            var cat = AssetDatabase.LoadAssetAtPath<RaceCatalog>("Assets/_ShiftRush/Resources/RaceCatalog.asset");
+            var basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Base);
+            if (cat == null || basePrefab == null) { Debug.LogError("[SHIFT//RUSH] Catalog or Car_Zephyr missing."); return; }
+            var specs = Specs();
+            int built = 0, tuned = 0;
+            foreach (var s in specs)
+            {
+                if (s.shelved) { cat.cars.RemoveAll(c => c.id == s.id); continue; }
+                string path = Out + "Car_" + s.name + ".prefab";
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                // Existing cars are retuned in place, so their damage, nitro points and part fitting are kept.
+                if (prefab == null) { prefab = BuildCar(s, basePrefab); if (prefab == null) continue; built++; }
+                else tuned++;
+                Retune(path, s);
+                Register(cat, s, prefab);
+            }
+            // Garage order: the ladder first, anything else after.
+            var order = new List<string>(); foreach (var s in specs) order.Add(s.id);
+            cat.cars.Sort((a, b) =>
+            {
+                int ia = order.IndexOf(a.id), ib = order.IndexOf(b.id);
+                if (ia < 0) ia = 999; if (ib < 0) ib = 999;
+                return ia.CompareTo(ib);
+            });
+            EditorUtility.SetDirty(cat);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[SHIFT//RUSH] Car ladder: built " + built + " new, retuned " + tuned + ". Run Cars > Enable Car Damage, place new nitro points in Cars > Nitro Bench, then rebuild the main menu for pictures.");
+        }
+
+        /// <summary>Sets a car prefab's driving and combat numbers from its spec (engine, weight, tyres, steering, nitro, CarCombat).</summary>
+        static void Retune(string path, Spec s)
+        {
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var rb = root.GetComponent<Rigidbody>(); if (rb != null) rb.mass = s.mass;
+                var engine = root.GetComponentInChildren<RCCP_Engine>(true);
+                if (engine != null) { engine.maximumTorqueAsNM = s.torque; engine.maximumSpeed = s.maxKmh; }
+                foreach (var axle in root.GetComponentsInChildren<RCCP_Axle>(true)) if (axle.isSteer) axle.maxSteerAngle = s.steer;
+                foreach (var wc in root.GetComponentsInChildren<RCCP_WheelCollider>(true))
+                {
+                    bool front = wc.transform.parent.name.Contains("Front");
+                    wc.grip = !front && s.rearGrip > 0f ? s.rearGrip : s.grip;
+                }
+                var nos = root.GetComponentInChildren<RCCP_Nos>(true);
+                if (nos != null) { nos.torqueMultiplier = s.nosMultiplier; nos.durationTime = s.nosSeconds; nos.timer = s.nosSeconds; }
+                var combat = root.GetComponent<CarCombat>(); if (combat == null) combat = root.AddComponent<CarCombat>();
+                combat.armour = s.armour; combat.shove = s.shove; combat.steadiness = s.steadiness;
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         [MenuItem("SHIFT RUSH/Build Cars")]
-        public static void BuildAll()
+        public static void BuildAll() { BuildLadder(); }
+
+        /// <summary>Old full rebuild: every prefab from scratch (loses damage setup and hand tuning). Kept for emergencies.</summary>
+        public static void RebuildAllFromScratch()
         {
             var cat = AssetDatabase.LoadAssetAtPath<RaceCatalog>("Assets/_ShiftRush/Resources/RaceCatalog.asset");
             var basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Base);
@@ -177,9 +287,11 @@ namespace ShiftRush.EditorTools
             bool fresh = c == null;
             if (fresh) { c = new RaceCatalog.Car(); cat.cars.Add(c); }
             c.id = s.id; c.displayName = s.name; c.tagline = s.tagline; c.prefab = prefab; c.type = s.type;
-            c.topSpeed = s.top; c.acceleration = s.accel; c.handling = s.handling; c.boost = s.boost; c.accent = s.accent;
+            Stats(s, out c.topSpeed, out c.acceleration, out c.handling, out c.boost);
+            c.accent = s.accent; c.tier = s.tier; c.price = s.price;
             c.cameraDistance = s.cameraDistance; c.cameraHeight = s.cameraHeight;
-            if (!fresh && c.nitroVfx != null) return; // nitro is tuned in the Nitro Bench after the first build: keep it
+            if (!fresh && c.nitroVfx != null) return;
+            if (string.IsNullOrEmpty(s.thruster)) return; // keeps the base car's own nitro effect // nitro is tuned in the Nitro Bench after the first build: keep it
             c.nitroVfx = AssetDatabase.LoadAssetAtPath<GameObject>(Thrusters + s.thruster + ".prefab");
             c.nitroRotation = new Vector3(0f, -90f, 0f);
             c.nitroScale = s.nitroScale;

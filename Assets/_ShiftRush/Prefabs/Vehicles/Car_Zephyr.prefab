@@ -108,6 +108,7 @@ GameObject:
   - component: {fileID: 8163215096175675610}
   - component: {fileID: 9079515148164844287}
   - component: {fileID: 4528260446370393466}
+  - component: {fileID: 9119346468784712522}
   m_Layer: 8
   m_Name: Car_Zephyr
   m_TagString: Untagged
@@ -292,6 +293,9 @@ MonoBehaviour:
   leapAirTime: 0.65
   leapSide: 4.5
   leapCooldown: 0.8
+  dodgeWindow: 0.55
+  dodgeRecharge: 2.5
+  perfectDodge: 0.2
   frontWindow: 0.08
   airSteer: 30
   leanDegrees: 14
@@ -356,6 +360,16 @@ MonoBehaviour:
   dragKmh: 11.217843
   dragKmhOnThrottle: 2.8044608
   handbrakeDragKmh: 12
+  brakeStartsDrift: 1
+  steerHoldsDrift: 1
+  steerHoldAmount: 0.25
+  powerSlide: 1
+  powerSlideAccelKmh: 14
+  powerSlideTopKmh: 210
+  driftTurnBoost: 2
+  minTurnDegPerSec: 30
+  tightenFrom: 0.6
+  tightenScrubKmh: 10
   sideGripWhileDrifting: 0.45
   tierCharge:
   - 0.9
@@ -416,6 +430,21 @@ MonoBehaviour:
   rearTrail: 0.35
   widthPad: 1.25
   heightPad: 1.35
+--- !u!114 &9119346468784712522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 618919482974570354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1615e1292c2a24da58c42da66981acbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.Vehicles.CarCombat
+  armour: 1
+  shove: 1
+  steadiness: 1
 --- !u!1 &980608062911419756
 GameObject:
   m_ObjectHideFlags: 0

@@ -27,6 +27,13 @@ namespace ShiftRush.VFX
         float airTime, glowBase, nitroOffAt = -1f;
         bool wasNitro;
 
+        [Tooltip("Thin tail-light trails show above this speed, km/h, even without nitro.")]
+        public float speedStreakKmh = 150f;
+        [Tooltip("Width of the speed streak, times the nitro trail's width.")]
+        [Range(0.1f, 1f)] public float streakWidth = 0.45f;
+        float trailWidth, streakOffAt = -1f;
+        bool wasStreak;
+
         public void Init(IVehicle v, Color c, bool player, Core.RaceCatalog.Car spec = null)
         {
             vehicle = v; dash = v as IVehicleDash; colour = c; isPlayer = player;
@@ -132,19 +139,42 @@ namespace ShiftRush.VFX
                 }
                 if (trails != null) foreach (var t in trails)
                 {
-                    if (nitro) { t.Clear(); t.enabled = true; }
+                    if (nitro) { t.Clear(); t.enabled = true; if (trailWidth > 0f) t.widthMultiplier = trailWidth; }
                     t.emitting = nitro;
                 }
+                wasStreak = false;
                 nitroOffAt = nitro ? -1f : Time.time;
                 if (isPlayer) ScreenFX.Set(ScreenFX.Overlay.Nitro, nitro);
                 wasNitro = nitro;
             }
             // Let the streaks and thrusters fade out, then switch them off.
-            if (!nitro && nitroOffAt > 0f && Time.time - nitroOffAt > 0.4f)
+            if (!nitro && nitroOffAt > 0f && Time.time - nitroOffAt > 0.4f && speed < speedStreakKmh)
             {
                 if (trails != null) foreach (var t in trails) t.enabled = false;
                 if (thrusters != null) foreach (var g in thrusters) g.SetActive(false);
                 nitroOffAt = -1f;
+            }
+            // Speed streak: thin tail-light trails above speedStreakKmh, even without nitro.
+            if (trails != null && !nitro)
+            {
+                if (trailWidth <= 0f && trails.Length > 0 && trails[0] != null) trailWidth = trails[0].widthMultiplier;
+                bool streak = speed >= speedStreakKmh;
+                if (streak != wasStreak)
+                {
+                    foreach (var t in trails)
+                    {
+                        if (t == null) continue;
+                        if (streak) { if (!t.enabled) { t.Clear(); t.enabled = true; } t.widthMultiplier = trailWidth * streakWidth; }
+                        t.emitting = streak;
+                    }
+                    streakOffAt = streak ? -1f : Time.time;
+                    wasStreak = streak;
+                }
+                if (!streak && streakOffAt > 0f && Time.time - streakOffAt > 0.4f)
+                {
+                    foreach (var t in trails) if (t != null) { t.enabled = false; if (trailWidth > 0f) t.widthMultiplier = trailWidth; }
+                    streakOffAt = -1f;
+                }
             }
             if (glow != null) glow.intensity = Mathf.MoveTowards(glow.intensity, glowBase * (nitro ? 1.8f : 1f), dt * 12f);
 

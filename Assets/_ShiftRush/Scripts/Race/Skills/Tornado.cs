@@ -93,6 +93,19 @@ namespace ShiftRush.Race.Skills
         }
 
         /// <summary>For a rival at lap distance d and lane lateral: a lane out of any tornado just ahead, or NaN.</summary>
+        /// <summary>Wipes out every tornado within r metres (a buffed Barge). Returns how many.</summary>
+        public static int ClearNear(Vector3 at, float r)
+        {
+            int n = 0;
+            foreach (var z in live.ToArray())
+            {
+                if (z == null || Vector3.Distance(z.transform.position, at) > r) continue;
+                if (z.look != null) SkillFx.Fade(z.look, 0.6f);
+                Destroy(z.gameObject); n++;
+            }
+            return n;
+        }
+
         public static float DodgeLane(float d, float lateral, float halfWidth, float roadLength)
         {
             foreach (var z in live)

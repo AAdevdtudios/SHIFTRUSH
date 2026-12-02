@@ -10,6 +10,9 @@ namespace ShiftRush.Core
     /// </summary>
     public enum CarType { AllRounder, Supercar, RaceCar, Muscle, Tuner, Heavy }
 
+    /// <summary>The garage tiers: each tier beats the one before overall, cars in a tier trade strengths.</summary>
+    public enum CarTier { Street, Pro, Elite }
+
     /// <summary>
     /// How garage parts go on one car, set by hand in SHIFT RUSH → Cars → Parts Fitting because every car's wheels
     /// and boot are shaped differently. The automatic fit (sized to the car's own wheels and wing) is the starting
@@ -63,6 +66,8 @@ namespace ShiftRush.Core
             public string tagline = "";
             [Tooltip("What kind of car it is. Sets its drift character and shows on the car select card.")]
             public CarType type = CarType.AllRounder;
+            [Tooltip("Garage tier (Street, Pro, Elite). The garage lists cars tier by tier.")]
+            public CarTier tier = CarTier.Street;
             [Tooltip("Hype to buy it in the garage. 0 = owned from the start.")]
             public int price = 0;
             [Tooltip("Which garage parts this car takes and how they sit on it. Set with SHIFT RUSH → Cars → Parts Fitting.")]

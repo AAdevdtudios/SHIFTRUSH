@@ -15,8 +15,9 @@ MonoBehaviour:
   cars:
   - id: zephyr
     displayName: Zephyr
-    tagline: Light, twitchy, loves a jump.
+    tagline: The all-rounder. No weak spot, no superpower.
     type: 0
+    tier: 0
     price: 0
     fit:
       takesSpoiler: 1
@@ -38,12 +39,12 @@ MonoBehaviour:
       spoilerTilt: 0
     prefab: {fileID: 618919482974570354, guid: f7cef4fc8817248b58bee806fb810876, type: 3}
     showroomPrefab: {fileID: 0}
-    topSpeed: 7
-    acceleration: 6
-    handling: 7
-    boost: 5
+    topSpeed: 5
+    acceleration: 3
+    handling: 5
+    boost: 3
     thumbnail: {fileID: 21300000, guid: b619e8c76a54f43569d285d174ec83c4, type: 3}
-    accent: {r: 1, g: 0.2509804, b: 0.8509804, a: 1}
+    accent: {r: 1, g: 0.2509804, b: 0.84705883, a: 1}
     cameraDistance: 0
     cameraHeight: 0
     nitroVfx: {fileID: 8877627154093148493, guid: 387c65f17c2b3714083c66fdf9747a17, type: 3}
@@ -54,44 +55,130 @@ MonoBehaviour:
     nitroScale: 0.3
     nitroHide:
     - SpaceshipMesh
-  - id: fireburst
-    displayName: Fireburst
-    tagline: Flat out or nothing. Twitchy at the limit.
-    type: 1
-    price: 6000
+  - id: tetsuo
+    displayName: Tetsuo
+    tagline: Born sideways. Best drifter on the street, light in a fight.
+    type: 4
+    tier: 0
+    price: 1500
+    fit:
+      takesSpoiler: 1
+      takesTyres: 1
+      allowedTyres:
+      - street
+      - drift
+      - grip
+      - attack
+      allowedSpoilers:
+      - ducktail
+      - lip
+      - gt
+      - attack
+      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      tyreOffset: {x: 0, y: 0, z: 0}
+      spoilerOffset: {x: 0.28, y: 0, z: 0}
+      spoilerScale: 1
+      spoilerTilt: 0
+    prefab: {fileID: 5810208036851785621, guid: 582f364dbd99247ecba80fd56335e945, type: 3}
+    showroomPrefab: {fileID: 0}
+    topSpeed: 4
+    acceleration: 4
+    handling: 5
+    boost: 3
+    thumbnail: {fileID: 21300000, guid: f53a20dc9800d4cc89896fba12abd76a, type: 3}
+    accent: {r: 1, g: 0.23529412, b: 0.3137255, a: 1}
+    cameraDistance: 0
+    cameraHeight: 0
+    nitroVfx: {fileID: 2868397938883470032, guid: 64c2a07ff6bc4564faae42475839b7c8, type: 3}
+    nitroExhausts: []
+    nitroRotation: {x: 0, y: -90, z: 0}
+    nitroScale: 0.3
+    nitroHide:
+    - SpaceshipMesh
+  - id: blackout
+    displayName: Blackout
+    tagline: All muscle. Brutal launch, the longest nitro, hates corners.
+    type: 3
+    tier: 0
+    price: 3000
     fit:
       takesSpoiler: 0
       takesTyres: 1
-      allowedTyres: []
+      allowedTyres:
+      - street
+      - drift
+      - grip
+      - attack
       allowedSpoilers: []
-      tyreScale: {x: 1.45, y: 1.45, z: 1}
-      tyreOffset: {x: 0, y: 0, z: 0}
+      tyreScale: {x: 1.5, y: 1.5, z: 1}
+      tyreOffset: {x: 0, y: -0.06, z: 0}
       spoilerOffset: {x: 0, y: 0, z: 0}
       spoilerScale: 1
       spoilerTilt: 0
-    prefab: {fileID: 8936669675758852984, guid: 4f9fd4e6cb93f454fb073e1396b51386, type: 3}
+    prefab: {fileID: 8722409306801786800, guid: 95454484ab89e4318913057a58a109fd, type: 3}
     showroomPrefab: {fileID: 0}
-    topSpeed: 9
-    acceleration: 7
-    handling: 5
-    boost: 5
-    thumbnail: {fileID: 21300000, guid: c5267f73c4a8b44fc85f243b2ec1a554, type: 3}
-    accent: {r: 0.21960784, g: 0.88235295, b: 1, a: 1}
+    topSpeed: 5
+    acceleration: 5
+    handling: 2
+    boost: 8
+    thumbnail: {fileID: 21300000, guid: d6218476e1ca0476a9e44bfd192f2f9f, type: 3}
+    accent: {r: 0.15686275, g: 0.43137255, b: 1, a: 1}
     cameraDistance: 0
     cameraHeight: 0
-    nitroVfx: {fileID: 3327366037713865010, guid: ee8dcc89d5f4eb240aa5312d61829a14, type: 3}
+    nitroVfx: {fileID: 8541377478608203761, guid: a17730a999adbba4db276c01fced2652, type: 3}
     nitroExhausts:
-    - {x: -0.253, y: -0.032, z: -2.386}
-    - {x: 0.253, y: -0.032, z: -2.386}
+    - {x: -0.468, y: -0.216, z: -2.947}
+    - {x: 0.448, y: -0.216, z: -2.947}
     nitroRotation: {x: 0, y: -90, z: 0}
-    nitroScale: 0.3
+    nitroScale: 0.36
+    nitroHide:
+    - SpaceshipMesh
+  - id: phobos
+    displayName: Phobos
+    tagline: Monster truck. Slow, but nothing stops it and it wins every shove.
+    type: 5
+    tier: 0
+    price: 4000
+    fit:
+      takesSpoiler: 1
+      takesTyres: 1
+      allowedTyres:
+      - street
+      - drift
+      - grip
+      - attack
+      allowedSpoilers:
+      - ducktail
+      - lip
+      - gt
+      - attack
+      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      tyreOffset: {x: 0, y: 0, z: 0}
+      spoilerOffset: {x: 0, y: -0.08, z: 0}
+      spoilerScale: 1
+      spoilerTilt: 0
+    prefab: {fileID: 2235965477127437176, guid: ae9c5ad600828488f90ccb4a6d5fc79d, type: 3}
+    showroomPrefab: {fileID: 0}
+    topSpeed: 3
+    acceleration: 3
+    handling: 3
+    boost: 3
+    thumbnail: {fileID: 21300000, guid: 3dcbdc546e8564901b03e9315ff2e7f6, type: 3}
+    accent: {r: 0.5882353, g: 1, b: 0.23529412, a: 1}
+    cameraDistance: 7.2
+    cameraHeight: 2.7
+    nitroVfx: {fileID: 96586629116298727, guid: f930d2dd83faeff418ea2b2fd441bee2, type: 3}
+    nitroExhausts: []
+    nitroRotation: {x: 0, y: -90, z: 0}
+    nitroScale: 0.42
     nitroHide:
     - SpaceshipMesh
   - id: predator
     displayName: Predator
     tagline: A race car on a leash. Corners like it's on rails.
     type: 2
-    price: 7000
+    tier: 1
+    price: 6000
     fit:
       takesSpoiler: 1
       takesTyres: 1
@@ -113,9 +200,9 @@ MonoBehaviour:
     prefab: {fileID: 8176232413722470093, guid: 9809cc2a9de8149c5b077fd5f60fa848, type: 3}
     showroomPrefab: {fileID: 0}
     topSpeed: 6
-    acceleration: 6
+    acceleration: 5
     handling: 9
-    boost: 5
+    boost: 3
     thumbnail: {fileID: 21300000, guid: 26fc0e6c100a244638400d1d6a29cdfe, type: 3}
     accent: {r: 1, g: 0.5882353, b: 0.11764706, a: 1}
     cameraDistance: 0
@@ -128,119 +215,230 @@ MonoBehaviour:
     nitroScale: 0.3
     nitroHide:
     - SpaceshipMesh
-  - id: blackout
-    displayName: Blackout
-    tagline: All muscle. The biggest, longest nitro burn.
-    type: 3
-    price: 4000
+  - id: fireburst
+    displayName: Fireburst
+    tagline: Flat out or nothing. Fastest in Pro, twitchy and fragile.
+    type: 1
+    tier: 1
+    price: 8000
     fit:
       takesSpoiler: 0
       takesTyres: 1
-      allowedTyres:
-      - street
-      - drift
-      - grip
-      - attack
+      allowedTyres: []
       allowedSpoilers: []
-      tyreScale: {x: 1.5, y: 1.5, z: 1}
-      tyreOffset: {x: 0, y: -0.06, z: 0}
+      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      tyreOffset: {x: 0, y: 0, z: 0}
       spoilerOffset: {x: 0, y: 0, z: 0}
       spoilerScale: 1
       spoilerTilt: 0
-    prefab: {fileID: 8722409306801786800, guid: 95454484ab89e4318913057a58a109fd, type: 3}
+    prefab: {fileID: 8936669675758852984, guid: 4f9fd4e6cb93f454fb073e1396b51386, type: 3}
     showroomPrefab: {fileID: 0}
     topSpeed: 7
-    acceleration: 8
-    handling: 4
-    boost: 9
-    thumbnail: {fileID: 21300000, guid: d6218476e1ca0476a9e44bfd192f2f9f, type: 3}
-    accent: {r: 0.15686275, g: 0.43137255, b: 1, a: 1}
+    acceleration: 6
+    handling: 3
+    boost: 3
+    thumbnail: {fileID: 21300000, guid: c5267f73c4a8b44fc85f243b2ec1a554, type: 3}
+    accent: {r: 0.21960784, g: 0.88235295, b: 1, a: 1}
     cameraDistance: 0
     cameraHeight: 0
-    nitroVfx: {fileID: 8541377478608203761, guid: a17730a999adbba4db276c01fced2652, type: 3}
+    nitroVfx: {fileID: 3327366037713865010, guid: ee8dcc89d5f4eb240aa5312d61829a14, type: 3}
     nitroExhausts:
-    - {x: -0.468, y: -0.216, z: -2.947}
-    - {x: 0.448, y: -0.216, z: -2.947}
+    - {x: -0.253, y: -0.032, z: -2.386}
+    - {x: 0.253, y: -0.032, z: -2.386}
     nitroRotation: {x: 0, y: -90, z: 0}
-    nitroScale: 0.36
+    nitroScale: 0.3
     nitroHide:
     - SpaceshipMesh
-  - id: tetsuo
-    displayName: Tetsuo
-    tagline: Born sideways. Throw it in and hold the slide.
+  - id: kurumi
+    displayName: Kurumi
+    tagline: Drift royalty. Holds a slide forever, big drift boosts.
     type: 4
-    price: 3000
+    tier: 1
+    price: 9500
     fit:
       takesSpoiler: 1
       takesTyres: 1
-      allowedTyres:
-      - street
-      - drift
-      - grip
-      - attack
-      allowedSpoilers:
-      - ducktail
-      - lip
-      - gt
-      - attack
-      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      allowedTyres: []
+      allowedSpoilers: []
+      tyreScale: {x: 1, y: 1, z: 1}
       tyreOffset: {x: 0, y: 0, z: 0}
-      spoilerOffset: {x: 0.28, y: 0, z: 0}
+      spoilerOffset: {x: 0, y: 0, z: 0}
       spoilerScale: 1
       spoilerTilt: 0
-    prefab: {fileID: 5810208036851785621, guid: 582f364dbd99247ecba80fd56335e945, type: 3}
+    prefab: {fileID: 6362014189220718743, guid: 06638023c32b442afa602b51d10c2baf, type: 3}
     showroomPrefab: {fileID: 0}
-    topSpeed: 7
-    acceleration: 7
-    handling: 7
-    boost: 6
-    thumbnail: {fileID: 21300000, guid: f53a20dc9800d4cc89896fba12abd76a, type: 3}
-    accent: {r: 1, g: 0.23529412, b: 0.3137255, a: 1}
+    topSpeed: 6
+    acceleration: 6
+    handling: 6
+    boost: 3
+    thumbnail: {fileID: 0}
+    accent: {r: 1, g: 0.47058824, b: 0.78431374, a: 1}
     cameraDistance: 0
     cameraHeight: 0
-    nitroVfx: {fileID: 2868397938883470032, guid: 64c2a07ff6bc4564faae42475839b7c8, type: 3}
+    nitroVfx: {fileID: 1918131200290578981, guid: eca7168948ea9ca44a9759be2d81b65b, type: 3}
     nitroExhausts: []
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.3
     nitroHide:
     - SpaceshipMesh
-  - id: phobos
-    displayName: Phobos
-    tagline: Monster truck. Huge air off SHIFT ramps, shrugs off bumps.
-    type: 5
-    price: 9000
+  - id: vindicator
+    displayName: Vindicator
+    tagline: A battering ram with a rocket. Huge nitro, huge shove.
+    type: 3
+    tier: 1
+    price: 11000
     fit:
       takesSpoiler: 1
       takesTyres: 1
-      allowedTyres:
-      - street
-      - drift
-      - grip
-      - attack
-      allowedSpoilers:
-      - ducktail
-      - lip
-      - gt
-      - attack
-      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      allowedTyres: []
+      allowedSpoilers: []
+      tyreScale: {x: 1, y: 1, z: 1}
       tyreOffset: {x: 0, y: 0, z: 0}
-      spoilerOffset: {x: 0, y: -0.08, z: 0}
+      spoilerOffset: {x: 0, y: 0, z: 0}
       spoilerScale: 1
       spoilerTilt: 0
-    prefab: {fileID: 2235965477127437176, guid: ae9c5ad600828488f90ccb4a6d5fc79d, type: 3}
+    prefab: {fileID: 141103038876321026, guid: 66cb75e51522e4844b04e7cacdbc8527, type: 3}
     showroomPrefab: {fileID: 0}
-    topSpeed: 4
-    acceleration: 5
-    handling: 5
-    boost: 6
-    thumbnail: {fileID: 21300000, guid: 3dcbdc546e8564901b03e9315ff2e7f6, type: 3}
-    accent: {r: 0.5882353, g: 1, b: 0.23529412, a: 1}
+    topSpeed: 7
+    acceleration: 6
+    handling: 2
+    boost: 10
+    thumbnail: {fileID: 0}
+    accent: {r: 1, g: 0.78431374, b: 0.15686275, a: 1}
+    cameraDistance: 0
+    cameraHeight: 0
+    nitroVfx: {fileID: 5838642048935200612, guid: 3468e0178fe216743b9afacf5c11ebf5, type: 3}
+    nitroExhausts: []
+    nitroRotation: {x: 0, y: -90, z: 0}
+    nitroScale: 0.38
+    nitroHide:
+    - SpaceshipMesh
+  - id: nemean
+    displayName: Nemean
+    tagline: Glued to the road. The best grip in the game.
+    type: 2
+    tier: 2
+    price: 14000
+    fit:
+      takesSpoiler: 1
+      takesTyres: 1
+      allowedTyres: []
+      allowedSpoilers: []
+      tyreScale: {x: 1, y: 1, z: 1}
+      tyreOffset: {x: 0, y: 0, z: 0}
+      spoilerOffset: {x: 0, y: 0, z: 0}
+      spoilerScale: 1
+      spoilerTilt: 0
+    prefab: {fileID: 3254571470852629506, guid: 8a03a9cec8e014cb590ff8c419356eb0, type: 3}
+    showroomPrefab: {fileID: 0}
+    topSpeed: 8
+    acceleration: 6
+    handling: 10
+    boost: 3
+    thumbnail: {fileID: 0}
+    accent: {r: 0.23529412, g: 1, b: 0.74509805, a: 1}
+    cameraDistance: 0
+    cameraHeight: 0
+    nitroVfx: {fileID: 7086129944149990755, guid: 5da58899b37e17043a144a2bbb6d8f8d, type: 3}
+    nitroExhausts: []
+    nitroRotation: {x: 0, y: -90, z: 0}
+    nitroScale: 0.3
+    nitroHide:
+    - SpaceshipMesh
+  - id: kratos
+    displayName: Kratos
+    tagline: The tank. Takes half damage and flattens anything it touches.
+    type: 5
+    tier: 2
+    price: 16000
+    fit:
+      takesSpoiler: 1
+      takesTyres: 1
+      allowedTyres: []
+      allowedSpoilers: []
+      tyreScale: {x: 1, y: 1, z: 1}
+      tyreOffset: {x: 0, y: 0, z: 0}
+      spoilerOffset: {x: 0, y: 0, z: 0}
+      spoilerScale: 1
+      spoilerTilt: 0
+    prefab: {fileID: 4348449691724786855, guid: 0c9351cff45c049a2a417abd5067fd5b, type: 3}
+    showroomPrefab: {fileID: 0}
+    topSpeed: 5
+    acceleration: 4
+    handling: 3
+    boost: 3
+    thumbnail: {fileID: 0}
+    accent: {r: 0.7058824, g: 0.7058824, b: 0.78431374, a: 1}
     cameraDistance: 7.2
     cameraHeight: 2.7
-    nitroVfx: {fileID: 96586629116298727, guid: f930d2dd83faeff418ea2b2fd441bee2, type: 3}
+    nitroVfx: {fileID: 7086596893607170230, guid: 654722c7115a58c4e8f59b6cf46825c4, type: 3}
     nitroExhausts: []
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.42
+    nitroHide:
+    - SpaceshipMesh
+  - id: saturn
+    displayName: Saturn
+    tagline: The ultimate drifter. Fast, loose, made for style.
+    type: 4
+    tier: 2
+    price: 19000
+    fit:
+      takesSpoiler: 1
+      takesTyres: 1
+      allowedTyres: []
+      allowedSpoilers: []
+      tyreScale: {x: 1, y: 1, z: 1}
+      tyreOffset: {x: 0, y: 0, z: 0}
+      spoilerOffset: {x: 0, y: 0, z: 0}
+      spoilerScale: 1
+      spoilerTilt: 0
+    prefab: {fileID: 6538277407705598878, guid: c7394fdaea8394cb9aca7405919af33e, type: 3}
+    showroomPrefab: {fileID: 0}
+    topSpeed: 8
+    acceleration: 8
+    handling: 6
+    boost: 3
+    thumbnail: {fileID: 0}
+    accent: {r: 0.6666667, g: 0.3529412, b: 1, a: 1}
+    cameraDistance: 0
+    cameraHeight: 0
+    nitroVfx: {fileID: 4705102484174232326, guid: 9c7c1ab85936f0c469403dcf17e44293, type: 3}
+    nitroExhausts: []
+    nitroRotation: {x: 0, y: -90, z: 0}
+    nitroScale: 0.3
+    nitroHide:
+    - SpaceshipMesh
+  - id: ragnarok
+    displayName: Ragnarok
+    tagline: Hypercar. The fastest thing in the game, and the easiest to break.
+    type: 1
+    tier: 2
+    price: 25000
+    fit:
+      takesSpoiler: 1
+      takesTyres: 1
+      allowedTyres: []
+      allowedSpoilers: []
+      tyreScale: {x: 1, y: 1, z: 1}
+      tyreOffset: {x: 0, y: 0, z: 0}
+      spoilerOffset: {x: 0, y: 0, z: 0}
+      spoilerScale: 1
+      spoilerTilt: 0
+    prefab: {fileID: 634750228992392677, guid: 087e1beb5af1c45e4ad654cd64071d98, type: 3}
+    showroomPrefab: {fileID: 0}
+    topSpeed: 10
+    acceleration: 10
+    handling: 3
+    boost: 3
+    thumbnail: {fileID: 0}
+    accent: {r: 1, g: 0.15686275, b: 0.15686275, a: 1}
+    cameraDistance: 0
+    cameraHeight: 0
+    nitroVfx: {fileID: 8877627154093148493, guid: 387c65f17c2b3714083c66fdf9747a17, type: 3}
+    nitroExhausts: []
+    nitroRotation: {x: 0, y: -90, z: 0}
+    nitroScale: 0.3
     nitroHide:
     - SpaceshipMesh
   tracks:

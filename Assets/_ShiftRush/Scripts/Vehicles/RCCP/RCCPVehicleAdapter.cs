@@ -8,7 +8,7 @@ namespace ShiftRush.Vehicles
     /// </summary>
     [RequireComponent(typeof(RCCP_CarController))]
     [DefaultExecutionOrder(50)] // after RCCP_Input has read the keys this frame (auto-accelerate builds on it)
-    public class RCCPVehicleAdapter : MonoBehaviour, IVehicle, IVehicleDash, INitroTank, IDriverInput, IDriftInput
+    public class RCCPVehicleAdapter : MonoBehaviour, IVehicle, IVehicleDash, INitroTank, IDriverInput, IDriftInput, IVehicleRepair
     {
         RCCP_CarController car;
         Rigidbody body;
@@ -118,6 +118,25 @@ namespace ShiftRush.Vehicles
 
         public void SetNitroInput(bool on) { ControlBindings.SetNitroInput(on); }
 
+        /// <summary>How full the tank must be before a boost can start (0..1). Once started it runs until empty.</summary>
+        public static float NitroStartMin = 0.1f;
+        bool nitroLatched;
+
+        /// <summary>
+        /// The nitro gate. RCC boosts whenever the tank is above zero, and our slow trickle (RushBonus) adds a sliver
+        /// every frame, so holding the key on an empty tank used to boost forever. Now a boost can only start with at
+        /// least <see cref="NitroStartMin"/> in the tank, then keeps going until the tank is empty.
+        /// </summary>
+        bool AllowNitro(bool want)
+        {
+            var n = Nos;
+            if (n == null) return want;
+            if (n.amount <= 0.001f) nitroLatched = false;
+            if (!want) { nitroLatched = false; return false; }
+            if (nitroLatched || n.amount >= NitroStartMin) { nitroLatched = true; return true; }
+            return false;
+        }
+
         public void SetRegeneration(bool on)
         {
             var n = Nos;
@@ -155,6 +174,13 @@ namespace ShiftRush.Vehicles
 
         RCCP_Inputs driverInputs;
 
+        // ---- IVehicleRepair: RCC's own dent repair springs the panels back
+        public void RepairBody()
+        {
+            var damage = GetComponentInChildren<RCCP_Damage>(true);
+            if (damage != null) damage.repairNow = true;
+        }
+
         // ---- IDriftInput: the held drift reads the handbrake and takes it off RCCP while sliding
         float rawHandbrake;
         public float HandbrakeInput { get { return rawHandbrake; } }
@@ -178,7 +204,7 @@ namespace ShiftRush.Vehicles
             driverInputs.throttleInput = Mathf.Clamp01(throttle);
             driverInputs.brakeInput = Mathf.Clamp01(brake);
             driverInputs.handbrakeInput = Mathf.Clamp01(handbrake);
-            driverInputs.nosInput = nitro ? 1f : 0f;
+            driverInputs.nosInput = AllowNitro(nitro) ? 1f : 0f;
             car.Inputs.OverrideInputs(driverInputs);
         }
 
@@ -209,6 +235,7 @@ namespace ShiftRush.Vehicles
                 if (handbrakeAction == null) { var a = ControlBindings.Asset; handbrakeAction = a != null ? a.FindAction("Handbrake") : null; }
                 rawHandbrake = Mathf.Max(inputs.handbrakeInput, handbrakeAction != null && handbrakeAction.enabled ? handbrakeAction.ReadValue<float>() : 0f);
                 if (MuteHandbrake) inputs.handbrakeInput = 0f;
+                if (!AllowNitro(inputs.nosInput >= 0.5f)) inputs.nosInput = 0f;
             }
             if (inputs == null || !Core.GameSettings.AutoAccelerate || !car.IsControllableByPlayer()) return;
             if (inputs.brakeInput > 0.05f || car.shiftingNow || car.reversingNow) return;
