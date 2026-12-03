@@ -89,7 +89,8 @@ namespace ShiftRush.Vehicles
             {
                 var addons = car.OtherAddonsManager;
                 var nos = addons != null ? addons.Nos : null;
-                return nos != null && nos.nosInUse;
+                // The flames and HUD follow real burning only: in use and fuel actually left.
+                return nos != null && nos.nosInUse && nos.amount > 0.005f;
             }
         }
 
@@ -120,6 +121,8 @@ namespace ShiftRush.Vehicles
 
         /// <summary>How full the tank must be before a boost can start (0..1). Once started it runs until empty.</summary>
         public static float NitroStartMin = 0.1f;
+        /// <summary>Below this share the tank counts as empty, so the refill trickle can't relight the boost.</summary>
+        public static float NitroEmpty = 0.03f;
         bool nitroLatched;
 
         /// <summary>
@@ -131,7 +134,8 @@ namespace ShiftRush.Vehicles
         {
             var n = Nos;
             if (n == null) return want;
-            if (n.amount <= 0.001f) nitroLatched = false;
+            // Empty means under 3%: the slow refill trickles a sliver back in, which must not relight the flames.
+            if (n.amount <= NitroEmpty) nitroLatched = false;
             if (!want) { nitroLatched = false; return false; }
             if (nitroLatched || n.amount >= NitroStartMin) { nitroLatched = true; return true; }
             return false;

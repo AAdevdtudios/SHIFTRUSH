@@ -34,7 +34,8 @@ namespace ShiftRush.Race
             if (f == null || line == null || line.points == null || line.points.Length < 2) return;
 
             var level = Difficulty.Current;
-            int total = f.rivals.Count + 1;
+            int rivalCount = QuickRaceRules.Rivals(race.gameObject.scene.name, f.rivals.Count);
+            int total = rivalCount + 1;
             int playerSlot = Mathf.Clamp(level.gridSlot, 0, total - 1);
             var raceField = Object.Instantiate(f); // this race's copy: the asset stays as authored
             raceField.pushFromBehind = level.push;
@@ -58,8 +59,9 @@ namespace ShiftRush.Race
             if (f.carPrefab == null) return;
 
             int slot = 0, n = 0;
-            foreach (var source in f.rivals)
+            for (int i = 0; i < rivalCount; i++)
             {
+                var source = f.rivals[i];
                 // A story episode can put its named rival (Vex, Kaito) in the first rival slot, a touch quicker.
                 var rival = source;
                 if (n++ == 0 && ShiftRush.Core.StoryProgress.RivalName != null)

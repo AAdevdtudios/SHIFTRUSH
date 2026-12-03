@@ -297,10 +297,12 @@ namespace ShiftRush.Race.Skills
 
             var race = RaceManager.Current;
             bool racing = race != null && race.CurrentState != RaceManager.State.Finished;
-            bigFrame.parent.gameObject.SetActive(racing && player != null);
+            bool document = RaceHudDocument.Active;
+            bigFrame.parent.gameObject.SetActive(racing && player != null && !document);
             if (player == null || !racing) return;
 
             UpdateAlarm(dt);
+            if (document) return;
 
             float ease = 1f - Mathf.Exp(-14f * dt);
             for (int i = 0; i < cards.Length; i++)

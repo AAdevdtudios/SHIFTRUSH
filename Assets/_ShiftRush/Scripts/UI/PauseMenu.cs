@@ -29,6 +29,19 @@ namespace ShiftRush.UI
         float savedTimeScale = 1f;
         CursorLockMode savedLock;
         bool savedCursor;
+        PauseDocument document;
+
+        void Start()
+        {
+            document = PauseDocument.Attach(this, optionsGroup != null
+                ? optionsGroup.GetComponentsInChildren<OptionRow>(true) : System.Array.Empty<OptionRow>());
+            if (document == null) return;
+            if (TryGetComponent<Canvas>(out var canvas)) canvas.enabled = false;
+            if (TryGetComponent<UnityEngine.UI.GraphicRaycaster>(out var raycaster)) raycaster.enabled = false;
+            if (mainGroup != null) mainGroup.gameObject.SetActive(false);
+            if (optionsGroup != null) optionsGroup.gameObject.SetActive(false);
+            if (open) document.Open();
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
@@ -66,8 +79,16 @@ namespace ShiftRush.UI
             if (back && !SceneLoader.IsLoading && !(Blocked && !open))
             {
                 if (!open) Pause();
+                else if (document != null) document.Back();
                 else if (inOptions) CloseOptions();
                 else Resume();
+                if (document != null) return;
+            }
+
+            if (document != null)
+            {
+                if (open && !SceneLoader.IsLoading) document.ReadInput();
+                return;
             }
 
             float dt = Time.unscaledDeltaTime * fadeSpeed;
@@ -78,7 +99,7 @@ namespace ShiftRush.UI
 
         public void Pause()
         {
-            if (open) return;
+            if (open || Blocked || SceneLoader.IsLoading) return;
             open = true; inOptions = false; IsPaused = true;
             savedTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
             Time.timeScale = 0f;
@@ -86,21 +107,24 @@ namespace ShiftRush.UI
             savedLock = Cursor.lockState; savedCursor = Cursor.visible;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             MenuSounds.Back();
+            if (document != null) document.Open();
         }
 
         public void Resume()
         {
             if (!open) return;
             Unfreeze();
-            Cursor.lockState = savedLock; Cursor.visible = savedCursor;
             MenuSounds.Select();
         }
 
         void Unfreeze()
         {
+            if (!open) return;
             open = false; inOptions = false; IsPaused = false;
             Time.timeScale = savedTimeScale;
             AudioListener.pause = false;
+            Cursor.lockState = savedLock; Cursor.visible = savedCursor;
+            if (document != null) document.Hide();
         }
 
         public void Restart()

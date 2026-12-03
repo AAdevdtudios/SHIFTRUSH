@@ -47,6 +47,7 @@ namespace ShiftRush.Vehicles
 
             bool chase = car != null && rig.cameraMode == RCCP_Camera.CameraMode.TPS;
             bool boosting = nos != null && nos.nosInUse;
+            speedFeel.OrbitRadius = rig.TPSDistance;
             speedFeel.Tick(vehicle, boosting, rig.actualCamera, chase, Time.deltaTime);
 
             // Overwrite (not add to) RCCP's chase FOV each frame, so nothing accumulates.

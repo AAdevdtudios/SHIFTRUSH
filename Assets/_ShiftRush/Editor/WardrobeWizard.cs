@@ -99,6 +99,31 @@ namespace ShiftRush.EditorTools
         bool dirty = true;
         readonly Dictionary<string, Mesh> rigCache = new Dictionary<string, Mesh>();
 
+        /// <summary>Re-rigs every glove already in the catalog with the hand-weight copy (same assets, updated in place).</summary>
+        [MenuItem("SHIFT RUSH/Driver/Re-rig Gloves")]
+        static void RerigGloves()
+        {
+            var w = CreateInstance<WardrobeWizard>();
+            try
+            {
+                var cat = AssetDatabase.LoadAssetAtPath<DriverCatalog>("Assets/_ShiftRush/Resources/SR_Driver.asset");
+                if (cat == null) { Debug.LogError("[Driver] No SR_Driver catalog."); return; }
+                int done = 0;
+                foreach (var p in w.pieces)
+                {
+                    if (p.slot != DriverSlot.Gloves) continue;
+                    foreach (var cw in p.colours)
+                    {
+                        if (cat.Find(cw.id) == null) continue;
+                        if (w.RiggedAsset(p, cw, out _) != null) done++;
+                    }
+                }
+                AssetDatabase.SaveAssets();
+                Debug.Log("[Driver] Re-rigged " + done + " gloves from the hands' own weights.");
+            }
+            finally { DestroyImmediate(w); }
+        }
+
         [MenuItem("SHIFT RUSH/Driver/Wardrobe Wizard")]
         static void Open()
         {
@@ -558,7 +583,17 @@ namespace ShiftRush.EditorTools
             if (stiff && head >= 0)
                 for (int i = 0; i < weights.Length; i++) weights[i] = new BoneWeight { boneIndex0 = head, weight0 = 1f };
             else
+            {
                 Transfer(skin.sharedMesh, verts, weights);
+                // Gloves: each vertex copies the one nearest bare-hand vertex facing the same way, so a glove finger
+                // takes that finger's bones only (blending 4 neighbours mixed fingers and the gloves bent wrong).
+                if (p.slot == DriverSlot.Gloves && HandSource(p.body, skin, out var hv, out var hn, out var hw))
+                {
+                    var normals = mesh.normals;
+                    for (int i = 0; i < normals.Length; i++) normals[i] = toSkin.MultiplyVector(normals[i]).normalized;
+                    TransferFromHands(hv, hn, hw, verts, normals, weights);
+                }
+            }
             mesh.boneWeights = weights;
             mesh.bindposes = skin.sharedMesh.bindposes;
             mesh.RecalculateBounds();
@@ -652,6 +687,92 @@ namespace ShiftRush.EditorTools
                     if (top.Count > 3) { o.boneIndex3 = top[3].Key; o.weight3 = top[3].Value / sum; }
                 }
                 outWeights[v] = o;
+            }
+        }
+
+        /// <summary>The body's bare hands (left and right), in the body skin's space, with bone indices into the skin's bones.</summary>
+        static bool HandSource(DriverBody b, SkinnedMeshRenderer skin, out Vector3[] verts, out Vector3[] normals, out BoneWeight[] weights)
+        {
+            var vl = new List<Vector3>(); var nl = new List<Vector3>(); var wl = new List<BoneWeight>();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DriverCatalogBuilder.BodyPaths[(int)b]);
+            if (prefab != null)
+                foreach (var hand in prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    if (!hand.name.Contains("_HAND_01_") || hand.sharedMesh == null) continue;
+                    var m = hand.sharedMesh;
+                    var toSkin = skin.transform.worldToLocalMatrix * hand.transform.localToWorldMatrix;
+                    // The hand's bone list may be ordered differently: map each bone to the skin's index by name.
+                    var map = new int[hand.bones.Length];
+                    for (int i = 0; i < map.Length; i++)
+                    {
+                        var bone = hand.bones[i];
+                        map[i] = bone == null ? 0 : System.Array.FindIndex(skin.bones, x => x != null && (x == bone || x.name == bone.name));
+                        if (map[i] < 0) map[i] = 0;
+                    }
+                    var mv = m.vertices; var mn = m.normals; var mw = m.boneWeights;
+                    if (mw.Length != mv.Length) continue;
+                    for (int i = 0; i < mv.Length; i++)
+                    {
+                        vl.Add(toSkin.MultiplyPoint3x4(mv[i]));
+                        nl.Add(mn.Length == mv.Length ? toSkin.MultiplyVector(mn[i]).normalized : Vector3.up);
+                        var w = mw[i];
+                        w.boneIndex0 = map[w.boneIndex0]; w.boneIndex1 = map[w.boneIndex1];
+                        w.boneIndex2 = map[w.boneIndex2]; w.boneIndex3 = map[w.boneIndex3];
+                        wl.Add(w);
+                    }
+                }
+            verts = vl.ToArray(); normals = nl.ToArray(); weights = wl.ToArray();
+            return verts.Length > 0;
+        }
+
+        /// <summary>
+        /// Gloves: copies (not blends) the weights of the nearest hand vertex that faces the same way. Glove
+        /// vertices further than 4 cm from any hand (a long cuff) keep the body blend they already had.
+        /// </summary>
+        static void TransferFromHands(Vector3[] hv, Vector3[] hn, BoneWeight[] hw, Vector3[] verts, Vector3[] normals, BoneWeight[] outWeights)
+        {
+            const float cell = 0.02f, reach = 0.04f;
+            const int K = 8;
+            var grid = new Dictionary<long, List<int>>();
+            for (int i = 0; i < hv.Length; i++)
+            {
+                long key = Key(hv[i], cell);
+                if (!grid.TryGetValue(key, out var list)) { list = new List<int>(); grid[key] = list; }
+                list.Add(i);
+            }
+            var bestI = new int[K]; var bestD = new float[K];
+            int rings = Mathf.CeilToInt(reach / cell) + 1;
+            for (int v = 0; v < verts.Length; v++)
+            {
+                for (int k = 0; k < K; k++) { bestI[k] = -1; bestD[k] = float.MaxValue; }
+                var p = verts[v];
+                int cx = Mathf.FloorToInt(p.x / cell), cy = Mathf.FloorToInt(p.y / cell), cz = Mathf.FloorToInt(p.z / cell);
+                for (int x = -rings; x <= rings; x++)
+                    for (int y = -rings; y <= rings; y++)
+                        for (int z = -rings; z <= rings; z++)
+                        {
+                            if (!grid.TryGetValue(Pack(cx + x, cy + y, cz + z), out var list)) continue;
+                            foreach (int i in list)
+                            {
+                                float d = (hv[i] - p).sqrMagnitude;
+                                if (d >= bestD[K - 1]) continue;
+                                int at = K - 1;
+                                while (at > 0 && bestD[at - 1] > d) { bestD[at] = bestD[at - 1]; bestI[at] = bestI[at - 1]; at--; }
+                                bestD[at] = d; bestI[at] = i;
+                            }
+                        }
+                if (bestI[0] < 0 || bestD[0] > reach * reach) continue;
+                // Of the nearest few, prefer one whose surface faces the same way (the finger it sits on, not the next one).
+                int pick = bestI[0]; float best = float.MaxValue;
+                var n = v < normals.Length ? normals[v] : Vector3.zero;
+                for (int k = 0; k < K; k++)
+                {
+                    if (bestI[k] < 0) break;
+                    float facing = n == Vector3.zero ? 1f : Vector3.Dot(n, hn[bestI[k]]);
+                    float score = Mathf.Sqrt(bestD[k]) * (1f + 1.5f * (1f - Mathf.Clamp(facing, -1f, 1f)));
+                    if (score < best) { best = score; pick = bestI[k]; }
+                }
+                outWeights[v] = hw[pick];
             }
         }
 

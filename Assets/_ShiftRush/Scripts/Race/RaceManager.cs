@@ -48,7 +48,7 @@ namespace ShiftRush.Race
 
         public RaceLine Line { get; private set; }
         public State CurrentState { get; private set; }
-        public int TotalLaps { get { return Line != null ? Line.laps : 3; } }
+        public int TotalLaps { get; private set; } = 3;
         public float RaceTime { get { return CurrentState == State.Countdown ? 0f : (Player != null && Player.finished ? Player.finishTime : Time.time - startTime); } }
         public int CountdownNumber { get; private set; }  // 3, 2, 1, then 0 = GO
 
@@ -81,6 +81,7 @@ namespace ShiftRush.Race
             if (walls != null && propLayer >= 0) foreach (var t in walls.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = propLayer;
             Line = GetComponent<RaceLine>();
             if (Line == null) Line = FindFirstObjectByType<RaceLine>();
+            TotalLaps = ShiftRush.Core.QuickRaceRules.Laps(gameObject.scene.name, Line != null ? Line.laps : 3);
             BestLap = PlayerPrefs.GetFloat(BestKey, 0f);
             if (Line != null && Line.gates != null)
             {

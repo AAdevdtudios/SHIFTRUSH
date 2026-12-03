@@ -100,6 +100,14 @@ namespace ShiftRush.Vehicles
         [Tooltip("Tyre side grip while drifting, as a share of normal. Lower lets the slide run without the wheels fighting it.")]
         [Range(0.05f, 1f)] public float sideGripWhileDrifting = 0.15f;
 
+        [Header("Grip recovery (after a drift)")]
+        [Tooltip("For this long after a drift ends the tyres bite back in: the car stops sliding sideways and any leftover fishtail settles. It never steers for you, the car goes where its nose points.")]
+        public float gripAssistSeconds = 0.8f;
+        [Tooltip("How hard the sideways slide is turned into forward speed, per second. Higher = grips up sooner.")]
+        public float gripAssistSideDamp = 6f;
+        [Tooltip("How fast leftover spin (fishtail) settles, per second. Only acts while the car is still sliding.")]
+        public float gripAssistYawDamp = 4f;
+
         [Header("Charge and boost")]
         [Tooltip("Charge needed for tiers 1, 2 and 3 (about seconds of a good drift).")]
         public float[] tierCharge = { 0.9f, 2f, 3.4f };
@@ -274,6 +282,8 @@ namespace ShiftRush.Vehicles
             // Slower than that it stays a normal handbrake (handbrake turns, parking).
             if (driftInput != null) driftInput.MuteHandbrake = player && (Drifting || kmh > minKmh * 0.8f);
 
+            if (!Drifting && grounded && Time.time < gripAssistUntil) GripAssist(dt);
+
             if (!Drifting)
             {
                 int wantDir = player ? (Mathf.Abs(steer) >= steerToStart ? (steer > 0f ? 1 : -1) : 0) : aiDir;
@@ -399,7 +409,33 @@ namespace ShiftRush.Vehicles
                 LastResult = tier > 0 ? "Drift tier " + tier + " boost +" + (tierBoostKmh[tier - 1] * boostScale).ToString("F0") + " km/h" : "Drift (no charge)";
             }
             Tier = 0; Charge = 0f; Intensity = 0f; SlipAngle = 0f; commit = 0f;
+            gripAssistUntil = Time.time + gripAssistSeconds;
             if (Ended != null) Ended(this, tier, held);
+        }
+
+        float gripAssistUntil;
+
+        // The tyres bite back in after a drift. Sideways speed is turned toward where the nose points (speed kept),
+        // and leftover spin settles while the car is still sliding. Strongest right after the drift, fading out.
+        // This is grip, not steering: the player's nose direction is never changed.
+        void GripAssist(float dt)
+        {
+            float k = Mathf.Clamp01((gripAssistUntil - Time.time) / Mathf.Max(0.01f, gripAssistSeconds));
+            Vector3 v = body.linearVelocity;
+            Vector3 flat = Vector3.ProjectOnPlane(v, Vector3.up);
+            float speed = flat.magnitude;
+            if (speed < 3f) return;
+            Vector3 fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            if (Vector3.Dot(flat, fwd) < 0f) return; // rolling backwards: leave it alone
+            float slip = Vector3.Angle(flat, fwd);
+            Vector3 aligned = Vector3.Slerp(flat, fwd * speed, 1f - Mathf.Exp(-gripAssistSideDamp * k * dt));
+            body.linearVelocity = aligned + Vector3.up * v.y;
+            if (slip > 4f)
+            {
+                Vector3 w = body.angularVelocity;
+                w.y *= Mathf.Exp(-gripAssistYawDamp * k * dt);
+                body.angularVelocity = w;
+            }
         }
 
         void SetSideGrip(float share)

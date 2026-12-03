@@ -19,6 +19,11 @@ namespace ShiftRush.UI
 
         string current = Home;
         string garageBackTo = Home;
+        string tracksBackTo = Garage;
+        IllegalPrintMenu print;
+
+        public string CurrentPanel => current;
+        public Showroom Stage => showroom;
 
         /// <summary>The episode the briefing shows.</summary>
         public string BriefingEpisode { get; private set; }
@@ -27,6 +32,7 @@ namespace ShiftRush.UI
         {
             // So Settings → Controls shows the keys a race will actually use.
             ShiftRush.Vehicles.ControlBindings.Apply();
+            print = IllegalPrintMenu.Attach(this);
         }
 
         System.Collections.IEnumerator Start()
@@ -48,7 +54,7 @@ namespace ShiftRush.UI
             if (current == Briefing) { var b = FindFirstObjectByType<BriefingPanel>(); if (b != null) b.Show(); return; }
             Open(Briefing);
         }
-        public void OpenTracks() { Open(Tracks); }
+        public void OpenTracks() { tracksBackTo = current == Home ? Home : Garage; Open(Tracks); }
         public void OpenSettings() { Open(Settings); }
 
         public void Open(string panel)
@@ -62,17 +68,25 @@ namespace ShiftRush.UI
                 else if (panel == Tracks || panel == Story || panel == Briefing) showroom.FrameTracks(); // full-screen boards: the set rests
                 else showroom.FrameHome();
             }
+            if (print != null) print.ScreenChanged(panel);
         }
 
         /// <summary>Straight into a race: the car and track picked last time.</summary>
         public void QuickRace()
         {
+            if (ShiftRush.Core.RaceSession.Track == null) { OpenGarage(); return; }
+            StartQuickRace(0, 0);
+        }
+
+        public static void StartQuickRace(int laps, int rivals)
+        {
             // Only a car you own goes on the grid.
             if (!ShiftRush.Core.PlayerProfile.OwnsCar(ShiftRush.Core.RaceSession.Car))
                 ShiftRush.Core.RaceSession.CarIndex = ShiftRush.Core.PlayerProfile.FirstOwnedIndex();
             var track = ShiftRush.Core.RaceSession.Track;
-            if (track == null) { OpenGarage(); return; }
+            if (track == null) return;
             ShiftRush.Core.StoryProgress.Active = ""; // a quick race: no story drop, no episode result
+            ShiftRush.Core.QuickRaceRules.Set(track.scene, laps, rivals);
             ShiftRush.Core.SceneLoader.LoadTrack(track);
         }
 
@@ -97,6 +111,7 @@ namespace ShiftRush.UI
 
         public void OpenCredits()
         {
+            if (print != null) { print.OpenCredits(); return; }
             if (credits != null) credits.OpenPanel();
         }
 
@@ -105,6 +120,7 @@ namespace ShiftRush.UI
 #if UNITY_WEBGL
             return;
 #else
+            if (print != null) { print.OpenQuit(); return; }
             if (quitWindow != null) quitWindow.OpenWindow();
             else Quit();
 #endif
@@ -123,10 +139,11 @@ namespace ShiftRush.UI
         public void Back()
         {
             if (BindingRow.IsListening) return;
+            if (print != null && print.HandleBack()) return;
             MenuSounds.Back();
             switch (current)
             {
-                case Tracks: Open(Garage); break;
+                case Tracks: Open(tracksBackTo); break;
                 case Garage: Open(garageBackTo); garageBackTo = Home; break;
                 case Briefing: Open(Story); break;
                 case Story:

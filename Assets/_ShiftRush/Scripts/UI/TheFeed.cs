@@ -65,6 +65,10 @@ namespace ShiftRush.UI
         readonly List<CanvasGroup> fading = new List<CanvasGroup>();
         int next;
         float wait, viewers, viewerTarget, retarget;
+        readonly List<string> recentPosts = new List<string>();
+
+        public IReadOnlyList<string> RecentPosts => recentPosts;
+        public int Viewers => Mathf.RoundToInt(viewers > 0f ? viewers : baseViewers);
 
         void Start()
         {
@@ -111,6 +115,8 @@ namespace ShiftRush.UI
 
         void Post(Line line, bool instant)
         {
+            recentPosts.Add((string.IsNullOrEmpty(line.user) ? line.kind.ToString().ToUpperInvariant() : line.user) + "  /  " + line.text);
+            if (recentPosts.Count > 6) recentPosts.RemoveAt(0);
             if (messages == null) return;
             var row = new GameObject(line.kind + " Line", typeof(RectTransform), typeof(CanvasGroup));
             row.transform.SetParent(messages, false);

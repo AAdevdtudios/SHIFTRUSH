@@ -32,6 +32,7 @@ namespace ShiftRush.UI
         [SerializeField] TMP_Text actionLabel;
         [SerializeField] Image actionFill;
         public UnityEvent onConfirm = new UnityEvent();
+        public bool UsePrintControls { get; set; }
 
         [Header("Car list")]
         [SerializeField] Image[] listBacks;
@@ -103,6 +104,7 @@ namespace ShiftRush.UI
 
         void Update()
         {
+            if (UsePrintControls) return;
             if (actionRect != null)
             {
                 shake = Mathf.MoveTowards(shake, 0f, Time.unscaledDeltaTime * 3f);

@@ -102,6 +102,7 @@ namespace ShiftRush.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             ShowcaseSetBuilder.Build(); // the night airstrip behind the car
+            if (!InstallPrintMenu.Install(scene)) return;
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             SetBuildScenes();

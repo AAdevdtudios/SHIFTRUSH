@@ -22,6 +22,7 @@ namespace ShiftRush.Vehicles
             var tyre = parts.Find(PartCatalog.Slot.Tyres, PlayerProfile.Fitted(car, PartCatalog.Slot.Tyres));
             var wing = parts.Find(PartCatalog.Slot.Spoiler, PlayerProfile.Fitted(car, PartCatalog.Slot.Spoiler));
             Apply(root, car, tyre, wing, handling);
+            CarPaint.Apply(root, car);
         }
 
         public static void Apply(GameObject root, RaceCatalog.Car car, PartCatalog.Part tyre, PartCatalog.Part wing, bool handling)

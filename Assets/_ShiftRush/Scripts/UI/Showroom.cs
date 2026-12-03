@@ -28,6 +28,12 @@ namespace ShiftRush.UI
         [Tooltip("How quickly the handheld drift wanders.")]
         [SerializeField] float handheldSpeed = 0.35f;
         [Header("Look around")]
+        [Header("Part close-ups (garage)")]
+        [Tooltip("How far back the camera sits for the tyre close-up. 1 = the old tight shot, bigger = further away.")]
+        [Range(0.6f, 3f)] [SerializeField] float tyreViewDistance = 1.7f;
+        [Tooltip("How far back the camera sits for the spoiler close-up. 1 = the old tight shot, bigger = further away.")]
+        [Range(0.6f, 3f)] [SerializeField] float spoilerViewDistance = 1.6f;
+
         [Tooltip("Drag with the mouse (on empty screen, not on a button) or push the right stick to orbit the car.")]
         [SerializeField] bool userOrbit = true;
         [Tooltip("Degrees of orbit per pixel dragged.")]
@@ -46,6 +52,18 @@ namespace ShiftRush.UI
         [Header("Home")]
         [Tooltip("Camera framing on Home. X more negative = car further right, Y more negative = car higher.")]
         [SerializeField] Vector3 homeOffset = new Vector3(-1.4f, 0f, 0f);
+        [Tooltip("Home only: orbit this many degrees round the car (positive = the camera moves to its left), so the stream screen behind the car comes into the shot.")]
+        [SerializeField] float homeYaw = 9f;
+        [Header("Drop in (car settling on its tyres)")]
+        [Tooltip("Height a new car drops from, metres.")]
+        [SerializeField] float dropHeight = 0.35f;
+        [Tooltip("Small hop when tyres or a spoiler change, metres.")]
+        [SerializeField] float partHop = 0.08f;
+        [Tooltip("Spring stiffness of the landing. Higher = quicker, harder.")]
+        [SerializeField] float dropSpring = 90f;
+        [Tooltip("Damping of the landing. Lower = more bounce.")]
+        [SerializeField] float dropDamping = 11f;
+
         [Tooltip("Camera distance from the car on Home (bigger = smaller car).")]
         [SerializeField] float homeDistance = 13f;
         [Header("Garage")]
@@ -78,6 +96,8 @@ namespace ShiftRush.UI
         RaceCatalog.Car shownCar;
         GameObject driverHolder;
         bool driverMode;
+        int detailSlot = -1;
+        MeshRenderer detailRenderer;
 
         /// <summary>The driver model on the stage (null unless the garage's Driver tab is open).</summary>
         public GameObject ShownDriver { get; private set; }
@@ -85,14 +105,16 @@ namespace ShiftRush.UI
         /// <summary>The car on the turntable and its model, for previewing parts in the garage.</summary>
         public RaceCatalog.Car ShownCar { get { return shownCar; } }
         public GameObject ShownModel { get { return current != null && current.transform.childCount > 0 ? current.transform.GetChild(0).gameObject : null; } }
+        public float PreviewLensScale { get; set; } = 1f;
         float baseFov, kick, baseYaw;
+        Vector2 cameraLocalOffset;
         Vector3 framing, framingTarget;
         enum MenuScreen { Home, Garage, Tracks }
         MenuScreen screen = MenuScreen.Home;
         bool posed => screen == MenuScreen.Tracks;
         float pose;       // 0 = turning showroom, 1 = posed close-up (eased)
         float distance;
-        float pitch, userYaw, userPitch, idle = 99f, sizeScale = 1f;
+        float pitch, userYaw, userPitch, idle = 99f, sizeScale = 1f, screenYaw;
         bool dragging;
         Vector2 lastMouse;
 
@@ -100,7 +122,9 @@ namespace ShiftRush.UI
         {
             if (cam == null) cam = Camera.main;
             baseFov = cam != null ? cam.fieldOfView : 40f;
+            if (cam != null) cameraLocalOffset = cam.transform.localPosition;
             baseYaw = orbitPivot != null ? orbitPivot.eulerAngles.y : 0f;
+            if (turntable != null) restRotation = turntable.rotation; // a still car (spin 0) comes back to this angle
             framing = framingTarget = homeOffset;
             distance = homeDistance;
             pitch = homePitch;
@@ -117,13 +141,62 @@ namespace ShiftRush.UI
 
         public void FrameHome() { SetScreen(MenuScreen.Home); }
         public void FrameGarage() { SetScreen(MenuScreen.Garage); }
+        public void FramePart(int slot)
+        {
+            if (slot != detailSlot) { userYaw = 0f; userPitch = 0f; idle = 0f; } // back from a close-up: the normal framing
+            detailSlot = slot;
+            FindDetail();
+        }
+
+        float nextDetailSearch;
+
+        /// <summary>
+        /// Finds the part the close-up aims at. Fitting a part removes the old one a moment later, so the close-up
+        /// looks again whenever its target has gone (otherwise it drifts off the part).
+        /// </summary>
+        void FindDetail()
+        {
+            int slot = detailSlot;
+            detailRenderer = null;
+            if (slot < 0 || ShownModel == null) return;
+            var model = ShownModel.transform;
+            float best = float.NegativeInfinity;
+            foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>())
+            {
+                bool match = slot == 0
+                    ? renderer.name.IndexOf("wheel", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    : renderer.enabled && renderer.gameObject.activeInHierarchy && IsSpoiler(renderer.transform, model);
+                if (!match) continue;
+                Vector3 fromCentre = renderer.bounds.center - model.position;
+                float rank = slot == 0 ? -Vector3.Dot(fromCentre, model.forward) + Vector3.Dot(fromCentre, model.right) * .2f
+                    : renderer.bounds.size.sqrMagnitude;
+                if (rank <= best) continue;
+                best = rank;
+                detailRenderer = renderer;
+            }
+        }
+        /// <summary>A fitted spoiler sits under a "Part Spoiler" object (its meshes can be nested deep); a car's own wing is named so.</summary>
+        static bool IsSpoiler(Transform t, Transform model)
+        {
+            for (var p = t; p != null && p != model; p = p.parent)
+            {
+                if (p.name == "Part Spoiler") return true;
+                if (p.name.IndexOf("spoiler", System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+                if (p.name.IndexOf("wing", System.StringComparison.OrdinalIgnoreCase) >= 0 && p.name.IndexOf("mirror", System.StringComparison.OrdinalIgnoreCase) < 0) return true;
+            }
+            return false;
+        }
+
         /// <summary>Track select: the turntable eases to a fixed side-on angle and stops, the camera moves in close
         /// and stops swaying, and the floor, plinth, ring and car itself disappear. Any other screen undoes it.</summary>
         public void FrameTracks() { SetScreen(MenuScreen.Tracks); }
 
         void SetScreen(MenuScreen s)
         {
+            // Every screen starts from its own framing; free look picks up from there.
+            if (s != screen) { userYaw = 0f; userPitch = 0f; idle = 0f; }
             screen = s;
+            FramePart(-1);
             if (s != MenuScreen.Garage && driverMode) HideDriver();
             if (hideWhenPosed != null) foreach (var g in hideWhenPosed) if (g != null) g.SetActive(!posed);
             if (current != null) current.SetActive(!posed && !driverMode); // track select shows a picture of the car instead
@@ -135,7 +208,8 @@ namespace ShiftRush.UI
         /// </summary>
         void LookAround(float dt)
         {
-            if (!userOrbit || posed) { dragging = false; return; }
+            // No orbiting on track select or while a tyre or spoiler close-up holds the shot.
+            if (!userOrbit || posed || PartCloseUp) { dragging = false; return; }
             var mouse = Mouse.current;
             bool moved = false;
             if (mouse != null)
@@ -176,6 +250,14 @@ namespace ShiftRush.UI
         /// <summary>True when the pointer is on something you can click (a button, menu panel or the chat).</summary>
         static bool OverUi(Vector2 screenPos)
         {
+            // The menu's UI Toolkit cards (the garage's empty space lets clicks through to the camera).
+            foreach (var doc in Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))
+            {
+                var panel = doc.rootVisualElement?.panel;
+                if (panel == null) continue;
+                var p = UnityEngine.UIElements.RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screenPos.x, Screen.height - screenPos.y));
+                if (panel.Pick(p) != null) return true;
+            }
             var es = EventSystem.current;
             if (es == null) return false;
             var data = new PointerEventData(es) { position = screenPos };
@@ -225,8 +307,118 @@ namespace ShiftRush.UI
             current = holder;
             shownCar = car;
             Vehicles.CarLoadout.ApplyFitted(model, car, false); // the parts fitted in the garage, looks only
+            settleModel = model.transform;
+            restLocal = model.transform.localPosition;
+            dropOffset = 0f; dropVelocity = 0f;
+            Settle();
+            pendingSettle = 2;
+            Drop(dropHeight);
             current.SetActive(!posed && !driverMode);
             Kick(1f);
+        }
+
+        /// <summary>
+        /// Sets the car down so its lowest point (normally the tyres) rests on the floor. Call after fitting parts:
+        /// bigger tyres would otherwise sink into the floor, smaller ones leave the car floating.
+        /// </summary>
+        public void SitOnFloor()
+        {
+            Settle();
+            pendingSettle = 2; // and again once the old parts are really gone (they're removed at the end of the frame)
+            Drop(partHop);
+        }
+
+        Transform settleModel;
+        Vector3 restLocal;
+        float dropOffset, dropVelocity;
+
+        /// <summary>Lifts the car and lets it land on its tyres with a short damped bounce.</summary>
+        void Drop(float height)
+        {
+            if (GameSettings.ReducedMotion) return;
+            dropOffset = Mathf.Max(dropOffset, height);
+            dropVelocity = 0f;
+        }
+
+        void UpdateDrop(float dt)
+        {
+            if (settleModel == null) return;
+            if (Mathf.Abs(dropOffset) > 0.0005f || Mathf.Abs(dropVelocity) > 0.001f)
+            {
+                // A spring and damper: falls, squats a touch, settles. Steps kept small so it's stable at any frame rate.
+                dt = Mathf.Min(dt, 1f / 30f); // a loading hitch must not blow the spring up
+                int steps = Mathf.Clamp(Mathf.CeilToInt(dt / 0.008f), 1, 8);
+                float h = dt / steps;
+                for (int i = 0; i < steps; i++)
+                {
+                    float a = -dropSpring * dropOffset - dropDamping * dropVelocity;
+                    dropVelocity += a * h;
+                    dropOffset += dropVelocity * h;
+                }
+            }
+            else { dropOffset = 0f; dropVelocity = 0f; }
+            if (float.IsNaN(dropOffset) || Mathf.Abs(dropOffset) > 2f) { dropOffset = 0f; dropVelocity = 0f; } // safety net
+            settleModel.localPosition = restLocal + Vector3.up * dropOffset;
+            // The body dips its nose as it lands and lifts it as it rebounds.
+            settleModel.localRotation = Quaternion.Euler(Mathf.Clamp(-dropVelocity * 2.2f, -4f, 4f), 0f, 0f);
+        }
+
+        int pendingSettle;
+
+        /// <summary>Sets the car's resting height so its tyres (not a low bumper or exhaust) touch the floor.</summary>
+        void Settle()
+        {
+            var model = ShownModel;
+            if (model == null || turntable == null) return;
+            if (settleModel != model.transform) { settleModel = model.transform; restLocal = settleModel.localPosition; }
+            bool wasActive = current.activeSelf;
+            if (!wasActive) current.SetActive(true); // bounds are only valid on active renderers
+            var keepPos = settleModel.localPosition; var keepRot = settleModel.localRotation;
+            settleModel.localPosition = restLocal; settleModel.localRotation = Quaternion.identity;
+            float wheels = float.PositiveInfinity, any = float.PositiveInfinity;
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer) continue;
+                float y = r.bounds.min.y;
+                any = Mathf.Min(any, y);
+                if (IsWheel(r.transform, model.transform)) wheels = Mathf.Min(wheels, WheelBottom(r));
+            }
+            float min = !float.IsInfinity(wheels) ? wheels : any;
+            if (!float.IsInfinity(min)) restLocal += settleModel.parent.InverseTransformVector(Vector3.up * (turntable.position.y - min));
+            settleModel.localPosition = keepPos; settleModel.localRotation = keepRot;
+            if (!wasActive) current.SetActive(false);
+        }
+
+        /// <summary>
+        /// The real lowest point of a wheel. A renderer's box grows when the wheel is turned round its axle (at 45° it
+        /// hangs ~40% of the radius below the tyre), which left cars floating. A wheel is a disc: its lowest point is
+        /// its centre minus its radius, tilted by how the axle leans.
+        /// </summary>
+        static float WheelBottom(Renderer r)
+        {
+            var mf = r.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) return r.bounds.min.y;
+            var b = mf.sharedMesh.bounds;
+            var t = r.transform;
+            // The axle is the mesh's thinnest axis; the other two span the disc.
+            var size = Vector3.Scale(b.size, t.lossyScale);
+            size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
+            int axle = size.x <= size.y && size.x <= size.z ? 0 : size.y <= size.z ? 1 : 2;
+            float radius = 0.25f * (size.x + size.y + size.z - size[axle]);
+            var axis = t.TransformDirection(axle == 0 ? Vector3.right : axle == 1 ? Vector3.up : Vector3.forward).normalized;
+            float centre = t.TransformPoint(b.center).y;
+            return centre - radius * Mathf.Sqrt(Mathf.Max(0f, 1f - axis.y * axis.y));
+        }
+
+        static bool IsWheel(Transform t, Transform model)
+        {
+            for (var p = t; p != null && p != model; p = p.parent)
+            {
+                string n = p.name;
+                if (n == "Part Tyre" || n.IndexOf("wheel", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("tyre", System.StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("tire", System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            }
+            return false;
         }
 
         /// <summary>Puts a driver body on the stage in place of the car and frames it at person height.</summary>
@@ -317,6 +509,8 @@ namespace ShiftRush.UI
         void LateUpdate()
         {
             float dt = Time.unscaledDeltaTime;
+            if (pendingSettle > 0 && --pendingSettle == 0) Settle();
+            UpdateDrop(dt);
             // Read every frame so Inspector edits in Play mode show straight away.
             framingTarget = driverMode ? driverOffset : screen == MenuScreen.Tracks ? tracksOffset : screen == MenuScreen.Garage ? garageOffset : homeOffset;
             float targetDistance = driverMode ? driverDistance : (screen == MenuScreen.Tracks ? tracksDistance : screen == MenuScreen.Garage ? garageDistance : homeDistance) * sizeScale;
@@ -340,7 +534,8 @@ namespace ShiftRush.UI
                     var target = Quaternion.Euler(0f, baseYaw + 180f + driverFacing, 0f);
                     turntable.rotation = Quaternion.Slerp(turntable.rotation, target, 1f - Mathf.Exp(-dt * 3f));
                 }
-                else if (!dragging) turntable.Rotate(0f, turntableSpeed * (1f - ease) * dt, 0f, Space.World);
+                else if (turntableSpeed == 0f) turntable.rotation = Quaternion.Slerp(turntable.rotation, restRotation, 1f - Mathf.Exp(-dt * 3f)); // standing still: back to its set angle
+                else if (detailSlot < 0 && !dragging) turntable.Rotate(0f, turntableSpeed * (1f - ease) * dt, 0f, Space.World);
             }
 
             kick = Mathf.MoveTowards(kick, 0f, dt * 2.5f);
@@ -348,7 +543,8 @@ namespace ShiftRush.UI
 
             if (orbitPivot != null)
             {
-                float yaw = baseYaw + Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / orbitPeriod) * orbitSway * (1f - ease) + userYaw * (1f - ease);
+                screenYaw = Mathf.Lerp(screenYaw, screen == MenuScreen.Home && !driverMode ? homeYaw : 0f, 1f - Mathf.Exp(-dt * 3f));
+                float yaw = baseYaw + screenYaw * (1f - ease) + Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / orbitPeriod) * orbitSway * (1f - ease) + userYaw * (1f - ease);
                 float tilt = Mathf.Clamp(pitch + userPitch * (1f - ease), pitchLimits.x, pitchLimits.y);
                 orbitPivot.rotation = Quaternion.Euler(tilt, yaw, 0f);
                 orbitPivot.position = turntable.position + orbitPivot.rotation * framing;
@@ -356,16 +552,14 @@ namespace ShiftRush.UI
             if (cam != null)
             {
                 float k = kick * kick;
-                cam.fieldOfView = baseFov + k * kickFov;
+                cam.fieldOfView = baseFov * PreviewLensScale + k * kickFov;
                 // A slow handheld drift so the shot reads as a live camera, not a turntable render.
                 float tt = Time.unscaledTime * handheldSpeed;
                 float hx = (Mathf.PerlinNoise(tt, 1.7f) - 0.5f) * 2f * handheld;
                 float hy = (Mathf.PerlinNoise(4.3f, tt) - 0.5f) * 2f * handheld;
                 float hz = (Mathf.PerlinNoise(tt * 0.7f, 9.1f) - 0.5f) * 2f * handheld * 0.6f;
                 cam.transform.localRotation = Quaternion.Euler(-k * 0.6f + hx, hy, hz);
-                var lp = cam.transform.localPosition;
-                lp.z = -distance;
-                cam.transform.localPosition = lp;
+                cam.transform.localPosition = new Vector3(cameraLocalOffset.x, cameraLocalOffset.y, -distance);
                 // Keep the lens above the tarmac however far the player drags: lift it and aim back at the car.
                 var wp = cam.transform.position;
                 if (wp.y < minCameraHeight)
@@ -377,6 +571,39 @@ namespace ShiftRush.UI
                     cam.transform.rotation = Quaternion.Slerp(rot, look, 0.6f);
                 }
             }
+            FocusPart(dt);
+        }
+
+        float detailBlend;
+        Quaternion restRotation = Quaternion.identity;
+
+        /// <summary>True while the garage camera is framing a tyre or spoiler (the player can't orbit then).</summary>
+        public bool PartCloseUp { get { return detailSlot >= 0 && screen == MenuScreen.Garage && !driverMode; } }
+        /// <summary>Track select pose: the car and stage are hidden.</summary>
+        public bool Posed { get { return posed; } }
+
+        void FocusPart(float dt)
+        {
+            bool detail = detailSlot >= 0 && screen == MenuScreen.Garage && !driverMode && ShownModel != null && cam != null;
+            detailBlend = Mathf.MoveTowards(detailBlend, detail ? 1f : 0f, dt * 4f);
+            if (!detail || detailBlend <= 0f) return;
+            if (detailRenderer == null && Time.unscaledTime >= nextDetailSearch) { nextDetailSearch = Time.unscaledTime + 0.2f; FindDetail(); }
+            var model = ShownModel.transform;
+            Vector3 place = model.position + model.up * .7f - model.forward * 1.55f;
+            Vector3 side = model.right;
+            if (detailRenderer != null)
+            {
+                place = detailRenderer.bounds.center;
+                Vector3 fromCentre = place - model.position;
+                side = Vector3.Dot(fromCentre, model.right) >= 0f ? model.right : -model.right;
+            }
+            Vector3 toCamera = detailSlot == 0 ? side * 2.25f - model.forward * .47f + Vector3.up * .68f
+                : side * 1.6f - model.forward * 2.15f + Vector3.up;
+            toCamera *= detailSlot == 0 ? tyreViewDistance : spoilerViewDistance;
+            Vector3 position = place + toCamera * Mathf.Sqrt(sizeScale);
+            float blend = GameSettings.ReducedMotion ? 1f : Mathf.SmoothStep(0f, 1f, detailBlend);
+            cam.transform.SetPositionAndRotation(Vector3.Lerp(cam.transform.position, position, blend),
+                Quaternion.Slerp(cam.transform.rotation, Quaternion.LookRotation(place - position, Vector3.up), blend));
         }
     }
 }

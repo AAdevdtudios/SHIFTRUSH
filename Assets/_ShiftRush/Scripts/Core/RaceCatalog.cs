@@ -140,13 +140,16 @@ namespace ShiftRush.Core
             return null;
         }
 
-        static RaceCatalog instance;
+        static RaceCatalog instance, demoCopy;
+        /// <summary>The catalogue. In the Demo while playing, a copy with only the demo tracks (see <see cref="GameEdition"/>); the asset itself never changes.</summary>
         public static RaceCatalog Instance
         {
             get
             {
                 if (instance == null) instance = Resources.Load<RaceCatalog>("RaceCatalog");
-                return instance;
+                if (instance == null || !GameEdition.IsDemo) return instance;
+                if (demoCopy == null) demoCopy = GameEdition.Instance.TrimmedCatalog(instance);
+                return demoCopy;
             }
         }
     }

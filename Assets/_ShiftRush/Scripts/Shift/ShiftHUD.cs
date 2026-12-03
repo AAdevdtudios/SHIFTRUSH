@@ -47,18 +47,32 @@ namespace ShiftRush.Shift
         ShiftArena arena;
         float zonePunch;
         readonly float[] pipPunch = new float[8];
+        internal static ShiftHUD Current { get; private set; }
+        internal bool TimingVisible { get; private set; }
+        internal float DiamondScale { get; private set; } = 1f;
+        internal bool DiamondInWindow { get; private set; }
+        internal int[] PipStates { get; private set; }
 
         void Awake()
         {
+            Current = this;
+            PipStates = new int[pips != null ? Mathf.Min(pips.Length, pipPunch.Length) : 0];
             Set(selectorGroup, 0f); Set(challengeGroup, 0f); Set(rewardGroup, 0f);
             if (flash != null) flash.color = new Color(1, 1, 1, 0);
             if (flashTitle != null) flashTitle.alpha = 0f;
         }
 
+        void OnDestroy()
+        {
+            if (Current == this) Current = null;
+        }
+
         /// <summary>Slow motion starts: the bar appears with every try still to play.</summary>
         public void ShowSelector()
         {
-            Set(selectorGroup, 1f);
+            TimingVisible = true;
+            System.Array.Clear(PipStates, 0, PipStates.Length);
+            Set(selectorGroup, Race.RaceHudDocument.Active ? 0f : 1f);
             if (pips != null) foreach (var p in pips) if (p != null) { p.color = new Color(1, 1, 1, 0.6f); p.transform.localScale = Vector3.one; }
             SetDiamond(2.6f, false);
             Play(enterClip, 1f);
@@ -67,6 +81,8 @@ namespace ShiftRush.Shift
         /// <summary>The closing diamond's size relative to the target (1 = lined up), and whether that's a hit.</summary>
         public void SetDiamond(float scale, bool inside)
         {
+            DiamondScale = scale;
+            DiamondInWindow = inside;
             if (closingDiamond != null)
             {
                 closingDiamond.rectTransform.localScale = Vector3.one * scale;
@@ -82,6 +98,7 @@ namespace ShiftRush.Shift
         /// <summary>Result of one try.</summary>
         public void MarkPip(int i, bool hit)
         {
+            if (i >= 0 && i < PipStates.Length) PipStates[i] = hit ? 1 : -1;
             if (pips == null || i < 0 || i >= pips.Length || pips[i] == null) return;
             pips[i].color = hit ? green : accent;
             pipPunch[i] = 1f;
@@ -90,6 +107,7 @@ namespace ShiftRush.Shift
 
         public void HideSelector()
         {
+            TimingVisible = false;
             Set(selectorGroup, 0f);
         }
 

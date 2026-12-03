@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02a9bbf463210408d99c27be7a9aec6c, type: 3}
+  m_Name: SR_Edition
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.Core.GameEdition
+  kind: 0
+  demoTracks:
+  - countyline
+  - valley
+  demoEpisodes: 2
+  demoOverrides:
+  - episodeId: ep01
+    trackId: countyline
+    synopsis: Night one on County Line. Five names already on the Channel 13 board,
+      and you're the sixth.
+    kowalNote: Unregistered aircraft over the county line again.
+  feedbackUrl: 

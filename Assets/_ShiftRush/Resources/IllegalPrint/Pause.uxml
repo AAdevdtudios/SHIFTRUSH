@@ -1,0 +1,45 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Pause.uss" />
+    <ui:VisualElement name="pause-screen" class="pause-screen">
+        <ui:VisualElement name="shade" class="shade" picking-mode="Ignore" />
+        <ui:Label text="Ⅱ   RACE ON HOLD" class="hold-stamp stamp" />
+        <ui:VisualElement class="paper action-sheet">
+            <ui:VisualElement name="actions" class="sheet-content">
+                <ui:Label text="CHANNEL 13 / TRANSMISSION HELD" class="stamp ink" />
+                <ui:Label text="PAUSED" class="headline" />
+                <ui:VisualElement class="rule" />
+                <ui:Button name="resume" class="ticket primary"><ui:Label text="RESUME" class="action-label" /><ui:Label text="BACK TO THE RACE" class="stamp" /></ui:Button>
+                <ui:Button name="restart" class="ticket"><ui:Label text="RESTART" class="action-label" /><ui:Label text="RESET THIS RUN" class="stamp" /></ui:Button>
+                <ui:Button name="options" class="ticket"><ui:Label text="OPTIONS" class="action-label" /><ui:Label text="SOUND AND DRIVING AIDS" class="stamp" /></ui:Button>
+                <ui:Button name="leave" class="ticket"><ui:Label text="MAIN MENU" class="action-label" /><ui:Label text="LEAVE THIS RACE" class="stamp" /></ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="settings" class="sheet-content" style="display: none;">
+                <ui:Label text="RACE ON HOLD / OPTIONS" class="stamp ink" />
+                <ui:Label text="PIT SETTINGS" class="subhead" />
+                <ui:ScrollView name="settings-list" class="settings-list" />
+                <ui:Button name="options-back" text="BACK TO PAUSE" class="ticket primary back-button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="confirm" class="sheet-content" style="display: none;">
+                <ui:Label text="RACE ON HOLD / CONFIRM" class="stamp ink" />
+                <ui:Label name="confirm-title" class="subhead" />
+                <ui:Label name="confirm-copy" class="copy" />
+                <ui:VisualElement class="rule" />
+                <ui:Button name="stay" text="STAY IN RACE" class="ticket primary" />
+                <ui:Button name="confirm-action" class="ticket" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="paper race-slip">
+            <ui:Label name="mode" text="QUICK RACE / CIRCUIT" class="stamp ink" />
+            <ui:Label name="venue" class="venue" />
+            <ui:VisualElement class="stats-row"><ui:Label name="position-label" text="Position" /><ui:Label name="position" class="stat-value" /></ui:VisualElement>
+            <ui:VisualElement name="lap-row" class="stats-row"><ui:Label text="Lap" /><ui:Label name="lap" class="stat-value" /></ui:VisualElement>
+            <ui:VisualElement name="time-row" class="stats-row"><ui:Label text="Race time" /><ui:Label name="race-time" class="stat-value" /></ui:VisualElement>
+            <ui:VisualElement name="hype-row" class="stats-row"><ui:Label text="Run Hype" /><ui:Label name="run-hype" class="stat-value" /></ui:VisualElement>
+            <ui:Label name="car" class="stamp car-slip" />
+        </ui:VisualElement>
+        <ui:VisualElement class="footer">
+            <ui:Label name="hint" class="stamp" text="ARROWS / D-PAD MOVE   ·   ENTER / A SELECT   ·   ESC / B RESUME" />
+            <ui:Label text="CH 13 / HOLD" class="stamp" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,33 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="IllegalPrint.uss" />
+    <ui:VisualElement name="desk" class="desk">
+        <ui:VisualElement class="row mast">
+            <ui:Label class="brand" text="CH 13 / RAZORBILL PRINT" />
+            <ui:Label class="micro" text="SWITCHING FEED" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row loading-body">
+            <ui:VisualElement class="stage loading-art tilt-left">
+                <ui:VisualElement name="image" class="picture" />
+                <ui:Label class="caption" text="TRACK CAMERA / STAND BY" />
+            </ui:VisualElement>
+            <ui:VisualElement class="loading-notes">
+                <ui:Label class="stamp" text="CHANNEL 13 / SWITCHING FEED" />
+                <ui:Label name="title" class="headline" />
+                <ui:Label name="subtitle" class="lede" />
+                <ui:Label name="tip" class="label" />
+                <ui:VisualElement class="sheet loading-progress">
+                    <ui:VisualElement class="row between">
+                        <ui:Label name="state" class="amount" text="Loading race" />
+                        <ui:Label name="percent" class="micro" text="00%" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="meter">
+                        <ui:VisualElement name="progress" class="meter-fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="row footer">
+            <ui:Label class="stamp" text="CHANNEL 13 / STAND BY" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

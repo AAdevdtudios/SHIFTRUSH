@@ -51,10 +51,18 @@ namespace ShiftRush.CameraFX
         [SerializeField] float boostRumble = 0.35f;
 
         [Header("Drift")]
-        [Tooltip("At full drift the camera turns this many degrees back toward the direction of travel, so the car's angle shows.")]
-        [SerializeField] float driftSwingDegrees = 16f;
-        [Tooltip("And slides out to the side of the slide this far, metres.")]
-        [SerializeField] float driftSwingMetres = 1.3f;
+        [Tooltip("Share of the slide angle the camera orbits round the car, back toward the line of travel. The camera ends up on the opposite side to the tail kicking out, so you see the car's angle. 0 = off, 1 = right behind the line of travel.")]
+        [Range(0f, 1f)] [SerializeField] float driftOrbitShare = 1f;
+        [Tooltip("Most the camera orbits in a drift, degrees.")]
+        [SerializeField] float driftOrbitMaxDegrees = 48f;
+        [Tooltip("How fast the camera swings out as a drift starts. The swing back as it ends is a little slower.")]
+        [SerializeField] float driftOrbitResponse = 4f;
+        [Tooltip("Small roll into the slide at full drift, degrees.")]
+        [SerializeField] float driftRollDegrees = 3.5f;
+        [Tooltip("Extra field of view at full orbit, degrees, for a wider cinematic shot.")]
+        [SerializeField] float driftFov = 6f;
+        [Tooltip("How slowly the camera swings back behind the car after a drift (share of the swing-out speed). Lower lingers longer.")]
+        [Range(0.1f, 1f)] [SerializeField] float driftOrbitReturn = 0.4f;
         [Tooltip("And pulls back this much further, metres.")]
         [SerializeField] float driftPullBack = 0.7f;
         [Tooltip("Controller rumble at full drift (0..1).")]
@@ -82,7 +90,7 @@ namespace ShiftRush.CameraFX
         [SerializeField] float blurAtSpeed = 0.35f;
         [SerializeField] float blurBoost = 0.25f;
 
-        float intensity, boost, surge, pull, lastSpeed, kick, swing, swingSide;
+        float intensity, boost, surge, pull, lastSpeed, kick, swing, swingSide, orbit;
         DriftMoves drift;
         IVehicle driftOf;
         static float pendingJolt;
@@ -100,10 +108,13 @@ namespace ShiftRush.CameraFX
         MotionBlur blur;
         float lean;
 
+        /// <summary>Distance from the camera to the car, set by the camera bridge, so the drift orbit circles the car.</summary>
+        public float OrbitRadius { get; set; } = 6f;
+
         /// <summary>0..1 speed amount, smoothed.</summary>
         public float Intensity { get { return intensity; } }
         /// <summary>Degrees the camera bridge should add to the chase camera's FOV.</summary>
-        public float ExtraFov { get { return (intensity * extraFov + boost * boostFov) * strength * (calm ? 0.5f : 1f); } }
+        public float ExtraFov { get { return (intensity * extraFov + boost * boostFov + Mathf.Abs(orbit) / Mathf.Max(1f, driftOrbitMaxDegrees) * driftFov) * strength * (calm ? 0.5f : 1f); } }
 
         // Player settings (Settings → Gameplay), read each frame so changes apply mid-race.
         float strength = 1f;
@@ -136,6 +147,11 @@ namespace ShiftRush.CameraFX
             if (drift != null && drift.Drifting) swingSide = drift.Direction;
             swing = Mathf.Lerp(swing, swingTarget, dt * (swingTarget > swing ? 3f : 2f));
             float swingK = swing * strength * (calm ? 0.4f : 1f);
+            // Orbit: a right drift (nose pointing right of travel) swings the camera round to the right, behind the
+            // line of travel, looking back left at the car. Opposite to the tail sliding out.
+            float orbitTarget = drift != null && drift.Drifting && chaseView
+                ? -drift.Direction * Mathf.Min(drift.SlipAngle * driftOrbitShare, driftOrbitMaxDegrees) * strength * (calm ? 0.4f : 1f) : 0f;
+            orbit = Mathf.Lerp(orbit, orbitTarget, 1f - Mathf.Exp(-dt * (Mathf.Abs(orbitTarget) > Mathf.Abs(orbit) ? driftOrbitResponse : driftOrbitResponse * driftOrbitReturn)));
 
             float pullTarget = (intensity * pullBack + boost * boostPullBack + surge * surgePullBack + swing * driftPullBack) * strength * (calm ? 0.5f : 1f);
             pull = Mathf.Lerp(pull, pullTarget, dt * pullResponse);
@@ -149,10 +165,15 @@ namespace ShiftRush.CameraFX
             float shake = shakeOn ? ((intensity * 0.6f + boost) * shakeDegrees + boost * boostShakeDegrees + kick * kick * boostKickDegrees) * strength : 0f;
             float driftShake = drift != null && drift.Drifting ? drift.Intensity * driftRumble : 0f;
             Rumble(shakeOn ? Mathf.Clamp01(boost * boostRumble + kick * kick * 0.6f + driftShake * 0.7f) : 0f, shakeOn ? Mathf.Clamp01(intensity * 0.06f + boost * boostRumble * 0.6f + driftShake) : 0f);
-            cam.transform.localPosition = new Vector3(-swingSide * driftSwingMetres * swingK, -drop * intensity * strength, -pull);
-            cam.transform.localRotation = Quaternion.Euler(
+            // Circle the car: move round it by the orbit angle, then turn by the same angle so it stays framed.
+            float r = Mathf.Max(1f, OrbitRadius), o = orbit * Mathf.Deg2Rad;
+            var yaw = Quaternion.Euler(0f, orbit, 0f);
+            var orbitPos = new Vector3(-r * Mathf.Sin(o), 0f, r - r * Mathf.Cos(o));
+            cam.transform.localPosition = orbitPos + yaw * new Vector3(0f, -drop * intensity * strength, -pull);
+            cam.transform.localRotation = yaw * Quaternion.Euler(
                 (Mathf.PerlinNoise(t, 0.3f) - 0.5f) * 2f * shake,
-                (Mathf.PerlinNoise(0.7f, t) - 0.5f) * 2f * shake - swingSide * driftSwingDegrees * swingK, 0f);
+                (Mathf.PerlinNoise(0.7f, t) - 0.5f) * 2f * shake,
+                swingSide * driftRollDegrees * swingK);
 
             // Speed lines.
             float lineAmount = calm ? 0f : Mathf.Clamp01(Mathf.InverseLerp(0.25f, 1f, intensity) + boost) * Mathf.Min(strength, 1f);

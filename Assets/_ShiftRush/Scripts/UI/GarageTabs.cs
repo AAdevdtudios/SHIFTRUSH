@@ -31,10 +31,20 @@ namespace ShiftRush.UI
         bool driver;
         bool wasVisible;
 
+        public void SetPrintTheme(Color selected, Color selectedText, Color resting, Color restingText)
+        {
+            onFill = selected;
+            onText = selectedText;
+            offFill = resting;
+            offText = restingText;
+            DrawTabs();
+            if (lightButton != null && lightButton.targetGraphic != null) lightButton.targetGraphic.color = offFill;
+        }
+
         void Awake()
         {
             for (int i = 0; i < tabButtons.Length; i++) { bool d = i == 1; if (tabButtons[i]) tabButtons[i].onClick.AddListener(() => { if (Accepting) SetDriver(d); }); }
-            if (lightButton) lightButton.onClick.AddListener(() => { if (Accepting) CycleLight(); });
+            if (lightButton) lightButton.gameObject.SetActive(false); // no light switch any more
             SetDriver(false, true);
         }
 
@@ -53,7 +63,11 @@ namespace ShiftRush.UI
         void ShowLight()
         {
             var time = VFX.ShowroomTime.Instance;
-            if (lightLabel) lightLabel.text = "<color=#FF2E9A>L</color>  LIGHT  " + (time != null ? time.Current : "NIGHT");
+            if (lightLabel)
+            {
+                lightLabel.color = offText;
+                lightLabel.text = "L  /  LIGHT  " + (time != null ? time.Current : "NIGHT");
+            }
         }
 
         bool Accepting { get { return visibleGroup == null || (visibleGroup.alpha > 0.95f && visibleGroup.interactable); } }
@@ -66,7 +80,7 @@ namespace ShiftRush.UI
             if (!Accepting) return;
             var kb = Keyboard.current; var pad = Gamepad.current;
             if ((kb != null && kb.cKey.wasPressedThisFrame) || (pad != null && pad.selectButton.wasPressedThisFrame)) SetDriver(!driver);
-            else if ((kb != null && kb.lKey.wasPressedThisFrame) || (pad != null && pad.rightStickButton.wasPressedThisFrame)) CycleLight();
+            // L / right stick click no longer changes the light (owner, 3 Dec 2026: one fixed garage light).
         }
 
         public void SetDriver(bool on, bool silent = false)
@@ -78,13 +92,18 @@ namespace ShiftRush.UI
             if (carPanel) carPanel.enabled = !on;
             if (driverPanel) driverPanel.enabled = on;
             if (!on && showroom != null) showroom.HideDriver();
+            DrawTabs();
+            if (!silent) MenuSounds.Shift();
+        }
+
+        void DrawTabs()
+        {
             for (int i = 0; i < 2; i++)
             {
-                bool lit = (i == 1) == on;
+                bool lit = (i == 1) == driver;
                 if (tabBacks[i]) tabBacks[i].color = lit ? onFill : offFill;
                 if (tabLabels[i]) tabLabels[i].color = lit ? onText : offText;
             }
-            if (!silent) MenuSounds.Shift();
         }
     }
 }

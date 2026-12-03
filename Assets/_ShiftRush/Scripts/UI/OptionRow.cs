@@ -36,6 +36,17 @@ namespace ShiftRush.UI
         static readonly Color Empty = new Color(1f, 1f, 1f, 0.12f);
         bool selected;
         float glow;
+        internal string Caption => label != null ? label.text : gameObject.name;
+        internal bool IsVolume => kind == Kind.Volume;
+        internal float Volume01 => PlayerPrefs.GetFloat("Slider_" + key, 1f);
+        internal string ChoiceLabel => kind switch
+        {
+            Kind.Toggle => IsOn ? "ON" : "OFF",
+            Kind.Choice when musicChoice => MusicLibrary.Labels[MusicLibrary.ChoiceIndex],
+            Kind.Choice when choices.Length > 0 => choices[Mathf.Clamp(
+                PlayerPrefs.GetInt("HorizontalSelector_" + key, defaultIndex), 0, choices.Length - 1)].ToUpperInvariant(),
+            _ => ""
+        };
 
         void OnEnable() { Refresh(); }
 
@@ -61,9 +72,7 @@ namespace ShiftRush.UI
                     break;
                 case Kind.Volume:
                 {
-                    float v = Mathf.Clamp(Mathf.Round(Volume * 10f) / 10f + dir * 0.1f, 0f, 1f);
-                    PlayerPrefs.SetFloat("Slider_" + key, v);
-                    AudioBoot.SetVolume(channel, v);
+                    SetVolume(Mathf.Round(Volume01 * 10f) / 10f + dir * 0.1f);
                     break;
                 }
             }
@@ -80,7 +89,12 @@ namespace ShiftRush.UI
             }
         }
 
-        float Volume { get { return PlayerPrefs.GetFloat("Slider_" + key, 1f); } }
+        internal void SetVolume(float volume)
+        {
+            float clamped = Mathf.Clamp01(volume);
+            PlayerPrefs.SetFloat("Slider_" + key, clamped);
+            AudioBoot.SetVolume(channel, clamped);
+        }
 
         public void Refresh()
         {
@@ -98,8 +112,8 @@ namespace ShiftRush.UI
                     value.text = IsOn ? "<  ON  >" : "<  OFF  >";
                     break;
                 case Kind.Volume:
-                    value.text = Mathf.RoundToInt(Volume * 100f) + "%";
-                    int lit = Mathf.RoundToInt(Volume * segments.Length);
+                    value.text = Mathf.RoundToInt(Volume01 * 100f) + "%";
+                    int lit = Mathf.RoundToInt(Volume01 * segments.Length);
                     for (int s = 0; s < segments.Length; s++) if (segments[s]) segments[s].color = s < lit ? Magenta : Empty;
                     break;
             }

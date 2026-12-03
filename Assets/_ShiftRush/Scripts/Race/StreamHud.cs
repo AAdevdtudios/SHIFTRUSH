@@ -100,9 +100,35 @@ namespace ShiftRush.Race
         enum DareKind { None, DriftTier3, Knock, CleanLandings, TopSpeed, Rings }
         FanRings rings;
         DareKind dare;
-        float dareEnds, dareNext, dareProgress, dareSince;
+        float dareEnds, dareNext, dareProgress, dareDuration;
         int dareCount, dareGoal, dareReward01;
         string dareResult; float dareResultUntil;
+        string dareTitleText, dareRequester, latestChat;
+        string eventCue;
+        float latestChatUntil;
+        int dareVoteCount;
+        internal float Viewers => viewers;
+        internal float PeakViewers => peakViewers;
+        internal float Streak => streak;
+        internal int RunHype => sessionHype;
+        internal string LatestChat => Time.unscaledTime < latestChatUntil ? latestChat : "";
+        internal string EventCue => Time.unscaledTime < calloutUntil ? eventCue : null;
+        internal bool DareActive => dare != DareKind.None;
+        internal int DareSeconds => Mathf.CeilToInt(Mathf.Clamp(dareEnds - Time.unscaledTime, 0f, dareDuration) - .001f);
+        internal float DareTime01 => Mathf.Clamp01((dareEnds - Time.unscaledTime) / Mathf.Max(1f, dareDuration));
+        internal string DareGoal => dareTitleText;
+        internal string DareRequester => dareRequester;
+        internal int DareReward => dareReward01;
+        internal string DareOutcome => !DareActive && Time.unscaledTime < dareResultUntil ? dareResult : null;
+        internal string DareProgress => dare switch
+        {
+            DareKind.Rings when rings != null => rings.Passed + " / " + dareGoal + " TARGET",
+            DareKind.CleanLandings => dareCount + " / " + dareGoal + " LANDED",
+            DareKind.TopSpeed => dareProgress.ToString("0.0") + " / 3.0 S",
+            DareKind.DriftTier3 when drift != null && drift.Tier > 0 => "TIER " + drift.Tier + " / 3",
+            _ => dareVoteCount.ToString("N0") + " VOTES"
+        };
+        internal readonly List<(string label, int amount)> Payout = new();
 
         readonly List<(CanvasGroup g, float born)> chat = new List<(CanvasGroup, float)>();
 
@@ -131,6 +157,13 @@ namespace ShiftRush.Race
             Skills.SkillHit.Landed += OnSkillHit;
             GripMoves.Landed += OnLanded;
             GripMoves.Dodged += OnDodged;
+            if (race != null) race.Finished += OnFinished;
+        }
+
+        void Start()
+        {
+            if (race != null) return;
+            race = RaceManager.Current;
             if (race != null) race.Finished += OnFinished;
         }
 
@@ -235,6 +268,7 @@ namespace ShiftRush.Race
 
         void Callout(string title, string sub, bool punch)
         {
+            eventCue = string.IsNullOrEmpty(sub) ? title : title + "  /  " + sub;
             if (calloutTitle) calloutTitle.text = title;
             if (calloutSub) { calloutSub.text = sub ?? ""; calloutSub.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(sub)); } // the chip behind it too
             calloutUntil = Time.unscaledTime + 1.6f;
@@ -243,8 +277,13 @@ namespace ShiftRush.Race
 
         void Chat(string[] lines)
         {
-            if (chatParent == null) return;
+            bool document = RaceHudDocument.Active;
+            if (chatParent == null && !document) return;
             string user = Users[Random.Range(0, Users.Length)];
+            string message = lines[Random.Range(0, lines.Length)];
+            latestChat = "<b><color=#87dacc>" + user + "</color></b>  " + message;
+            latestChatUntil = Time.unscaledTime + 5.6f;
+            if (document || chatParent == null) return;
             string colour = NameColours[Mathf.Abs(user.GetHashCode()) % NameColours.Length];
             var go = new GameObject("Chat", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
             go.transform.SetParent(chatParent, false);
@@ -262,7 +301,7 @@ namespace ShiftRush.Race
             t.font = chatFont;
             t.fontSize = 22;
             t.raycastTarget = false;
-            t.text = "<b><color=" + colour + ">" + user + "</color></b>  <color=#F4F1FA>" + lines[Random.Range(0, lines.Length)] + "</color>";
+            t.text = "<b><color=" + colour + ">" + user + "</color></b>  <color=#F4F1FA>" + message + "</color>";
             go.transform.SetAsFirstSibling(); // newest on top
             var g = go.GetComponent<CanvasGroup>();
             g.alpha = 0f;
@@ -296,11 +335,14 @@ namespace ShiftRush.Race
             }
             dareEnds = Time.unscaledTime + time;
             dareProgress = 0f;
-            dareSince = Time.unscaledTime;
-            if (dareFrom) dareFrom.text = "<b><color=#2EF2FF>" + Users[Random.Range(0, Users.Length)] + "</color></b> asks";
+            dareDuration = time;
+            dareTitleText = title;
+            dareRequester = Users[Random.Range(0, Users.Length)];
+            dareVoteCount = Random.Range(800, 4200);
+            if (dareFrom) dareFrom.text = "<b><color=#2EF2FF>" + dareRequester + "</color></b> asks";
             if (dareTitle) dareTitle.text = title;
             if (dareReward) dareReward.text = "+" + dareReward01 + " HYPE";
-            if (dareVotes) dareVotes.text = Random.Range(800, 4200).ToString("N0") + " VOTES";
+            if (dareVotes) dareVotes.text = dareVoteCount.ToString("N0") + " VOTES";
             Chat(DareLines);
         }
 
@@ -327,6 +369,12 @@ namespace ShiftRush.Race
 
         void UpdateDare(float dt)
         {
+            if (ShiftRush.UI.PauseMenu.IsPaused)
+            {
+                if (DareActive) dareEnds += dt;
+                if (dareResultUntil > 0f) dareResultUntil += dt;
+                return;
+            }
             bool finalLap = race != null && race.Player != null && race.Player.lap >= race.TotalLaps;
             float raceTime = RaceClock;
             if (dare == DareKind.None)
@@ -361,9 +409,8 @@ namespace ShiftRush.Race
             dareGroup.alpha = Mathf.MoveTowards(dareGroup.alpha, show ? 1f : 0f, dt * 4f);
             if (dare != DareKind.None)
             {
-                float left = Mathf.Max(0f, dareEnds - Time.unscaledTime);
-                if (dareTimer) dareTimer.text = "0:" + Mathf.CeilToInt(left).ToString("00");
-                if (dareTimerFill) dareTimerFill.anchorMax = new Vector2(Mathf.Clamp01(left / Mathf.Max(1f, dareEnds - dareSince)), 1f);
+                if (dareTimer) dareTimer.text = "0:" + DareSeconds.ToString("00");
+                if (dareTimerFill) dareTimerFill.anchorMax = new Vector2(DareTime01, 1f);
             }
             else if (show && dareTimer) dareTimer.text = dareResult;
         }
@@ -383,6 +430,15 @@ namespace ShiftRush.Race
             sessionHype += story.payout;
             ShiftRush.Core.PlayerProfile.AddHype(sessionHype);
             int balance = ShiftRush.Core.PlayerProfile.Hype;
+            Payout.Clear();
+            Payout.Add(("Placement", placeHype));
+            Payout.Add(("Drifts", driftHype));
+            Payout.Add(("Knocks", knockHype));
+            Payout.Add(("Rolls and clean landings", rollHype));
+            Payout.Add((dares > 0 ? "Fan dares / " + daresDone + " of " + dares : "Fan dares", dareHype));
+            Payout.Add(("Viewer streak", streakHype));
+            if (story.story)
+                Payout.Add((story.closed ? "Episode " + story.episode.number.ToString("00") + " closed" : "Episode still open", story.payout));
 
             if (payoutLines)
                 payoutLines.text =

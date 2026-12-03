@@ -84,6 +84,14 @@ namespace ShiftRush.Race
         float shownSpeed, countdownPunch, tickTime, messageUntil, finishShownAt = -1f;
         int lastCount = -1;
         bool hasMap;
+        string currentMessage;
+        internal RaceManager Race => race;
+        internal IVehicleDash Dash => dash;
+        internal float DisplaySpeed => shownSpeed;
+        internal bool ResultsReady => finishShownAt >= 0f && Time.unscaledTime >= finishShownAt;
+        internal string Message => race != null && race.WrongWay && race.CurrentState == RaceManager.State.Racing
+            ? "WRONG WAY" : Time.unscaledTime < messageUntil ? currentMessage : null;
+        internal bool UsesDocument { get; private set; }
         readonly System.Collections.Generic.Dictionary<RaceManager.Racer, RectTransform> dots = new System.Collections.Generic.Dictionary<RaceManager.Racer, RectTransform>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -136,6 +144,13 @@ namespace ShiftRush.Race
             race.LapCompleted += OnLap;
             race.FinalLap += OnFinalLap;
             race.Finished += OnFinished;
+        }
+
+        void Start()
+        {
+            UsesDocument = RaceHudDocument.Attach(this);
+            if (!UsesDocument) return;
+            foreach (var canvas in GetComponentsInChildren<Canvas>(true)) canvas.enabled = false;
         }
 
         void OnDisable()
@@ -201,6 +216,7 @@ namespace ShiftRush.Race
 
         void Show(string text, float seconds)
         {
+            currentMessage = text;
             if (messageText != null) messageText.text = text;
             messageUntil = Time.unscaledTime + seconds;
         }
@@ -215,6 +231,11 @@ namespace ShiftRush.Race
             float dt = Time.unscaledDeltaTime;
             UpdateSpeedo(dt);
             if (race == null) return;
+            if (UsesDocument)
+            {
+                RecordSplits();
+                return;
+            }
 
             var p = race.Player;
             if (positionValue != null && p != null)
@@ -236,6 +257,7 @@ namespace ShiftRush.Race
             if (vehicle == null) return;
             float kmh = Mathf.Abs(vehicle.SpeedKmh);
             shownSpeed = Mathf.Lerp(shownSpeed, GameSettings.ToDisplaySpeed(kmh), 1f - Mathf.Exp(-dt * 12f));
+            if (UsesDocument) return;
             if (speedValue != null) speedValue.text = Mathf.RoundToInt(shownSpeed).ToString("000");
             if (unitText != null) unitText.text = GameSettings.SpeedUnit;
             if (dash == null) return;
@@ -291,18 +313,18 @@ namespace ShiftRush.Race
                 var r = race.Racers[i];
                 row.rank.text = (i + 1).ToString();
                 row.name.text = r.name;
-                if (i == 0) row.gap.text = "LEADER";
-                else if (r.finished && leader.finished) row.gap.text = "+" + (r.finishTime - leader.finishTime).ToString("0.0");
-                else
-                {
-                    // Real time behind: how long ago the leader was where this car is now (not distance over this
-                    // car's speed, which jumps about when it slows for a corner or crashes).
-                    float t;
-                    row.gap.text = splits.TryGetValue(Bucket(r), out t) ? "+" + Mathf.Max(0f, Time.time - t).ToString("0.0") : "";
-                }
+                row.gap.text = Gap(r, leader);
                 if (row.highlight != null) row.highlight.enabled = r.isPlayer;
                 row.name.color = r.isPlayer ? Color.white : steel;
             }
+        }
+
+        internal string Gap(RaceManager.Racer racer, RaceManager.Racer leader)
+        {
+            if (racer == leader) return "LEADER";
+            if (racer.finished && leader != null && leader.finished)
+                return "+" + Mathf.Max(0f, racer.finishTime - leader.finishTime).ToString("0.00");
+            return splits.TryGetValue(Bucket(racer), out float t) ? "+" + Mathf.Max(0f, Time.time - t).ToString("0.00") : "";
         }
 
         void UpdateCountdown(float dt)
@@ -489,13 +511,13 @@ namespace ShiftRush.Race
             dim.rectTransform.localScale = Vector3.one;
         }
 
-        static void LeaveRace()
+        internal static void LeaveRace()
         {
             bool story = !string.IsNullOrEmpty(StoryProgress.Active);
             SceneLoader.Load(MenuScene, story ? "CASE BOARD" : "MAIN MENU", "GRIP PRO", "");
         }
 
-        static void RaceAgain()
+        internal static void RaceAgain()
         {
             string scene = SceneManager.GetActiveScene().name;
             var cat = RaceCatalog.Instance;

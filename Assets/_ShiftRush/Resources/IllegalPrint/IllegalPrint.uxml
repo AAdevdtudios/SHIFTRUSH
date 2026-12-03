@@ -1,0 +1,212 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="IllegalPrint.uss" />
+  <ui:VisualElement name="desk" class="desk dim">
+    <ui:VisualElement name="registration" class="registration" picking-mode="Ignore" />
+    <ui:VisualElement name="mast" class="row mast">
+      <ui:Label class="brand" text="CH 13 / RAZORBILL PRINT" />
+      <ui:VisualElement name="mast-actions" class="row mast-actions" />
+    </ui:VisualElement>
+    <ui:VisualElement name="pages" class="pages">
+      <ui:VisualElement name="home" class="page">
+        <ui:VisualElement name="home-art" class="stage home-art tilt-left">
+          <ui:VisualElement name="picture" class="picture" />
+          <ui:Label name="caption" class="caption" text="" />
+        </ui:VisualElement>
+        <ui:VisualElement name="home-copy" class="home-copy">
+          <ui:Label class="stamp" text="Channel 13 / Street race club" />
+          <ui:Label name="heading" class="home-title" text="GRIP&#10;PRO." />
+          <ui:Label class="lede" text="Brake late. Give the Feed something to talk about." />
+          <ui:VisualElement name="home-nav" class="home-nav">
+            <ui:Button name="open-story" class="ticket primary story-ticket" text="Story" />
+            <ui:VisualElement class="row split-buttons">
+              <ui:Button name="open-track" class="ticket " text="Quick Race" />
+              <ui:Button name="open-garage" class="ticket " text="Garage" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row split-buttons">
+              <ui:Button name="open-settings" class="ticket " text="Settings" />
+              <ui:Button name="open-quit" class="ticket " text="Quit" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="car" class="page garage-page" style="display: none;">
+        <ui:VisualElement name="stage" class="stage" style="display: none;">
+          <ui:VisualElement name="picture" class="picture" />
+          <ui:Label name="caption" class="caption" text="" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row garage-head">
+          <ui:VisualElement class="sheet garage-title tilt-left">
+            <ui:Label class="stamp" text="Grip Pro / Garage" />
+            <ui:Label name="heading" class="h2" text="MY CARS" />
+            <ui:VisualElement class="row garage-tabs">
+              <ui:Button name="tab-car" class="ticket " text="Car" />
+              <ui:Button name="tab-driver" class="ticket " text="Driver" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="garage-mid" />
+        <ui:VisualElement class="row garage-bottom">
+          <ui:VisualElement name="stats" class="sheet row garage-stats" />
+          <ui:VisualElement name="spec" class="sheet garage-ident tilt-right" />
+        </ui:VisualElement>
+        <ui:VisualElement name="rack" class="sheet garage-strip">
+          <ui:VisualElement name="categories" class="row tabs strip-tabs" />
+          <ui:ScrollView name="items" class="rail strip-rail" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+        </ui:VisualElement>
+        <ui:VisualElement name="side" class="sheet garage-side">
+          <ui:VisualElement name="tool-left" class="side-block" />
+          <ui:VisualElement name="tool-mid" class="side-block" />
+          <ui:VisualElement class="side-spacer" />
+          <ui:VisualElement name="tool-right" class="side-block side-checkout" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="driver" class="page garage-page" style="display: none;">
+        <ui:VisualElement name="stage" class="stage" style="display: none;">
+          <ui:VisualElement name="picture" class="picture" />
+          <ui:Label name="caption" class="caption" text="" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row garage-head">
+          <ui:VisualElement class="sheet garage-title tilt-left">
+            <ui:Label class="stamp" text="Grip Pro / Garage" />
+            <ui:Label name="heading" class="h2" text="DRIVER FIT" />
+            <ui:VisualElement class="row garage-tabs">
+              <ui:Button name="tab-car" class="ticket " text="Car" />
+              <ui:Button name="tab-driver" class="ticket " text="Driver" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="garage-mid" />
+        <ui:VisualElement class="row garage-bottom">
+          <ui:VisualElement name="stats" class="sheet row garage-stats" />
+          <ui:VisualElement name="spec" class="sheet garage-ident tilt-right" />
+        </ui:VisualElement>
+        <ui:VisualElement name="rack" class="sheet garage-strip">
+          <ui:VisualElement name="categories" class="row tabs strip-tabs" />
+          <ui:ScrollView name="items" class="rail strip-rail" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+        </ui:VisualElement>
+        <ui:VisualElement name="side" class="sheet garage-side">
+          <ui:VisualElement name="tool-left" class="side-block" />
+          <ui:VisualElement name="tool-mid" class="side-block" />
+          <ui:VisualElement class="side-spacer" />
+          <ui:VisualElement name="tool-right" class="side-block side-checkout" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="tracks" class="page" style="display: none;">
+        <ui:VisualElement class="row track-top">
+          <ui:VisualElement name="map-stage" class="stage track-map">
+            <ui:VisualElement name="picture" class="picture" />
+            <ui:Label name="caption" class="caption" text="" />
+            <ui:VisualElement name="route" class="route" />
+          </ui:VisualElement>
+          <ui:VisualElement name="track-details" class="sheet track-details" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row track-bottom">
+          <ui:VisualElement name="track-catalogue" class="sheet track-list">
+            <ui:VisualElement class="row between">
+              <ui:Label class="stamp" text="Quick Race / Venues" />
+              <ui:Label name="venue-count" class="micro" text="" />
+            </ui:VisualElement>
+            <ui:ScrollView name="venues" class="rail" mode="Horizontal" />
+          </ui:VisualElement>
+          <ui:VisualElement name="track-action" class="sheet track-action" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="board" class="page" style="display: none;">
+        <ui:VisualElement class="row page-heading between">
+          <ui:VisualElement>
+            <ui:Label class="stamp" text="Kowal / Case files" />
+            <ui:Label name="heading" class="h2" text="THE CASE BOARD" />
+          </ui:VisualElement>
+          <ui:VisualElement name="chapters" class="row tabs" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row board-body">
+          <ui:VisualElement name="case-file" class="sheet case-file" />
+          <ui:VisualElement name="photos" class="photos" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row case-footer">
+          <ui:VisualElement name="feed-lean" class="sheet half" />
+          <ui:VisualElement name="case-strength" class="sheet half" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="brief" class="page" style="display: none;">
+        <ui:VisualElement class="row brief-body">
+          <ui:VisualElement name="brief-art" class="stage brief-art tilt-left">
+            <ui:VisualElement name="picture" class="picture" />
+            <ui:Label name="caption" class="caption" text="" />
+          </ui:VisualElement>
+          <ui:VisualElement name="brief-copy" class="brief-copy">
+            <ui:VisualElement name="brief-head" />
+            <ui:VisualElement name="missions" class="missions" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="row brief-bottom between">
+          <ui:VisualElement name="brief-car" />
+          <ui:VisualElement name="brief-actions" class="row ">
+            <ui:Button name="go-live" class="ticket primary" text="Go live" />
+            <ui:Button name="case-board" class="ticket " text="Case board" />
+            <ui:Button name="brief-garage" class="ticket " text="Garage" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="settings" class="page" style="display: none;">
+        <ui:VisualElement class="page-heading">
+          <ui:Label class="stamp" text="Channel 13 / Preferences" />
+          <ui:Label name="heading" class="headline" text="SETTINGS" />
+        </ui:VisualElement>
+        <ui:VisualElement name="settings-tabs" class="row tabs settings-tabs" />
+        <ui:VisualElement class="row settings-body">
+          <ui:VisualElement name="settings-panel" class="sheet settings-panel">
+            <ui:ScrollView name="setting-rows" class="rail" mode="Vertical" />
+          </ui:VisualElement>
+          <ui:VisualElement name="setting-note" class="sheet setting-note" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="credits" class="page" style="display: none;">
+        <ui:VisualElement name="credits-art" class="picture" />
+        <ui:VisualElement name="credits-wash" class="credits-wash" />
+        <ui:VisualElement name="beam" class="beam" />
+        <ui:VisualElement class="row credits-body">
+          <ui:VisualElement name="roll-window" class="sheet roll-window">
+            <ui:VisualElement class="row tabs">
+              <ui:Button name="pause-roll" class="ticket " text="Pause roll" />
+              <ui:Button name="earlier" class="ticket " text="Earlier" />
+              <ui:Button name="later" class="ticket " text="Later" />
+              <ui:Button name="restart" class="ticket " text="Restart" />
+            </ui:VisualElement>
+            <ui:ScrollView name="credit-rows" class="rail" mode="Vertical" />
+          </ui:VisualElement>
+          <ui:VisualElement name="crew" class="sheet crew tilt-left">
+            <ui:Label class="stamp" text="Channel 13 / End of broadcast" />
+            <ui:Label name="heading" class="headline" text="THE CREW" />
+            <ui:Label class="lede" text="Thanks for playing Grip Pro: Channel 13." />
+            <ui:Button name="credits-back" class="ticket primary" text="Back to Home" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="footer" class="row footer">
+      <ui:Label name="hint" class="stamp" text="ARROWS / D-PAD  MOVE     ENTER / A  SELECT     ESC / B  BACK" />
+      <ui:Label class="stamp" text="GRIP PRO / CHANNEL 13" />
+    </ui:VisualElement>
+    <ui:VisualElement name="overlay" class="overlay" style="display: none;">
+      <ui:VisualElement name="drawer" class="sheet drawer">
+        <ui:VisualElement class="row between">
+          <ui:Label class="stamp" text="" />
+          <ui:Label name="heading" class="h2" text="The Feed" />
+          <ui:Button name="close-feed" class="ticket " text="Close" />
+        </ui:VisualElement>
+        <ui:Label name="audience" class="stamp" text="" />
+        <ui:VisualElement name="posts" class="posts" />
+      </ui:VisualElement>
+      <ui:VisualElement name="sign-off" class="sheet sign-off">
+        <ui:Label class="stamp" text="Channel 13 / Sign off" />
+        <ui:Label name="heading" class="headline" text="QUIT GAME?" />
+        <ui:Label text="Return to the desktop." />
+        <ui:VisualElement class="row right">
+          <ui:Button name="stay" class="ticket primary" text="Stay" />
+          <ui:Button name="quit-confirm" class="ticket " text="Quit" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

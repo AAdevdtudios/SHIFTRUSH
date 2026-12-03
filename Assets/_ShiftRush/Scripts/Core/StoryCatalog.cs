@@ -83,7 +83,17 @@ namespace ShiftRush.Core
 
         public int IndexOf(string id) { return episodes.FindIndex(e => e.id == id); }
 
-        static StoryCatalog instance;
-        public static StoryCatalog Instance { get { if (instance == null) instance = Resources.Load<StoryCatalog>("SR_Story"); return instance; } }
+        static StoryCatalog instance, demoCopy;
+        /// <summary>The story. In the Demo while playing, a trimmed copy (see <see cref="GameEdition"/>); the asset itself never changes.</summary>
+        public static StoryCatalog Instance
+        {
+            get
+            {
+                if (instance == null) instance = Resources.Load<StoryCatalog>("SR_Story");
+                if (instance == null || !GameEdition.IsDemo) return instance;
+                if (demoCopy == null) demoCopy = GameEdition.Instance.TrimmedStory(instance);
+                return demoCopy;
+            }
+        }
     }
 }

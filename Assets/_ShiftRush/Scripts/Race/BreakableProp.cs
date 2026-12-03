@@ -28,7 +28,12 @@ namespace ShiftRush.Race
             body.useGravity = true;
             body.mass = mass;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            foreach (var propCollider in propColliders) propCollider.isTrigger = true;
+            foreach (var propCollider in propColliders)
+            {
+                // Triggers and moving bodies need convex mesh colliders: Unity builds a simple hull, fine for a knocked prop.
+                if (propCollider is MeshCollider mesh && !mesh.convex) mesh.convex = true;
+                propCollider.isTrigger = true;
+            }
             // RCC's prop layer: cars still hit it, but the chase camera doesn't treat it (or the debris once it's
             // smashed) as a wall to dodge, so it stops snapping in close every time you plough through something.
             int propLayer = LayerMask.NameToLayer("RCCP_Prop");

@@ -29,6 +29,7 @@ namespace ShiftRush.CameraFX
         GameObject mirrorUi;
         Transform mirrorFor;
         int frame;
+        public static RenderTexture HudMirror { get; private set; }
 
         void Awake() { rig = GetComponent<RCCP_Camera>(); }
 
@@ -66,6 +67,7 @@ namespace ShiftRush.CameraFX
         {
             if (!show)
             {
+                if (HudMirror == mirrorTex) HudMirror = null;
                 if (mirrorUi != null) mirrorUi.SetActive(false);
                 if (mirrorCam != null) mirrorCam.enabled = false;
                 return;
@@ -78,7 +80,8 @@ namespace ShiftRush.CameraFX
                 mirrorCam.transform.localPosition = new Vector3(0f, 1.55f, -0.4f);
                 mirrorCam.transform.localRotation = Quaternion.Euler(4f, 180f, 0f);
             }
-            mirrorUi.SetActive(true);
+            HudMirror = mirrorTex;
+            mirrorUi.SetActive(!ShiftRush.Race.RaceHudDocument.Active);
             // Half rate: render on alternate frames, the texture holds the last picture in between.
             mirrorCam.enabled = (frame++ & 1) == 0;
         }
@@ -120,6 +123,7 @@ namespace ShiftRush.CameraFX
 
         void OnDestroy()
         {
+            if (HudMirror == mirrorTex) HudMirror = null;
             if (mirrorUi != null) Destroy(mirrorUi);
             if (mirrorCam != null) Destroy(mirrorCam.gameObject);
             if (mirrorTex != null) { mirrorTex.Release(); Destroy(mirrorTex); }

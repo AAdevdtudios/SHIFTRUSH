@@ -27,6 +27,7 @@ namespace ShiftRush.Core
         [SerializeField] float fade = 0.25f;
 
         static SceneLoader instance;
+        UI.PrintLoadingView printView;
         public static bool IsLoading { get; private set; }
 
         static SceneLoader Instance
@@ -53,6 +54,8 @@ namespace ShiftRush.Core
             if (IsLoading) return;
             var loader = Instance;
             if (loader == null) { SceneManager.LoadScene(scene); return; }
+            loader.printView ??= UI.PrintLoadingView.Create(loader.transform);
+            loader.printView?.Open(heading, subheading, tipText, heroSprite);
             if (loader.hero != null) { loader.hero.sprite = heroSprite; loader.hero.enabled = heroSprite != null; }
             loader.StartCoroutine(loader.Run(scene, heading, subheading, tipText));
         }
@@ -63,6 +66,8 @@ namespace ShiftRush.Core
                 ? track.loadingTips[Random.Range(0, track.loadingTips.Length)] : "";
             var car = RaceSession.Car;
             string sub = (car != null ? car.displayName.ToUpperInvariant() + "  //  " : "") + Difficulty.Label + "  //  " + track.LengthLabel;
+            int selectedLaps = QuickRaceRules.Laps(track.scene, 0);
+            if (selectedLaps > 0) sub += "  /  " + selectedLaps + (selectedLaps == 1 ? " LAP" : " LAPS");
             Load(track.scene, track.displayName, sub, tipText, track.thumbnail);
         }
 
@@ -97,6 +102,7 @@ namespace ShiftRush.Core
             yield return null;
             yield return Fade(1f, 0f);
             group.blocksRaycasts = false;
+            printView?.Close();
             IsLoading = false;
         }
 
@@ -108,20 +114,27 @@ namespace ShiftRush.Core
 
         void SetProgress(float t)
         {
+            if (printView != null) { printView.SetProgress(t); return; }
             // Grow the bar from the left (keeps its slanted ends, unlike a Filled image).
             var r = fill.rectTransform;
             r.anchorMax = new Vector2(Mathf.Clamp01(t), 1f);
             percent.text = Mathf.RoundToInt(t * 100f).ToString("00") + "%";
         }
 
+        void SetFade(float value)
+        {
+            if (printView != null) printView.Alpha(value);
+            else group.alpha = value;
+        }
+
         IEnumerator Fade(float from, float to)
         {
             for (float t = 0f; t < fade; t += Time.unscaledDeltaTime)
             {
-                group.alpha = Mathf.Lerp(from, to, t / fade);
+                SetFade(Mathf.Lerp(from, to, t / fade));
                 yield return null;
             }
-            group.alpha = to;
+            SetFade(to);
         }
     }
 }

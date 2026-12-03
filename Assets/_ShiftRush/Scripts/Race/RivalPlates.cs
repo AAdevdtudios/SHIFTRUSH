@@ -56,6 +56,12 @@ namespace ShiftRush.Race
 
         void LateUpdate()
         {
+            if (RaceHudDocument.Active)
+            {
+                if (canvasRect != null && canvasRect.TryGetComponent<Canvas>(out var canvas)) canvas.enabled = false;
+                enabled = false;
+                return;
+            }
             var cam = Camera.main;
             SkillUser viewer = null;
             foreach (var u in SkillUser.All) if (u.IsPlayer) { viewer = u; break; }

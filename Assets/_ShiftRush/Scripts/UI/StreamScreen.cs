@@ -44,7 +44,7 @@ namespace ShiftRush.UI
             if (timer >= slideSeconds) { timer = 0f; Next(); }
             flashT = Mathf.MoveTowards(flashT, 0f, dt * 5f);
             if (flash) flash.color = new Color(1f, 1f, 1f, flashT * flashT * 0.5f);
-            if (ticker) ticker.text = "CH13 // LIVE   " + Mathf.RoundToInt(viewers).ToString("N0") + " WATCHING   //   PRESS L IN THE GARAGE TO CHANGE THE LIGHT";
+            if (ticker) ticker.text = "CH13 // LIVE   " + Mathf.RoundToInt(viewers).ToString("N0") + " WATCHING";
         }
 
         void Next()
