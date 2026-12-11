@@ -1458,6 +1458,9 @@ MonoBehaviour:
   pitchDegrees: 6
   rollHeight: 3
   rollAirTime: 0.9
+  rollSlowMoSeconds: 0.3
+  rollSlowMoEase: 0.25
+  rollSlowMoScale: 0.35
   rollTurns: 1
   rollFinishAt: 0.82
   rollSide: 8
@@ -1527,6 +1530,9 @@ MonoBehaviour:
   tightenFrom: 0.6
   tightenScrubKmh: 10
   sideGripWhileDrifting: 0.25
+  gripAssistSeconds: 0.8
+  gripAssistSideDamp: 6
+  gripAssistYawDamp: 4
   tierCharge:
   - 0.9
   - 2
@@ -1556,7 +1562,7 @@ MonoBehaviour:
   - {r: 0.21960784, g: 0.88235295, b: 1, a: 1}
   - {r: 1, g: 0.2509804, b: 0.8509804, a: 1}
   - {r: 1, g: 0.78431374, b: 0.23529412, a: 1}
-  smokeRate: 60
+  smokeRate: 120
   sparkRate: 70
   screechVolume: 0.8
 --- !u!114 &3215121830299247351

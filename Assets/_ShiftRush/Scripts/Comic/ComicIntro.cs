@@ -227,6 +227,8 @@ namespace ShiftRush.Comic
             PlayerPrefs.SetInt(SeenKey, 1);
             PlayerPrefs.Save();
             for (float t = 1; t > 0f; t -= Time.unscaledDeltaTime / 0.6f) { root.alpha = t; yield return null; }
+            // The comic leads straight into the Haldane yard film, which returns to the menu when it ends.
+            ShiftRush.Cinematics.StoryIntroFlow.PlayOpeningFilm();
             Destroy(gameObject);
         }
 

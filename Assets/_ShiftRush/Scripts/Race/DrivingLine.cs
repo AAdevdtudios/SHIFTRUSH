@@ -57,7 +57,8 @@ namespace ShiftRush.Race
         {
             if (race == null) race = RaceManager.Current;
             var p = race != null ? race.Player : null;
-            bool show = GameSettings.DrivingLine && p != null && p.vehicle != null && !p.finished && race.CurrentState == RaceManager.State.Racing;
+            bool show = GameSettings.RaceHudVisible && GameSettings.DrivingLine && p != null &&
+                p.vehicle != null && !p.finished && race.CurrentState == RaceManager.State.Racing;
             rend.enabled = show;
             if (!show) return;
 

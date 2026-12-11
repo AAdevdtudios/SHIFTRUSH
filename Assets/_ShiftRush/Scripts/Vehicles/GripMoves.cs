@@ -56,6 +56,12 @@ namespace ShiftRush.Vehicles
         public float rollHeight = 3f;
         [Tooltip("Seconds in the air for the spiral roll.")]
         public float rollAirTime = 0.9f;
+        [Tooltip("Earned slow motion: only when a roll pays off (a perfect dodge, or knocking a rival), real seconds held (0 = off). Not on every roll, or it gets old.")]
+        public float rollSlowMoSeconds = 0.3f;
+        [Tooltip("Then eases back to full speed over this long, real seconds.")]
+        public float rollSlowMoEase = 0.25f;
+        [Tooltip("How slow that moment runs (share of normal speed).")]
+        [Range(0.1f, 1f)] public float rollSlowMoScale = 0.35f;
         [Tooltip("Full barrel rolls per spiral.")]
         public float rollTurns = 1f;
         [Tooltip("Part of the air time the roll takes. The rest is upright, so the car meets the road on its wheels.")]
@@ -133,10 +139,24 @@ namespace ShiftRush.Vehicles
         public float DodgeReady01 { get { return Mathf.Clamp01((Time.time - lastDodgeGrant) / Mathf.Max(0.01f, dodgeRecharge)); } }
 
         /// <summary>Called when an attack misses because of the dodge. Returns true for a perfect dodge.</summary>
+        static float lastSlowMo = -100f;
+        [Tooltip("Earned slow motion can't come back sooner than this, seconds.")]
+        public float slowMoCooldown = 8f;
+
+        /// <summary>The roll paid off (a perfect dodge, a knock): the moment hangs. Not more often than the cooldown.</summary>
+        bool EarnedSlowMo()
+        {
+            if (!IsPlayer || rollSlowMoSeconds <= 0f || Time.unscaledTime - lastSlowMo < slowMoCooldown) return false;
+            lastSlowMo = Time.unscaledTime;
+            VFX.HitStop.Do(rollSlowMoSeconds, rollSlowMoScale, rollSlowMoEase);
+            CameraFX.SpeedFeel.Jolt(0.4f);
+            return true;
+        }
+
         public bool Evade()
         {
             bool perfect = DodgeAge <= perfectDodge;
-            if (!dodgeReported) { dodgeReported = true; Dodged?.Invoke(this, perfect); }
+            if (!dodgeReported) { dodgeReported = true; Dodged?.Invoke(this, perfect); if (perfect) EarnedSlowMo(); }
             return perfect;
         }
 
@@ -162,6 +182,7 @@ namespace ShiftRush.Vehicles
 
         // leap
         float leapT = -1f, lastLeapAt = -10f, leapSpeed, leapYaw, leapVy, leapG, leapLat, leapStartTime;
+        bool rollApexDone;
         int leapDir, forwardSpin = 1;
         bool awaitLand, barrel;
         float airTime;
@@ -310,6 +331,8 @@ namespace ShiftRush.Vehicles
             leapG = 8f * h / (airTime * airTime);
             leapLat = (barrel ? rollSide : leapSide) / airTime;
             leapT = 0f;
+            rollApexDone = false;
+
             leapStartTime = Time.time;
             if (Time.time - lastDodgeGrant >= dodgeRecharge) { dodgeStart = Time.time; lastDodgeGrant = Time.time; dodgeReported = false; }
             rollHits = new HashSet<Rigidbody> { body };
@@ -406,7 +429,7 @@ namespace ShiftRush.Vehicles
                 if (IsPlayer)
                 {
                     CameraFX.SpeedFeel.Jolt(knockJolt);
-                    VFX.HitStop.Do(hitStopSeconds);
+                    if (!EarnedSlowMo()) VFX.HitStop.Do(hitStopSeconds);
                 }
             }
         }

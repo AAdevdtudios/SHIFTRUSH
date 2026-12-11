@@ -19,6 +19,7 @@ MonoBehaviour:
     type: 0
     tier: 0
     price: 0
+    wonFrom: 
     fit:
       takesSpoiler: 1
       takesTyres: 1
@@ -32,7 +33,7 @@ MonoBehaviour:
       - lip
       - gt
       - attack
-      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.5}
       tyreOffset: {x: 0, y: -0.11, z: 0}
       spoilerOffset: {x: 0.14, y: 0, z: 0}
       spoilerScale: 1
@@ -49,8 +50,8 @@ MonoBehaviour:
     cameraHeight: 0
     nitroVfx: {fileID: 8877627154093148493, guid: 387c65f17c2b3714083c66fdf9747a17, type: 3}
     nitroExhausts:
-    - {x: -0.252, y: -0.287, z: -2.288}
-    - {x: 0.252, y: -0.287, z: -2.288}
+    - {x: -0.686, y: -0.287, z: -2.288}
+    - {x: 0.674, y: -0.287, z: -2.288}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.3
     nitroHide:
@@ -61,6 +62,7 @@ MonoBehaviour:
     type: 4
     tier: 0
     price: 1500
+    wonFrom: kaito
     fit:
       takesSpoiler: 1
       takesTyres: 1
@@ -74,7 +76,7 @@ MonoBehaviour:
       - lip
       - gt
       - attack
-      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.5}
       tyreOffset: {x: 0, y: 0, z: 0}
       spoilerOffset: {x: 0.28, y: 0, z: 0}
       spoilerScale: 1
@@ -90,7 +92,9 @@ MonoBehaviour:
     cameraDistance: 0
     cameraHeight: 0
     nitroVfx: {fileID: 2868397938883470032, guid: 64c2a07ff6bc4564faae42475839b7c8, type: 3}
-    nitroExhausts: []
+    nitroExhausts:
+    - {x: -0.109, y: -0.314, z: -2.285}
+    - {x: 0.12, y: -0.314, z: -2.285}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.3
     nitroHide:
@@ -101,6 +105,7 @@ MonoBehaviour:
     type: 3
     tier: 0
     price: 3000
+    wonFrom: vex
     fit:
       takesSpoiler: 0
       takesTyres: 1
@@ -110,7 +115,7 @@ MonoBehaviour:
       - grip
       - attack
       allowedSpoilers: []
-      tyreScale: {x: 1.5, y: 1.5, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.5}
       tyreOffset: {x: 0, y: -0.06, z: 0}
       spoilerOffset: {x: 0, y: 0, z: 0}
       spoilerScale: 1
@@ -127,8 +132,8 @@ MonoBehaviour:
     cameraHeight: 0
     nitroVfx: {fileID: 8541377478608203761, guid: a17730a999adbba4db276c01fced2652, type: 3}
     nitroExhausts:
-    - {x: -0.468, y: -0.216, z: -2.947}
-    - {x: 0.448, y: -0.216, z: -2.947}
+    - {x: -0.409, y: -0.216, z: -2.836}
+    - {x: 0.448, y: -0.216, z: -2.816}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.36
     nitroHide:
@@ -139,6 +144,7 @@ MonoBehaviour:
     type: 5
     tier: 0
     price: 4000
+    wonFrom: diesel
     fit:
       takesSpoiler: 1
       takesTyres: 1
@@ -152,7 +158,7 @@ MonoBehaviour:
       - lip
       - gt
       - attack
-      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.6}
       tyreOffset: {x: 0, y: 0, z: 0}
       spoilerOffset: {x: 0, y: -0.08, z: 0}
       spoilerScale: 1
@@ -168,7 +174,9 @@ MonoBehaviour:
     cameraDistance: 7.2
     cameraHeight: 2.7
     nitroVfx: {fileID: 96586629116298727, guid: f930d2dd83faeff418ea2b2fd441bee2, type: 3}
-    nitroExhausts: []
+    nitroExhausts:
+    - {x: -0.535, y: 0.526, z: -2.345}
+    - {x: 0.524, y: 0.519, z: -2.343}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.42
     nitroHide:
@@ -179,6 +187,7 @@ MonoBehaviour:
     type: 2
     tier: 1
     price: 6000
+    wonFrom: nova
     fit:
       takesSpoiler: 1
       takesTyres: 1
@@ -192,7 +201,7 @@ MonoBehaviour:
       - lip
       - gt
       - attack
-      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.5}
       tyreOffset: {x: 0, y: -0.08, z: 0}
       spoilerOffset: {x: 0.25, y: -0.01, z: 0}
       spoilerScale: 1
@@ -209,8 +218,8 @@ MonoBehaviour:
     cameraHeight: 0
     nitroVfx: {fileID: 4165431073209105999, guid: 6731f151230e91946b0017d22a6fd6a2, type: 3}
     nitroExhausts:
-    - {x: -0.2, y: 0.078, z: -2.423}
-    - {x: 0.145, y: 0.078, z: -2.423}
+    - {x: -0.085, y: 0.078, z: -2.346}
+    - {x: 0.069, y: 0.078, z: -2.339}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.3
     nitroHide:
@@ -221,12 +230,13 @@ MonoBehaviour:
     type: 1
     tier: 1
     price: 8000
+    wonFrom: hex
     fit:
       takesSpoiler: 0
       takesTyres: 1
       allowedTyres: []
       allowedSpoilers: []
-      tyreScale: {x: 1.45, y: 1.45, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.5}
       tyreOffset: {x: 0, y: 0, z: 0}
       spoilerOffset: {x: 0, y: 0, z: 0}
       spoilerScale: 1
@@ -255,13 +265,14 @@ MonoBehaviour:
     type: 4
     tier: 1
     price: 9500
+    wonFrom: 
     fit:
-      takesSpoiler: 1
+      takesSpoiler: 0
       takesTyres: 1
       allowedTyres: []
       allowedSpoilers: []
-      tyreScale: {x: 1, y: 1, z: 1}
-      tyreOffset: {x: 0, y: 0, z: 0}
+      tyreScale: {x: 1.441, y: 1.441, z: 1.5}
+      tyreOffset: {x: -0.065, y: 0.025, z: 0}
       spoilerOffset: {x: 0, y: 0, z: 0}
       spoilerScale: 1
       spoilerTilt: 0
@@ -271,12 +282,13 @@ MonoBehaviour:
     acceleration: 6
     handling: 6
     boost: 3
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 0e0c8bee4aa434377b09c33dbf5eb849, type: 3}
     accent: {r: 1, g: 0.47058824, b: 0.78431374, a: 1}
     cameraDistance: 0
     cameraHeight: 0
     nitroVfx: {fileID: 1918131200290578981, guid: eca7168948ea9ca44a9759be2d81b65b, type: 3}
-    nitroExhausts: []
+    nitroExhausts:
+    - {x: -0.008, y: -0.491, z: -2.104}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.3
     nitroHide:
@@ -287,14 +299,15 @@ MonoBehaviour:
     type: 3
     tier: 1
     price: 11000
+    wonFrom: 
     fit:
-      takesSpoiler: 1
+      takesSpoiler: 0
       takesTyres: 1
       allowedTyres: []
       allowedSpoilers: []
-      tyreScale: {x: 1, y: 1, z: 1}
-      tyreOffset: {x: 0, y: 0, z: 0}
-      spoilerOffset: {x: 0, y: 0, z: 0}
+      tyreScale: {x: 1.441, y: 1.441, z: 1.5}
+      tyreOffset: {x: 0, y: -0.058, z: 0}
+      spoilerOffset: {x: 0, y: 0.098, z: 0}
       spoilerScale: 1
       spoilerTilt: 0
     prefab: {fileID: 141103038876321026, guid: 66cb75e51522e4844b04e7cacdbc8527, type: 3}
@@ -303,12 +316,14 @@ MonoBehaviour:
     acceleration: 6
     handling: 2
     boost: 10
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: fd1f38a25848f4fb98feb8de302f2bc1, type: 3}
     accent: {r: 1, g: 0.78431374, b: 0.15686275, a: 1}
     cameraDistance: 0
     cameraHeight: 0
     nitroVfx: {fileID: 5838642048935200612, guid: 3468e0178fe216743b9afacf5c11ebf5, type: 3}
-    nitroExhausts: []
+    nitroExhausts:
+    - {x: -0.179, y: -0.28, z: -1.815}
+    - {x: 0.344, y: -0.28, z: -1.815}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.38
     nitroHide:
@@ -319,14 +334,15 @@ MonoBehaviour:
     type: 2
     tier: 2
     price: 14000
+    wonFrom: 
     fit:
       takesSpoiler: 1
       takesTyres: 1
       allowedTyres: []
       allowedSpoilers: []
-      tyreScale: {x: 1, y: 1, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.5}
       tyreOffset: {x: 0, y: 0, z: 0}
-      spoilerOffset: {x: 0, y: 0, z: 0}
+      spoilerOffset: {x: 0.11, y: 0, z: 0}
       spoilerScale: 1
       spoilerTilt: 0
     prefab: {fileID: 3254571470852629506, guid: 8a03a9cec8e014cb590ff8c419356eb0, type: 3}
@@ -335,12 +351,14 @@ MonoBehaviour:
     acceleration: 6
     handling: 10
     boost: 3
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: cab9a79f1bf0a47f99ba6014d8d5d466, type: 3}
     accent: {r: 0.23529412, g: 1, b: 0.74509805, a: 1}
     cameraDistance: 0
     cameraHeight: 0
     nitroVfx: {fileID: 7086129944149990755, guid: 5da58899b37e17043a144a2bbb6d8f8d, type: 3}
-    nitroExhausts: []
+    nitroExhausts:
+    - {x: -0.28, y: -0.409, z: -2.041}
+    - {x: 0.28, y: -0.409, z: -2.041}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.3
     nitroHide:
@@ -351,12 +369,13 @@ MonoBehaviour:
     type: 5
     tier: 2
     price: 16000
+    wonFrom: 
     fit:
-      takesSpoiler: 1
+      takesSpoiler: 0
       takesTyres: 1
       allowedTyres: []
       allowedSpoilers: []
-      tyreScale: {x: 1, y: 1, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.5}
       tyreOffset: {x: 0, y: 0, z: 0}
       spoilerOffset: {x: 0, y: 0, z: 0}
       spoilerScale: 1
@@ -367,12 +386,14 @@ MonoBehaviour:
     acceleration: 4
     handling: 3
     boost: 3
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: efcd34f23458641bcb120fbdbe243190, type: 3}
     accent: {r: 0.7058824, g: 0.7058824, b: 0.78431374, a: 1}
     cameraDistance: 7.2
     cameraHeight: 2.7
     nitroVfx: {fileID: 7086596893607170230, guid: 654722c7115a58c4e8f59b6cf46825c4, type: 3}
-    nitroExhausts: []
+    nitroExhausts:
+    - {x: -0.271, y: -0.217, z: -1.667}
+    - {x: 0.271, y: -0.217, z: -1.667}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.42
     nitroHide:
@@ -383,28 +404,31 @@ MonoBehaviour:
     type: 4
     tier: 2
     price: 19000
+    wonFrom: 
     fit:
       takesSpoiler: 1
       takesTyres: 1
       allowedTyres: []
       allowedSpoilers: []
-      tyreScale: {x: 1, y: 1, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.5}
       tyreOffset: {x: 0, y: 0, z: 0}
-      spoilerOffset: {x: 0, y: 0, z: 0}
-      spoilerScale: 1
-      spoilerTilt: 0
+      spoilerOffset: {x: -0.175, y: 0.117, z: 0}
+      spoilerScale: 0.843
+      spoilerTilt: -0.2
     prefab: {fileID: 6538277407705598878, guid: c7394fdaea8394cb9aca7405919af33e, type: 3}
     showroomPrefab: {fileID: 0}
     topSpeed: 8
     acceleration: 8
     handling: 6
     boost: 3
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: a7720ef19e83941b98e061717f7a0b88, type: 3}
     accent: {r: 0.6666667, g: 0.3529412, b: 1, a: 1}
     cameraDistance: 0
     cameraHeight: 0
     nitroVfx: {fileID: 4705102484174232326, guid: 9c7c1ab85936f0c469403dcf17e44293, type: 3}
-    nitroExhausts: []
+    nitroExhausts:
+    - {x: -0.101, y: 0.041, z: -2.276}
+    - {x: 0.073, y: 0.05, z: -2.291}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.3
     nitroHide:
@@ -415,15 +439,16 @@ MonoBehaviour:
     type: 1
     tier: 2
     price: 25000
+    wonFrom: 
     fit:
       takesSpoiler: 1
       takesTyres: 1
       allowedTyres: []
       allowedSpoilers: []
-      tyreScale: {x: 1, y: 1, z: 1}
+      tyreScale: {x: 1.45, y: 1.45, z: 1.5}
       tyreOffset: {x: 0, y: 0, z: 0}
-      spoilerOffset: {x: 0, y: 0, z: 0}
-      spoilerScale: 1
+      spoilerOffset: {x: -0.171, y: 0.078, z: 0}
+      spoilerScale: 0.848
       spoilerTilt: 0
     prefab: {fileID: 634750228992392677, guid: 087e1beb5af1c45e4ad654cd64071d98, type: 3}
     showroomPrefab: {fileID: 0}
@@ -431,30 +456,34 @@ MonoBehaviour:
     acceleration: 10
     handling: 3
     boost: 3
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 88976692e08dc4f55937119c45ab18ae, type: 3}
     accent: {r: 1, g: 0.15686275, b: 0.15686275, a: 1}
     cameraDistance: 0
     cameraHeight: 0
     nitroVfx: {fileID: 8877627154093148493, guid: 387c65f17c2b3714083c66fdf9747a17, type: 3}
-    nitroExhausts: []
+    nitroExhausts:
+    - {x: -0.529, y: -0.311, z: -2.237}
+    - {x: 0.667, y: -0.311, z: -2.24}
     nitroRotation: {x: 0, y: -90, z: 0}
     nitroScale: 0.3
     nitroHide:
     - SpaceshipMesh
   tracks:
-  - id: alpine
-    displayName: Alpine Pass
-    scene: Track_AlpinePass
-    description: Snow, switchbacks and a misty summit. Climb the hairpins, then dive
-      through the avalanche gallery.
-    lengthKm: 2.5
-    thumbnail: {fileID: 21300000, guid: 1edf2f524652c484d801673713f24afe, type: 3}
-    map: {fileID: 21300000, guid: d63e55460e5334446a89cfb30086a5d5, type: 3}
+  - id: countyline
+    displayName: County Line
+    scene: Track_CountyLine
+    description: 'Six kilometres of countryside: farm straights, the river bridge,
+      the lake climb and a ridge-top run.'
+    lengthKm: 5.8
+    thumbnail: {fileID: 21300000, guid: 3633d4596002c41beb43c9fa5dcffb36, type: 3}
+    map: {fileID: 21300000, guid: b4fc0c21103034cd7bbf76a5b83cf8c6, type: 3}
     loadingTips:
-    - Brake before the hairpins, not in them.
-    - Hold Shift for nitro on the gallery straight.
-    - 'SHIFT ramp: press Shift as the diamonds meet.'
-    - R puts you back on your wheels.
+    - The valley straight is the longest in the game. Save nitro for it.
+    - The ridge road narrows past the lake. Brake before the crest.
+    - The woods descent tightens near the bottom.
+    defaultWeather: 
+    sprint: 0
+    trialMedals: {x: 0, y: 0, z: 0}
   - id: valley
     displayName: Glacier Valley
     scene: Track_GlacierValley
@@ -468,42 +497,58 @@ MonoBehaviour:
     - The bridge kink is flat out if you're brave.
     - Hold Shift for nitro.
     - 'SHIFT ramp: press Shift as the diamonds meet.'
-  - id: stormbreak
-    displayName: Stormbreak Highlands
-    scene: Track_StormbreakHighlands
-    description: A flat-out dirt circuit across stormy moorland, river crossings
-      and forest switchbacks.
-    lengthKm: 3.3
-    thumbnail: {fileID: 21300000, guid: 0d6202c51eb00473b8fb86c16bddcd0d, type: 3}
-    map: {fileID: 21300000, guid: c5fde3e0b33454f50bc763aed86a9f73, type: 3}
+    defaultWeather: 
+    sprint: 0
+    trialMedals: {x: 0, y: 0, z: 0}
+  - id: meridian
+    displayName: Meridian Six
+    scene: Track_MeridianSix
+    description: 'Six lanes wide and lined with towers: the Meridian boulevard, the
+      Foundry sweeper, the Kessler flyover and the old town run home.'
+    lengthKm: 4.9
+    thumbnail: {fileID: 21300000, guid: 135a1cb71f8b0494b9acec75a376bbdc, type: 3}
+    map: {fileID: 21300000, guid: a9624e56bb63249a69b45c0fa4c8b579, type: 3}
     loadingTips:
-    - Loose dirt rewards smooth steering and early throttle.
-    - Roadside crates, barrels and cones will give way at speed.
-    - The ridge descent is faster than it looks.
-    - 'SHIFT ramp: press Shift as the diamonds meet.'
-  - id: downtown
-    displayName: Downtown Neon
-    scene: Track_DowntownNeon
-    description: 'Our city at full width: the neon boulevard, the harbour, the overpass,
-      the market chicane and the metro tunnel.'
-    lengthKm: 4.3
-    thumbnail: {fileID: 21300000, guid: 9c1c293c260aa4e45ba5d73171f3b8f9, type: 3}
-    map: {fileID: 21300000, guid: d0fe74982968b4c2b8408bcfe2974324, type: 3}
+    - Six lanes means six lines. The inside of every 90 is wider than it looks.
+    - The Kessler flyover drops you into the old town. Brake at the crest, not after
+      it.
+    - The barriers slide you along. Lean on them in a pinch, never head on.
+    - Roadworks block half the boulevard. Pick your side early.
+    defaultWeather: day
+    sprint: 0
+    trialMedals: {x: 0, y: 0, z: 0}
+  - id: harbourheights
+    displayName: Harbour to Heights
+    scene: Track_HarbourToHeights
+    description: 'City to city in one lap: out of Port Haldane, up the interstate,
+      over the viaduct into the Heights, and home along the coast road.'
+    lengthKm: 10
+    thumbnail: {fileID: 21300000, guid: 89bfb46497e6c44609915cc4edc0b99d, type: 3}
+    map: {fileID: 21300000, guid: 4e3c68fa1cffe43f8bae85af206da40d, type: 3}
     loadingTips:
-    - The boulevard is the drop zone. Land straight and floor it.
-    - The container hairpin at the end of the harbour is the hardest stop on the
-      lap.
-    - The chicane is narrow. That's where the cops box you in.
-    - The tunnel hides you from the cops for a few seconds.
-  - id: countyline
-    displayName: County Line
-    scene: Track_CountyLine
-    description: 'Six kilometres of countryside: farm straights, the river bridge,
-      the lake climb and a ridge-top run.'
-    lengthKm: 5.8
-    thumbnail: {fileID: 21300000, guid: 3633d4596002c41beb43c9fa5dcffb36, type: 3}
-    map: {fileID: 21300000, guid: b4fc0c21103034cd7bbf76a5b83cf8c6, type: 3}
+    - One lap, no second chances. A clean start is worth more than a fast corner.
+    - The interstate is flat out. Save nitro for the viaduct climb.
+    - The Heights grid is four hard 90s in a row. Brake in a straight line.
+    - The coast road is long and open. Draft whoever is ahead.
+    defaultWeather: day
+    sprint: 0
+    trialMedals: {x: 0, y: 0, z: 0}
+  - id: drycreek
+    displayName: Downtown to Dry Creek
+    scene: Track_DryCreek
+    description: A sprint, not a circuit. Standing start under the downtown towers,
+      out past the suburbs, up the interstate, over the Coyote viaduct and through
+      farm country to the finish on Dry Creek's main street.
+    lengthKm: 7.8
+    thumbnail: {fileID: 21300000, guid: 8e7ebb5c002264f789e82b5a20c787c6, type: 3}
+    map: {fileID: 21300000, guid: df11f264d22f84be1988880a80733fc6, type: 3}
     loadingTips:
-    - The valley straight is the longest in the game. Save nitro for it.
-    - The ridge road narrows past the lake. Brake before the crest.
-    - The woods descent tightens near the bottom.
+    - One run, A to B. There is no next lap to fix a mistake.
+    - Downtown is three tight 90s before the road opens up. Don't waste nitro in
+      the towers.
+    - The interstate is flat out. Draft, then pass before the viaduct.
+    - The finish is in Dry Creek's main street. The last corner is the farm-town
+      left, brake early.
+    defaultWeather: day
+    sprint: 1
+    trialMedals: {x: 0, y: 0, z: 0}

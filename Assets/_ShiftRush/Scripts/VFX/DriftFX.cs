@@ -19,7 +19,7 @@ namespace ShiftRush.VFX
             new Color32(255, 200, 60, 255),
         };
         [Tooltip("Smoke particles per second per wheel at full intensity.")]
-        public float smokeRate = 60f;
+        public float smokeRate = 120f;
         [Tooltip("Sparks per second per wheel at full intensity (none until tier 1).")]
         public float sparkRate = 70f;
         [Range(0f, 1f)] public float screechVolume = 0.8f;
@@ -111,7 +111,7 @@ namespace ShiftRush.VFX
             {
                 if (smoke[i] != null)
                 {
-                    var e = smoke[i].emission; e.rateOverTime = smokeRate * k;
+                    var e = smoke[i].emission; e.rateOverTime = smokeRate * k * Mathf.Lerp(0.45f, 1.15f, drift.SlipAngle / Mathf.Max(1f, drift.maxAngle)); // builds with the slide angle
                     var m = smoke[i].main; m.startColor = Color.Lerp(new Color(0.85f, 0.85f, 0.9f, 0.55f), new Color(c.r, c.g, c.b, 0.55f), drift.Tier > 0 ? 0.45f : 0f);
                 }
                 if (sparks[i] != null)
@@ -146,11 +146,11 @@ namespace ShiftRush.VFX
             var m = ps.main;
             m.loop = true; m.playOnAwake = true;
             m.simulationSpace = ParticleSystemSimulationSpace.World; // left behind on the road
-            m.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 1.6f);
+            m.startLifetime = new ParticleSystem.MinMaxCurve(1.4f, 2.6f);
             m.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 2f);
-            m.startSize = new ParticleSystem.MinMaxCurve(1.2f, 2.4f);
+            m.startSize = new ParticleSystem.MinMaxCurve(1.6f, 3.2f);
             m.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            m.maxParticles = 400;
+            m.maxParticles = 1000;
             m.gravityModifier = -0.05f;
             var e = ps.emission; e.rateOverTime = 0f;
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.3f;

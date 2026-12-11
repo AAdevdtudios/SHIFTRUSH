@@ -103,14 +103,28 @@
 }
 .tilt-left { rotate: -2deg; }
 .tilt-right { rotate: 1deg; }
-#home { flex-direction: row; align-items: stretch; }
-.home-art { width: 54%; margin: 15px 31px 14px 8px; }
-.home-copy { flex-grow: 1; flex-basis: 0; justify-content: flex-end; padding-bottom: 9px; }
-.home-title { font-size: 151px; letter-spacing: -7px; margin-top: 0; color: #171412; }
-.night .home-title { color: #f5e9d5; }
-.home-nav { margin-top: 18px; }
-.home-nav .ticket { height: 62px; font-size: 25px; margin-top: 9px; text-transform: uppercase; }
-.story-ticket { font-size: 34px; }
+#home { flex-direction: row; align-items: stretch; background-color: #161119; border-bottom-width: 4px; border-color: #ff2e88; }
+.home-art { width: 58%; margin: 0; border-width: 0; }
+.home-art .picture { background-image: url("../../Art/UI/T_ShowroomShot.png"); }
+.home-art .caption { -unity-font-definition: url("../../Art/Fonts/JetBrainsMono-Medium.ttf"); -unity-font-style: normal; font-size: 15px; color: #fff0d7; background-color: #211721; border-left-width: 4px; border-color: #2fe6f0; }
+.home-copy { flex-grow: 1; flex-basis: 0; justify-content: center; padding: 26px 32px; background-color: #211721; }
+.home-kicker .stamp { -unity-font-definition: url("../../Art/Fonts/JetBrainsMono-Medium.ttf"); -unity-font-style: normal; font-size: 16px; color: #2fe6f0; }
+.home-slash { width: 7px; height: 20px; margin-right: 11px; rotate: 18deg; background-color: #ff2e88; }
+.home-title { -unity-font-definition: url("../../Art/Fonts/BigShouldersDisplay-Black.ttf"); -unity-font-style: italic; font-size: 139px; letter-spacing: -2px; margin: 0; color: #fff0d7; }
+.home-copy .lede { -unity-font-definition: url("../../Art/Fonts/BarlowCondensed-Medium.ttf"); font-size: 25px; color: #f5e9d5; margin: 0 0 8px; }
+.home-nav { margin-top: 20px; }
+.desk .home-nav .ticket {
+    -unity-font-definition: url("../../Art/Fonts/BigShouldersDisplay-Black.ttf");
+    -unity-font-style: italic;
+    height: 57px;
+    font-size: 29px;
+    margin-top: 7px;
+    background-color: #2d202c;
+    color: #fff0d7;
+    border-color: #795363;
+}
+.desk .home-nav .primary { background-color: #ff2e88; border-color: #ff2e88; color: #1c1119; height: 68px; font-size: 36px; }
+.desk .home-nav .ticket:focus { border-color: #2fe6f0; }
 .split-buttons > .ticket { flex-grow: 1; flex-basis: 0; }
 .split-buttons { margin-right: -10px; }
 .split-buttons > .ticket { margin-right: 10px; }
@@ -133,13 +147,92 @@
 .stat { font-size: 22px; }
 .swatch { width: 43px; height: 41px; min-height: 41px; margin-right: 7px; padding: 0; }
 .track-top { flex-grow: 1; min-height: 0; align-items: stretch; }
-.track-map { flex-grow: 1; margin-right: 22px; }
-.track-details { width: 31%; }
-.track-bottom { margin-top: 18px; height: 166px; align-items: stretch; }
-.track-list { flex-grow: 1; margin-right: 22px; padding: 11px 14px; }
-.track-action { width: 31%; justify-content: center; }
-#venues .unity-scroll-view__content-container { flex-direction: row; }
-#venues .ticket { width: 207px; min-height: 70px; margin-right: 9px; margin-top: 7px; }
+.event-board { -unity-font-definition: url("../../Art/Fonts/BarlowCondensed-Medium.ttf"); background-color: #141017; color: #fff0d7; padding: 22px; }
+.event-board-live .mast .brand,
+.event-board-live .mast .micro,
+.event-board-live .footer .micro,
+.event-board .stamp,
+.event-board .micro,
+.event-board .caption,
+.event-board .event-roster-number {
+    -unity-font-definition: url("../../Art/Fonts/JetBrainsMono-Medium.ttf");
+    -unity-font-style: normal;
+}
+.event-board-live .mast .ticket,
+.event-board .ticket,
+.event-board .event-goal {
+    -unity-font-definition: url("../../Art/Fonts/BarlowCondensed-Bold.ttf");
+    -unity-font-style: normal;
+}
+.event-board-head { border-bottom-width: 2px; border-color: #693249; margin-bottom: 17px; padding-bottom: 8px; flex-shrink: 0; }
+.event-slash { width: 11px; height: 41px; margin: 5px 13px 0 6px; rotate: 18deg; background-color: #ff2e88; }
+.event-board-title, .event-map-title, .event-ticket-title, .event-roster-name, .event-start .ticket {
+    -unity-font-definition: url("../../Art/Fonts/BigShouldersDisplay-Black.ttf");
+    -unity-font-style: italic;
+    margin: 0;
+}
+.event-board-title { font-size: 63px; }
+.event-board .event-kicker { color: #2fe6f0; }
+.event-rail { width: 23%; margin-right: 16px; min-height: 0; }
+.event-scroll, .event-ticket-scroll { flex-grow: 1; min-height: 0; }
+.event-scroll .ticket, .event-venues .ticket {
+    color: #fff0d7; background-color: #271c26; border-color: #7a5464;
+}
+.event-scroll .ticket { height: 43px; min-height: 43px; margin: 2px 5px 2px 2px; padding: 0 10px; flex-direction: row; align-items: center; }
+.event-scroll .ticket:focus { padding: 0 8px; }
+.event-roster-number { min-width: 36px; margin: 0 7px 0 0; font-size: 15px; color: #ffa893; }
+.event-roster-name { font-size: 27px; white-space: nowrap; }
+.event-scroll .selected .event-roster-number { color: #351326; }
+.event-board .ticket.selected { background-color: #ff2e88; color: #170d16; border-color: #ff8dbb; }
+.event-board .ticket:focus { border-color: #2fe6f0; }
+.event-venue { flex-grow: 1; flex-basis: 0; min-width: 0; margin-right: 16px; }
+.event-map { flex-grow: 1; flex-basis: 0; min-height: 150px; }
+.event-map .route { top: 23%; bottom: 13%; }
+.event-route-trace { flex-grow: 1; }
+.event-map-shade { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background-color: rgba(18,12,24,.34); }
+.event-map-heading { position: absolute; left: 16px; right: 16px; top: 12px; color: #fff0d7; flex-direction: row; align-items: flex-start; }
+.event-map-name { flex-grow: 1; flex-basis: 0; min-width: 0; margin-right: 10px; }
+.event-board .event-weather { width: 126px; min-height: 74px; padding: 5px; color: #fff0d7; background-color: #271c26; border-color: #926a78; align-items: center; justify-content: center; }
+.event-board .event-weather:focus { border-color: #2fe6f0; padding: 3px; }
+.event-board .event-weather:disabled { opacity: 1; }
+.event-weather .weather-glyph { width: 33px; height: 33px; }
+.event-weather .weather-name { font-size: 14px; white-space: normal; -unity-text-align: middle-center; margin: 1px 0 0; }
+.event-map-title { font-size: 46px; white-space: normal; }
+.event-venue-options { flex-shrink: 0; padding: 10px; background-color: #211721; }
+.venue-nav { align-items: center; }
+.event-board .venue-arrow { width: 32px; min-height: 28px; margin: 0 0 0 5px; padding: 0; font-size: 21px; -unity-text-align: middle-center; }
+.event-board .venue-arrow:disabled { opacity: .35; }
+.event-venues { height: 70px; margin-top: 7px; }
+.event-venues .unity-scroll-view__content-container { flex-direction: row; }
+.event-venues .ticket {
+    min-width: 137px;
+    height: 64px;
+    min-height: 64px;
+    flex-shrink: 0;
+    margin: 2px 6px 2px 0;
+    padding: 2px 10px;
+    font-size: 21px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+.event-venues .ticket:focus { padding: 0 8px; }
+.event-venues .ticket.selected { border-left-width: 6px; padding-left: 6px; }
+.event-settings { flex-shrink: 0; border-top-width: 2px; border-color: #b09183; margin-top: 8px; padding-top: 5px; }
+.event-setting { min-height: 41px; }
+.event-setting .ticket { width: 59%; min-height: 37px; font-size: 18px; padding: 4px 8px; color: #241724; background-color: #fff2db; border-color: #a88a7d; }
+.event-setting .ticket:focus { padding: 2px 6px; }
+.event-setting .stamp { font-size: 16px; }
+.event-ticket { width: 27%; background-color: #f4dec2; color: #241724; padding: 15px; min-height: 0; }
+.event-ticket .stamp { color: #842144; }
+.event-nameplate { background-color: #241724; color: #fff0d7; border-left-width: 6px; border-left-color: #ff2e88; padding: 10px 12px 6px; margin-bottom: 10px; }
+.event-nameplate .stamp { color: #2fe6f0; font-size: 14px; }
+.event-ticket-title { font-size: 47px; -unity-font-style: normal; white-space: normal; }
+.event-goal { font-size: 26px; white-space: normal; margin: 0 0 8px; }
+.event-detail { font-size: 22px; white-space: normal; margin: 4px 0 12px; }
+.event-spec { border-top-width: 1px; border-color: #a88a7d; min-height: 34px; }
+.event-spec Label { font-size: 17px; }
+.event-start { flex-shrink: 0; margin-top: 10px; }
+.event-board .event-start .ticket { -unity-font-definition: url("../../Art/Fonts/BigShouldersDisplay-Black.ttf"); -unity-font-style: italic; font-size: 31px; -unity-text-align: middle-center; padding: 2px 10px; }
 .board-body { flex-grow: 1; min-height: 0; align-items: stretch; }
 .case-file { width: 33%; margin-right: 22px; }
 .photos { flex-grow: 1; min-width: 0; }
@@ -197,9 +290,8 @@
 .loading-notes { flex-grow: 1; flex-basis: 0; padding-top: 38px; }
 .loading-progress { margin-top: auto; }
 .garage-body, .board-body, .track-top, .brief-body, .settings-body { flex-basis: 0; }
-.garage-tools, .track-bottom, .case-footer, .brief-bottom { flex-shrink: 0; }
+.garage-tools, .case-footer, .brief-bottom { flex-shrink: 0; }
 #settings .page-heading { align-items: flex-start; }
-#venues .ticket:focus { margin-top: 7px; }
 .route { -unity-background-image-tint-color: #fff4df; }
 .unity-scroller__low-button, .unity-scroller__high-button { display: none; }
 .unity-scroller { min-width: 10px; }

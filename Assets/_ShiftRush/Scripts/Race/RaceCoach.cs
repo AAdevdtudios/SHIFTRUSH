@@ -557,7 +557,7 @@ namespace ShiftRush.Race
         void Animate(float dt)
         {
             if (group == null) return;
-            bool visible = showing != Lesson.None && !PauseMenu.IsPaused;
+            bool visible = GameSettings.RaceHudVisible && showing != Lesson.None && !PauseMenu.IsPaused;
             group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, dt * (visible ? 6f : 4f));
             appear = Mathf.MoveTowards(appear, 1f, dt * 4f);
             float e = 1f - (1f - appear) * (1f - appear) * (1f - appear);

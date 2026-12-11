@@ -181,7 +181,7 @@ namespace ShiftRush.UI
                         var entry = cars[i];
                         if (entry.tier != car.tier) continue;
                         int index = i;
-                        string price = PlayerProfile.OwnsCar(entry) ? "OWNED" : entry.price.ToString("N0") + " HYPE";
+                        string price = PlayerProfile.CarTag(entry, p => p.ToString("N0") + " HYPE");
                         var b = RailAction(scroll, entry.displayName.ToUpperInvariant() + "\n" + price, 6 + row++ * 97f, 86f, () => PickCar(index));
                         b.gameObject.name = "Car ticket " + index;
                         SetTicket(b, i == garageCarIndex);
@@ -271,7 +271,7 @@ namespace ShiftRush.UI
             bool owned = PlayerProfile.OwnsCar(car);
             carTitle.text = car.displayName.ToUpperInvariant();
             carDetails.text = car.tier.ToString().ToUpperInvariant() + "  /  " + CarTypes.Name(car.type).ToUpperInvariant() + "\n" +
-                (owned ? "OWNED" : car.price.ToString("N0") + " HYPE");
+                PlayerProfile.CarTag(car, p => p.ToString("N0") + " HYPE");
             var combat = car.prefab != null ? car.prefab.GetComponent<CarCombat>() : null;
             float armour = combat != null ? combat.armour : 1f;
             float shove = combat != null ? combat.shove : 1f;
@@ -292,9 +292,9 @@ namespace ShiftRush.UI
             if (fittingTab == 0)
             {
                 partTitle.text = car.displayName.ToUpperInvariant();
-                partPrice.text = owned ? "OWNED" : car.price.ToString("N0") + " HYPE";
+                partPrice.text = PlayerProfile.CarTag(car, p => p.ToString("N0") + " HYPE");
                 fitAction.text = owned ? "SELECT CAR" : "BUY CAR";
-                garageConfirm.interactable = owned || PlayerProfile.Hype >= car.price;
+                garageConfirm.interactable = owned || (!car.RivalOnly && PlayerProfile.Hype >= car.price);
                 partStatus.text = garageMessage;
                 return;
             }

@@ -149,8 +149,8 @@ namespace ShiftRush.Race
                     var board = Place(kit.chevronBoard, transform, pos, face, 2.2f, true);
                     if (outside > 0f) board.localScale = new Vector3(-board.localScale.x, board.localScale.y, board.localScale.z);
                 }
-            // Tyre stacks and crash barrels on the inside of the apex.
-            for (int k = -1; k <= 1; k++)
+            // Tyre stacks and crash barrels on the inside of the apex (off unless the kit asks for them: memory).
+            for (int k = -1; k <= 1 && kit.cornerProps; k++)
             {
                 var prefab = k == 0 ? kit.crashBarrel : kit.tyreStack;
                 if (prefab == null) continue;

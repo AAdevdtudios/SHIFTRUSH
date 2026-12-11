@@ -36,6 +36,8 @@ namespace ShiftRush.Core
         }
 
         public List<Part> parts = new List<Part>();
+        [Tooltip("Tyres every car wears until the player fits others (custom tyres only: the cars' stock wheels never show). Make it free.")]
+        public string defaultTyre = "street";
 
         public List<Part> For(Slot slot, RaceCatalog.Car car)
         {
@@ -43,6 +45,7 @@ namespace ShiftRush.Core
             foreach (var p in parts)
             {
                 if (p.slot != slot) continue;
+                if (slot == Slot.Tyres && p.id == StockId) continue; // custom tyres only
                 if (car != null && System.Array.IndexOf(p.notFor, car.type) >= 0) continue;
                 if (car != null && car.fit != null && p.id != StockId)
                 {

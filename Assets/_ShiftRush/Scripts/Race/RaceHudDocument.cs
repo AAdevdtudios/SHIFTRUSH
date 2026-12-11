@@ -37,6 +37,9 @@ namespace ShiftRush.Race
         Button again, leave;
         int resultChoice;
         bool resultsDrawn;
+        RaceNoticeStamp riskStamp, rewardStamp;
+        bool riskShowing;
+        int lastNotice;
 
         internal static bool Attach(RaceHUD source)
         {
@@ -65,6 +68,9 @@ namespace ShiftRush.Race
             if (root == null) return false;
             source = hud;
             race = hud.Race;
+            eventRace = StoryProgress.ActiveEpisode == null;
+            eventType = QuickRaceRules.EventNow;
+            regularRace = eventRace && eventType == RaceEventType.Race;
             stream = hud.GetComponent<StreamHud>();
             if (stream == null) stream = hud.GetComponentInChildren<StreamHud>(true);
             string scene = race.gameObject.scene.name;
@@ -76,16 +82,32 @@ namespace ShiftRush.Race
                 if (element is not Button) element.pickingMode = PickingMode.Ignore;
             });
             playerBattery = new Battery(views["battery"]);
+            var leftStack = views["standings-stack"];
+            var liveLayer = views["live"];
+            var map = views["map"];
+            void FitMap(GeometryChangedEvent evt)
+            {
+                float available = liveLayer.layout.height - map.resolvedStyle.bottom - leftStack.layout.yMax;
+                if (float.IsFinite(available)) map.style.maxHeight = Mathf.Max(0f, available - 10f);
+            }
+            leftStack.RegisterCallback<GeometryChangedEvent>(FitMap);
+            liveLayer.RegisterCallback<GeometryChangedEvent>(FitMap);
+            riskStamp = new RaceNoticeStamp(views["risk-notice"]);
+            rewardStamp = new RaceNoticeStamp(views["reward-notice"]);
             for (int i = 0; i < 3; i++) countPips.Add(Element(views["count-pips"], "pip"));
             again = (Button)views["again"];
             leave = (Button)views["leave"];
             again.clicked += RaceHUD.RaceAgain;
-            leave.clicked += RaceHUD.LeaveRace;
+            leave.clicked += LeaveReport;
             ((Button)views["pause"]).clicked += PauseRace;
             root.RegisterCallback<NavigationMoveEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
             root.RegisterCallback<NavigationSubmitEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
             Text("venue", venue.ToUpperInvariant());
             Text("count-venue", venue.ToUpperInvariant() + " / STARTING GRID");
+            Show("score", !eventRace);
+            Show("race-status", false);
+            Show("report-event-detail", false);
+            Show("report-event-bonus", false);
             BuildCards();
             Show("results", false);
             Show("live", false);
@@ -108,7 +130,7 @@ namespace ShiftRush.Race
             root.style.display = paused ? DisplayStyle.None : DisplayStyle.Flex;
             if (paused) return;
 
-            if (source.ResultsReady)
+            if (source.ResultsReady && !HoldFinishPosition)
             {
                 Show("live", false);
                 Show("cue", false);
@@ -122,17 +144,19 @@ namespace ShiftRush.Race
 
             var player = race.Player;
             bool storyDrop = race.HoldStart;
-            bool visible = player != null && !storyDrop;
+            bool visible = GameSettings.RaceHudVisible && player != null && !storyDrop;
             var shift = Shift.ShiftHUD.Current;
             bool timing = shift != null && shift.TimingVisible;
             bool live = visible && !player.suspended;
             Show("live", live);
+            if (eventRace && player != null && !storyDrop) DrawRaceStatus(player);
             if (live)
             {
-                views["live"].style.opacity = Mathf.Lerp(1f, .2f, CinematicMoment.Strength);
-                DrawStandings(player);
+                views["live"].style.opacity = HoldFinishPosition ? 1f : Mathf.Lerp(1f, .2f, CinematicMoment.Strength);
+                if (!eventRace) DrawStandings(player);
                 DrawSpeed(player);
                 DrawBroadcast();
+                DrawRaceNotices(!timing && race.CurrentState == RaceManager.State.Racing);
                 DrawMirror();
                 DrawMap(player);
                 DrawRivals(!timing && race.CurrentState == RaceManager.State.Racing);
@@ -151,7 +175,7 @@ namespace ShiftRush.Race
                     countPips[i].style.backgroundColor = race.ShowGo ? Mint : i < 4 - n ? Coral : Idle;
             }
 
-            string cue = source.Message ?? (stream != null && !stream.DareActive && stream.DareOutcome == null ? stream.EventCue : null);
+            string cue = source.Message;
             Show("cue", visible && !timing && !countdown && !string.IsNullOrEmpty(cue));
             Text("cue-title", cue);
             Show("shift", timing);
@@ -220,7 +244,7 @@ namespace ShiftRush.Race
             Text("viewers", (stream.Viewers / 1000f).ToString("0.0") + "K WATCHING");
             Text("hype", "+" + stream.RunHype.ToString("N0") + " HYPE");
             Text("streak", "×" + stream.Streak.ToString("0.0") + " STREAK");
-            Fill("streak-fill", (stream.Streak - 1f) / 2f);
+            Fill("streak-fill", (stream.Streak - 1f) / (StreamHud.StreakCap - 1f));
             string chat = stream.LatestChat;
             Show("chat", chat.Length > 0);
             Text("chat", chat);
@@ -251,6 +275,30 @@ namespace ShiftRush.Race
                 Text("drift-angle", Mathf.RoundToInt(drift.SlipAngle) + "° ANGLE");
                 Fill("drift-fill", drift.NextTier01);
             }
+        }
+
+        static (string title, string detail, int revision) eventNotice;
+        static float eventNoticeUntil;
+
+        /// <summary>Stamp a notice from an event (Time Trial splits, medals) on the race HUD.</summary>
+        public static void EventNotice(string title, string detail, float seconds = 1.8f)
+        {
+            eventNotice = (title, detail, eventNotice.revision + 1);
+            eventNoticeUntil = Time.unscaledTime + seconds;
+        }
+
+        void DrawRaceNotices(bool racing)
+        {
+            bool nitro = racing && Traffic.PlayerWrongWay;
+            bool wrongWay = racing && (nitro || race.WrongWay);
+            var (title, detail, revision) = stream != null ? stream.RaceNotice : default;
+            // Event notices (Time Trial splits and medals) win while they are fresh, and show after the finish too.
+            bool evt = Time.unscaledTime < eventNoticeUntil;
+            if (evt) { title = eventNotice.title; detail = eventNotice.detail; revision = 100000 + eventNotice.revision; }
+            riskStamp.Draw(wrongWay, !riskShowing, "WRONG WAY", nitro ? "+ NITRO" : null);
+            rewardStamp.Draw((racing || evt) && title != null, revision != lastNotice, title, detail);
+            riskShowing = wrongWay;
+            lastNotice = revision;
         }
 
         void DrawMirror()

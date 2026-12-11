@@ -36,16 +36,22 @@ namespace ShiftRush.Core
             public float bonusNitro;
             /// <summary>Seconds for an empty tank to refill on its own.</summary>
             public float rechargeSeconds;
+            /// <summary>How much rivals brake for city traffic: 1 = careful, 0 = never, they swerve or smash through.</summary>
+            public float trafficCaution;
+            /// <summary>Performance matching: how much of the gap to the player's car rivals close (0 none, 1 all of it).</summary>
+            public float matchPlayer;
+            /// <summary>And how far past the player's car they go once matched (0.05 = 5% quicker, faster, grippier).</summary>
+            public float matchEdge;
             public string blurb;
         }
 
         static readonly Tuning[] Levels =
         {
-            new Tuning { pace = 0.9f, push = 0.04f, ease = 0.14f, carBoost = 1f, rivalNitro = 0f, gridSlot = 2, warpBest = 1, warpWorst = 2, shiftWindow = 1.3f, bonusNitro = 1.25f, rechargeSeconds = 32f,
+            new Tuning { pace = 0.9f, push = 0.04f, ease = 0.14f, carBoost = 1f, rivalNitro = 0f, gridSlot = 2, warpBest = 1, warpWorst = 2, shiftWindow = 1.3f, bonusNitro = 1.25f, rechargeSeconds = 32f, trafficCaution = 1f, matchPlayer = 0f, matchEdge = 0f,
                 blurb = "Gentler rivals who wait for you, more nitro from drifts, a faster recharge. You start 3rd." },
-            new Tuning { pace = 1f, push = 0.06f, ease = 0.06f, carBoost = 1f, rivalNitro = 0f, gridSlot = 4, warpBest = 1, warpWorst = 3, shiftWindow = 1f, bonusNitro = 1f, rechargeSeconds = 45f,
+            new Tuning { pace = 1f, push = 0.06f, ease = 0.06f, carBoost = 1f, rivalNitro = 0f, gridSlot = 4, warpBest = 1, warpWorst = 3, shiftWindow = 1f, bonusNitro = 1f, rechargeSeconds = 45f, trafficCaution = 0.5f, matchPlayer = 0.5f, matchEdge = 0f,
                 blurb = "The race as it's meant to be. You start 5th." },
-            new Tuning { pace = 1.12f, push = 0.15f, ease = 0f, carBoost = 1.12f, rivalNitro = 0.025f, gridSlot = 5, warpBest = 2, warpWorst = 4, shiftWindow = 0.8f, bonusNitro = 0.8f, rechargeSeconds = 60f,
+            new Tuning { pace = 1.12f, push = 0.2f, ease = 0f, carBoost = 1.12f, rivalNitro = 0.025f, gridSlot = 5, warpBest = 2, warpWorst = 4, shiftWindow = 0.8f, bonusNitro = 0.8f, rechargeSeconds = 60f, trafficCaution = 0f, matchPlayer = 1f, matchEdge = 0.05f,
                 blurb = "Faster rivals who never wait and run nitro of their own, less nitro for you. You start last." },
         };
 

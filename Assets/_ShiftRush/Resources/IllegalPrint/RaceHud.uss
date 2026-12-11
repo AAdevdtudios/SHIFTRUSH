@@ -12,7 +12,21 @@
 .large { font-size: 76px; -unity-font-style: bold; letter-spacing: -4px; margin: -5px 0 2px; }
 .field { font-size: 25px; color: #87dacc; margin-left: 4px; margin-bottom: 12px; -unity-font-style: bold; }
 .ruled { border-top-width: 1px; border-color: rgba(246,213,172,.35); padding: 7px 0; }
-.score { position: absolute; top: 3.4%; left: 2.55%; width: 19.6%; }
+
+.race-status { border-top-width: 4px; border-top-color: #ff806c; }
+.race-status .stamp { -unity-font-definition: url("../../Art/Fonts/JetBrainsMono-Bold.ttf"); }
+.race-status-title, .road-rank {
+    -unity-font-definition: url("../../Art/Fonts/BigShouldersDisplay-Black.ttf");
+    margin: 2px 0;
+}
+.race-status-title { white-space: normal; font-size: 42px; -unity-font-style: italic; }
+.road-rank { font-size: 50px; white-space: normal; }
+.status-urgent { border-top-color: #ff2e88; }
+.status-meter { margin: 0 0 5px; }
+.status-urgent .status-meter > .fill { background-color: #ff2e88; }
+.road-position, .race-status-row { border-top-width: 1px; border-top-color: rgba(246,213,172,.35); padding: 6px 0; }
+.race-goal { white-space: normal; font-size: 19px; margin: 0 0 2px; }
+
 .standing { padding: 4px 6px; border-top-width: 1px; border-color: rgba(246,213,172,.22); }
 .standing-name { flex-grow: 1; -unity-font-style: bold; font-size: 19px; }
 .standing-rank { width: 34px; font-size: 17px; }
@@ -25,8 +39,7 @@
 .feed > .cluster { margin-bottom: 7px; }
 .feed-head { border-bottom-width: 3px; border-bottom-color: #ff806c; }
 .chat { font-size: 19px; white-space: normal; margin: 0 0 7px; }
-.dare { border-top-color: #ff806c; border-top-width: 5px; }
-.dare-goal { font-size: 31px; -unity-font-style: bold; white-space: normal; margin: 6px 0; }
+
 .map { position: absolute; bottom: 8.8%; left: 2.55%; width: 14%; height: 22%; }
 .map-window { flex-grow: 1; overflow: hidden; margin-bottom: 4px; }
 .map-image { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
@@ -85,6 +98,21 @@
 .report-total { font-size: 35px; -unity-font-style: bold; margin-top: 10px; }
 .payout-heading { margin-top: 14px; }
 .report-line { padding: 4px 0; border-bottom-width: 1px; border-color: #9c8870; font-size: 21px; }
+.event-report { width: 67%; min-height: 0; background-color: #f6e6ce; padding: 38px; }
+.event-report .report-title {
+    -unity-font-definition: url("../../Art/Fonts/BigShouldersDisplay-Black.ttf");
+    -unity-font-style: italic;
+    color: #20131a;
+    letter-spacing: 0;
+    font-size: 68px;
+    margin: 12px 0;
+}
+.event-report .ink-red { color: #842144; }
+.event-report .report-value { white-space: normal; font-size: 24px; }
+.event-report .report-line { min-height: 44px; }
+.event-report .report-item { font-size: 20px; white-space: normal; }
+.event-report .report-key { flex-shrink: 0; margin-right: 12px; }
+.event-report .report-reading { -unity-text-align: middle-right; }
 .report-actions { margin-top: 22px; }
 .report-button { background-color: #fff2d7; color: #171412; border-color: #6f5745; border-width: 2px; border-radius: 0; padding: 11px 19px; margin: 0 12px 0 0; font-size: 23px; -unity-font-style: bold; }
 .report-button.selected { background-color: #a42118; color: #fff2d7; border-color: #6d1b15; }

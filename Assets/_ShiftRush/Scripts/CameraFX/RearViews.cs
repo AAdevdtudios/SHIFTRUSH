@@ -60,7 +60,7 @@ namespace ShiftRush.CameraFX
                 cam.SetPositionAndRotation(pos, Quaternion.LookRotation((car.position - fwd * 25f + Vector3.up * 0.8f) - pos, Vector3.up));
             }
 
-            Mirror(car, chase && !looking && GameSettings.Mirror);
+            Mirror(car, chase && !looking && GameSettings.Mirror && GameSettings.RaceHudVisible);
         }
 
         void Mirror(Transform car, bool show)

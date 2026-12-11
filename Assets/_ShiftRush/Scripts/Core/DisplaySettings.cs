@@ -19,12 +19,18 @@ namespace ShiftRush.Core
 
         static readonly int[] FrameRates = { -1, 30, 60, 144, 240 };
 
+        /// <summary>
+        /// True while the menu's garage is on screen: an "Unlimited" frame rate is held to 60 there (no point drawing
+        /// 140 frames of a car standing still; keeps the GPU and fans calm). Races keep the player's choice.
+        /// </summary>
+        public static bool MenuCap { get; set; }
+
         public static void Apply()
         {
             QualitySettings.vSyncCount = PlayerPrefs.GetString(VSyncKey, "false") == "true" ? 1 : 0;
 
             int fr = Mathf.Clamp(PlayerPrefs.GetInt(FrameRateKey, 0), 0, FrameRates.Length - 1);
-            Application.targetFrameRate = FrameRates[fr];
+            Application.targetFrameRate = FrameRates[fr] < 0 && MenuCap ? 60 : FrameRates[fr];
 
             int tex = Mathf.Clamp(PlayerPrefs.GetInt(TextureKey, 3), 0, 3);
             QualitySettings.globalTextureMipmapLimit = 3 - tex; // Ultra = full resolution

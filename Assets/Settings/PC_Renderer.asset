@@ -32,6 +32,26 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreReflectionProbes: 1
+--- !u!114 &-975902977528699270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88bd13fabf96a4cc1aaf221e40805c5c, type: 3}
+  m_Name: Radiant GI
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::RadiantGI.Universal.RadiantRenderFeature
+  m_Active: 1
+  renderingPath: 1
+  ignorePostProcessingOption: 1
+  ignoreOverlayCameras: 1
+  camerasLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  useRenderingLayers: 0
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60,7 +80,8 @@ MonoBehaviour:
   - {fileID: 7833122117494664109}
   - {fileID: 2089389651875775972}
   - {fileID: -8017444681008173764}
-  m_RendererFeatureMap: ad6b866f10d7b46ce4c56e7dd100ff1c3cad29768a50bc90
+  - {fileID: -975902977528699270}
+  m_RendererFeatureMap: ad6b866f10d7b46ce4c56e7dd100ff1c3cad29768a50bc907ae6279969e574f2
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}

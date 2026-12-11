@@ -21,6 +21,15 @@ namespace ShiftRush.Core
         public const string ToonLookKey = "SR_ToonLook";
         public const string DrivingLineKey = "SR_DrivingLine";
         public const string MirrorKey = "SR_Mirror";
+        public const string RaceHudKey = "SR_RaceHUD";
+
+        public static bool RaceHudVisible => GetSwitch(RaceHudKey, true);
+
+        public static void SetRaceHudVisible(bool visible)
+        {
+            PlayerPrefs.SetString("Switch_" + RaceHudKey, visible ? "true" : "false");
+            PlayerPrefs.Save();
+        }
 
         /// <summary>The rear-view mirror strip at the top of the screen in races.</summary>
         public static bool Mirror { get { return GetSwitch(MirrorKey, true); } }

@@ -18,7 +18,7 @@ namespace ShiftRush.Race
         const float Tube = 0.22f;
         const float NitroPerRing = 0.05f;
 
-        class Ring { public Transform t; public Renderer r; public bool passed; public float side = 1f; public float flash; }
+        class Ring { public Transform t; public ShieldGate gate; public bool passed; }
 
         readonly List<Ring> rings = new List<Ring>();
         Transform player;
@@ -64,18 +64,12 @@ namespace ShiftRush.Race
                 float ground = float.MinValue;
                 foreach (var hit in Physics.RaycastAll(p + Vector3.up * 6f, Vector3.down, 16f, ~0, QueryTriggerInteraction.Ignore))
                     if (hit.rigidbody == null && !hit.collider.isTrigger && hit.point.y > ground) ground = hit.point.y;
-                p.y = (ground > float.MinValue ? ground : p.y) + Radius;
+                p.y = ground > float.MinValue ? ground : p.y;
 
-                var go = new GameObject("Ring " + (n + 1));
-                go.transform.SetParent(transform, false);
-                go.transform.SetPositionAndRotation(p, Quaternion.LookRotation(dir, Vector3.up));
-                go.AddComponent<MeshFilter>().sharedMesh = torus;
-                var r = go.AddComponent<MeshRenderer>();
-                r.sharedMaterial = mat;
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                var ring = new Ring { t = go.transform, r = r };
-                ring.side = Mathf.Sign(go.transform.InverseTransformPoint(player.position).z);
-                rings.Add(ring);
+                // Owner's pick: a rectangular shield to drive through instead of a hoop.
+                var gate = ShieldGate.Make(transform, p, dir, Radius * 2.3f, Radius * 1.4f);
+                gate.name = "Shield Gate " + (n + 1);
+                rings.Add(new Ring { t = gate.transform, gate = gate });
             }
         }
 
@@ -83,28 +77,16 @@ namespace ShiftRush.Race
         {
             if (player == null) return;
             Vector3 pc = player.position + player.up * 0.7f;
-            float t = Time.time;
             bool allBehind = true;
             int missed = 0;
             for (int i = 0; i < rings.Count; i++)
             {
                 var ring = rings[i];
-                Vector3 local = ring.t.InverseTransformPoint(pc);
-                float side = Mathf.Sign(local.z);
-                if (!ring.passed && side != ring.side && ring.side < 0f && Mathf.Abs(local.z) < 6f)
-                {
-                    // Crossed the ring's plane going forwards: inside the hoop counts.
-                    if (new Vector2(local.x, local.y).magnitude < Radius - 0.2f) Pass(ring);
-                }
-                ring.side = side;
-                if (side < 0f) allBehind = false;
-                else if (!ring.passed && local.z > 4f) missed++;
-
-                // Breathe; passed rings flash white and stay pale cyan.
-                float s = 1f + Mathf.Sin(t * 4f + i) * 0.03f;
-                ring.flash = Mathf.MoveTowards(ring.flash, 0f, Time.deltaTime * 2f);
-                ring.t.localScale = Vector3.one * (s + ring.flash * 0.25f);
-                if (ring.passed) ring.r.material.color = Color.Lerp(new Color(Cyan.r, Cyan.g, Cyan.b, 1f), Color.white, ring.flash);
+                if (ring.gate == null) continue;
+                if (ring.gate.Check(pc)) Pass(ring);
+                float z = ring.t.InverseTransformPoint(pc).z;
+                if (z < 0f) allBehind = false;
+                else if (!ring.passed && z > 4f) missed++;
             }
             Behind = allBehind && rings.Count > 0;
             Missed = missed;
@@ -113,8 +95,6 @@ namespace ShiftRush.Race
         void Pass(Ring ring)
         {
             ring.passed = true;
-            ring.flash = 1f;
-            ring.r.material = new Material(mat) { color = Color.white };
             Passed++;
             if (vehicle is INitroTank tank && tank.Nitro01 >= 0f) tank.AddNitro(NitroPerRing * Core.Difficulty.Current.bonusNitro);
             GameSfx.Play(Sfx.RingPass, 1f + 0.08f * Passed, 0.9f);

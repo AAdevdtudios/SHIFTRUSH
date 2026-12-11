@@ -29,6 +29,9 @@ namespace ShiftRush.VFX
         public TMP_Text logoText;
         public Renderer logoImage;
 
+        [Tooltip("Optional: a probe captured live each time the room comes on (instead of a baked Stage Reflection).")]
+        public ReflectionProbe liveProbe;
+
         Showroom showroom;
         string shownId;
         [Tooltip("Shadow range while the workshop is on, metres. Shorter = sharper shadows on the car. Put back on leaving.")]
@@ -71,8 +74,15 @@ namespace ShiftRush.VFX
             var urp = UniversalRenderPipeline.asset;
             if (urp != null && savedShadowDistance < 0f) { savedShadowDistance = urp.shadowDistance; urp.shadowDistance = shadowDistance; }
             Apply();
+            if (liveProbe != null && Application.isPlaying) StartCoroutine(CaptureProbe());
         }
         void Start() { Apply(); } // after the time of day has applied its saved look
+
+        System.Collections.IEnumerator CaptureProbe()
+        {
+            yield return null; // one frame: the room's lights and look are in place
+            if (liveProbe != null && liveProbe.isActiveAndEnabled) liveProbe.RenderProbe();
+        }
 
         void OnDisable()
         {
@@ -88,7 +98,9 @@ namespace ShiftRush.VFX
         void Apply()
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = ambient;
+            // Garage Lighting on Low switches the bounce light off: the plain ambient is lifted to make up for it.
+            var lighting = GetComponent<GarageLighting>();
+            RenderSettings.ambientLight = lighting != null && GarageLighting.Current == GarageLighting.Level.Low ? ambient * lighting.lowAmbientLift : ambient;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogColor = fog;

@@ -24,7 +24,7 @@ namespace ShiftRush.VFX
         ParticleSystem puff, dirt;
         Light glow;
         Bounds local;
-        float airTime, glowBase, nitroOffAt = -1f;
+        float airTime, glowBase, nitroOffAt = -1f, thrusterOffAt = -1f;
         bool wasNitro;
 
         [Tooltip("Thin tail-light trails show above this speed, km/h, even without nitro.")]
@@ -144,14 +144,25 @@ namespace ShiftRush.VFX
                 }
                 wasStreak = false;
                 nitroOffAt = nitro ? -1f : Time.time;
+                thrusterOffAt = nitro ? -1f : Time.time;
                 if (isPlayer) ScreenFX.Set(ScreenFX.Overlay.Nitro, nitro);
                 wasNitro = nitro;
             }
-            // Let the streaks and thrusters fade out, then switch them off.
+            // Let the thrusters fade for a moment, then always switch them off (at any speed). Their particles ride
+            // with the exhaust, so "stop emitting" alone left the flame glowing at speed long after nitro ended.
+            if (!nitro && thrusterOffAt > 0f && Time.time - thrusterOffAt > 0.4f)
+            {
+                if (thrusters != null) foreach (var g in thrusters)
+                {
+                    foreach (var ps in g.GetComponentsInChildren<ParticleSystem>()) ps.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+                    g.SetActive(false);
+                }
+                thrusterOffAt = -1f;
+            }
+            // The streaks only switch off once below streak speed (above it they carry on as speed streaks).
             if (!nitro && nitroOffAt > 0f && Time.time - nitroOffAt > 0.4f && speed < speedStreakKmh)
             {
                 if (trails != null) foreach (var t in trails) t.enabled = false;
-                if (thrusters != null) foreach (var g in thrusters) g.SetActive(false);
                 nitroOffAt = -1f;
             }
             // Speed streak: thin tail-light trails above speedStreakKmh, even without nitro.

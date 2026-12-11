@@ -39,7 +39,7 @@ namespace ShiftRush.UI
 
         public void Open(string title, string subtitle, string tip, Sprite photo)
         {
-            int paper = PlayerPrefs.GetInt("GripPro.MenuPaper", 0);
+            int paper = PlayerPrefs.GetInt("GripPro.MenuPaper", 2);
             root.EnableInClassList("dim", paper == 0);
             root.EnableInClassList("night", paper == 2);
             root.Q<Label>("title").text = title.ToUpperInvariant();

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02a9bbf463210408d99c27be7a9aec6c, type: 3}
   m_Name: SR_Edition
   m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.Core.GameEdition
-  kind: 0
+  kind: 1
   demoTracks:
   - countyline
   - valley

@@ -58,6 +58,7 @@ namespace ShiftRush.UI
             Switch("Reduced Motion", GameSettings.ReducedMotionKey, false, "Reduce camera and menu motion.");
             Selector("Difficulty", Difficulty.Key, Difficulty.Labels, Difficulty.Default, "Sets rival pace and the size of the SHIFT timing window.");
             Selector("Speed Units", GameSettings.UnitsKey, new[] { "KM/H", "MPH" }, 0, "Sets the dashboard speed units.");
+            Switch("Race HUD", GameSettings.RaceHudKey, true, "Show the driving HUD, race notices and rival plates.");
             Selector("Minimap", GameSettings.MinimapKey, GameSettings.MinimapLabels, 0, "Shows your local route, the whole circuit, or no map.");
             Selector("Menu Text", "SR_PrintTextSize", new[] { "Standard", "Large", "Extra large" }, 0,
                 "Increase the size of menu labels and controls.", ApplyTextSize);
@@ -70,6 +71,9 @@ namespace ShiftRush.UI
                 QualitySettings.SetQualityLevel(i, true);
                 DisplaySettings.Apply();
             });
+            Selector("Garage Lighting", VFX.GarageLighting.Key, new[] { "Low", "Medium", "High" }, (int)VFX.GarageLighting.Current,
+                "Bounce light and floor reflections in the garage. Lower it if the menu feels slow; races aren't affected.",
+                _ => VFX.GarageLighting.Apply());
             Switch("Toon Look", GameSettings.ToonLookKey, true, "Applies the game's cel shading the next time a scene loads.");
             Selector("Window Mode", "WindowMode", new[] { "Borderless", "Fullscreen", "Windowed" }, 0, "Sets the game's window mode.", _ => DisplaySettings.Apply());
             Choice("Resolution", new[] { "Desktop", "1920 × 1080", "1280 × 720" }, PlayerPrefs.GetInt("SR_PrintResolution", 0),

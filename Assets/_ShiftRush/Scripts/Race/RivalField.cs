@@ -50,6 +50,8 @@ namespace ShiftRush.Race
         [Range(0f, 0.2f)] public float catchUp = 0.06f;
         // Set per race from the difficulty (RaceGrid): split rubber band and a nitro trickle. -1 = use catchUp.
         [System.NonSerialized] public float pushFromBehind = -1f, easeOutFront = -1f, nitroPerSecond;
+        // Set per race from the difficulty: how much rivals brake for city traffic (1 careful, 0 never).
+        [System.NonSerialized] public float trafficCaution = 1f;
         [Tooltip("Nitro a rival earns when it jumps a SHIFT ramp (min, max of a full tank).")]
         public Vector2 rampNitro = new Vector2(0.35f, 0.9f);
 

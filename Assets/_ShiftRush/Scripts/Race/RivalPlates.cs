@@ -62,6 +62,8 @@ namespace ShiftRush.Race
                 enabled = false;
                 return;
             }
+            canvasRect.GetComponent<Canvas>().enabled = GameSettings.RaceHudVisible;
+            if (!GameSettings.RaceHudVisible) return;
             var cam = Camera.main;
             SkillUser viewer = null;
             foreach (var u in SkillUser.All) if (u.IsPlayer) { viewer = u; break; }

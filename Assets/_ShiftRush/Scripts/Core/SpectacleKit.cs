@@ -26,6 +26,12 @@ namespace ShiftRush.Core
         [Tooltip("Additive URP particle material: the race effects (built for the old pipeline) are re-skinned with it.")]
         public Material additive;
 
+        [Header("Event gates")]
+        [Tooltip("The shield you drive through: fan dare gates, Smoke Show drift zones (owner's pick: Sci-Fi Shield 02).")]
+        public GameObject shieldGate;
+        [Tooltip("Base size of the shield gate at scale 1 (width, height in metres), so gates can be sized to the road.")]
+        public Vector2 shieldGateSize = new Vector2(5.13f, 2.85f);
+
         [Header("Track dressing")]
         public GameObject checkpointArch;
         public GameObject checkpointSign;
@@ -33,6 +39,8 @@ namespace ShiftRush.Core
         public GameObject startSign;
         public GameObject finishSign;
         public GameObject chevronBoard;
+        [Tooltip("Tyre stacks and crash barrels at the corners' apex. Off to save memory; the chevrons and arrows still mark corners.")]
+        public bool cornerProps = false;
         public GameObject tyreStack;
         public GameObject crashBarrel;
         public GameObject confettiFx;

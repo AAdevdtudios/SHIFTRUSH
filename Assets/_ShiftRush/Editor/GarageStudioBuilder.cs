@@ -96,6 +96,7 @@ namespace ShiftRush.EditorTools
             if (ssr) Receive(root.Find("Floor").gameObject);
 
             var set = root.gameObject.AddComponent<StudioSet>();
+            root.gameObject.AddComponent<GarageLighting>(); // Settings → Garage Lighting scales the reflections
             set.sun = sun;
             set.carNameDecal = nameDecal;
             set.logoText = logo;
@@ -104,13 +105,14 @@ namespace ShiftRush.EditorTools
             Use(true);
             AssetDatabase.SaveAssets();
             set.stageReflection = Probe(showroom, set);
+            ShowroomCameraSetup.Blockers(root); // what the garage camera keeps clear of
             EditorSceneManager.MarkSceneDirty(showroom.gameObject.scene);
             EditorSceneManager.SaveScene(showroom.gameObject.scene);
             Debug.Log("[Workshop] Built the crew workshop" + (ssr ? " with Shiny SSR floor reflections." : "."));
         }
 
         [MenuItem("SHIFT RUSH/Garage Set/Use Workshop")]
-        public static void UseWorkshop() { Use(true); Save(); }
+        public static void UseWorkshop() { Use(true); NightGarageBuilder.Pick(0); Save(); }
 
         [MenuItem("SHIFT RUSH/Garage Set/Use Airstrip")]
         public static void UseAirstrip()
@@ -137,7 +139,7 @@ namespace ShiftRush.EditorTools
         /// Switches the garage between the workshop and the airstrip. In the workshop the car stands still on the floor
         /// (no plinth, no glow ring, no spin); on the airstrip the turntable comes back.
         /// </summary>
-        static void Use(bool workshop)
+        internal static void Use(bool workshop)
         {
             var showroom = Object.FindFirstObjectByType<Showroom>();
             if (showroom == null) { Debug.LogError("[Workshop] Open the MainMenu scene first."); return; }
@@ -808,7 +810,7 @@ namespace ShiftRush.EditorTools
                 var comp = profile.Add(volumeType, true);
                 Set(comp, "reflectionsMultiplier", 0.8f);
                 Set(comp, "reflectionsMaxIntensity", 0.8f);
-                Set(comp, "sampleCount", 32);
+                Set(comp, "sampleCount", 16);
                 Set(comp, "maxRayLength", 30f);
                 Set(comp, "thickness", 0.4f);
                 Set(comp, "smoothnessThreshold", 0.4f);

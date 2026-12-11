@@ -17,6 +17,8 @@ namespace ShiftRush.Core
 
         public struct Result
         {
+            /// <summary>Car id won from a rival in this race, or null.</summary>
+            public string wonCar;
             public bool story, closed, alreadyClosed;
             public StoryCatalog.Episode episode;
             public int payout, place;
@@ -106,6 +108,8 @@ namespace ShiftRush.Core
             PlayerPrefs.SetInt(GritKey, PlayerPrefs.GetInt(GritKey, 0) + Mathf.Max(0, knockHype));
             r.alreadyClosed = IsClosed(e.id);
             r.closed = place <= e.finishWithin;
+            // A rival's car is won, not bought: first place in the episode that puts it up.
+            if (place == 1 && PlayerProfile.GrantCar(e.prizeCar)) r.wonCar = e.prizeCar;
             if (r.closed && !r.alreadyClosed)
             {
                 string cur = PlayerPrefs.GetString(DoneKey, "");

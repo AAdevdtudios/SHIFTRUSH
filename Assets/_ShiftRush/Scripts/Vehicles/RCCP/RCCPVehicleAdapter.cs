@@ -167,6 +167,23 @@ namespace ShiftRush.Vehicles
                 if (engine != null) { engine.maximumTorqueAsNM *= factor; engine.maximumSpeed *= factor; }
                 foreach (var w in car.GetComponentsInChildren<RCCP_WheelCollider>(true)) w.grip *= factor;
             };
+            VehicleSpawn.Performance = car =>
+            {
+                var engine = car.GetComponentInChildren<RCCP_Engine>(true);
+                var body = car.GetComponentInParent<Rigidbody>();
+                if (body == null) body = car.GetComponentInChildren<Rigidbody>(true);
+                if (engine == null) return Vector3.zero;
+                float grip = 0f; int n = 0;
+                foreach (var w in car.GetComponentsInChildren<RCCP_WheelCollider>(true)) { grip += w.grip; n++; }
+                float tonnes = body != null ? Mathf.Max(0.3f, body.mass / 1000f) : 1.4f;
+                return new Vector3(engine.maximumSpeed, engine.maximumTorqueAsNM / tonnes, n > 0 ? grip / n : 1f);
+            };
+            VehicleSpawn.Tune = (car, speed, pull, grip) =>
+            {
+                var engine = car.GetComponentInChildren<RCCP_Engine>(true);
+                if (engine != null) { engine.maximumSpeed *= speed; engine.maximumTorqueAsNM *= pull; }
+                foreach (var w in car.GetComponentsInChildren<RCCP_WheelCollider>(true)) w.grip *= grip;
+            };
             VehicleSpawn.Player = (prefab, pos, rot) =>
             {
                 var rc = prefab != null ? prefab.GetComponent<RCCP_CarController>() : null;

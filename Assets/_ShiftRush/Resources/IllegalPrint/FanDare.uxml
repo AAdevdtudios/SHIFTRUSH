@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="dare" class="cluster track-scars" style="display: none;">
+        <ui:VisualElement class="line spread"><ui:Label name="dare-state" class="stamp warm" /><ui:Label name="dare-time" class="value" /></ui:VisualElement>
+        <ui:Label name="dare-source" class="chat" /><ui:Label name="dare-goal" class="dare-goal" />
+        <ui:VisualElement class="line spread ruled"><ui:Label name="dare-progress" class="stamp" /><ui:Label name="dare-reward" class="stamp" /></ui:VisualElement>
+        <ui:VisualElement name="dare-meter" class="meter"><ui:VisualElement name="dare-fill" class="fill coral" /></ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

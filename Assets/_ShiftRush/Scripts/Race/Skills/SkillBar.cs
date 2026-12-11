@@ -32,6 +32,7 @@ namespace ShiftRush.Race.Skills
         float dmgShown;
         TMP_Text nameText, keysText, jamText, warnText, hintText;
         CanvasGroup warnGroup;
+        Canvas hudCanvas;
         RawImage noise, tint;
         TMP_Text ammoText;
         // The Shunt lock-on alarm.
@@ -101,6 +102,7 @@ namespace ShiftRush.Race.Skills
         void Build()
         {
             var canvas = gameObject.AddComponent<Canvas>();
+            hudCanvas = canvas;
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 35;
             var scaler = gameObject.AddComponent<CanvasScaler>();
@@ -277,6 +279,7 @@ namespace ShiftRush.Race.Skills
 
         void Update()
         {
+            if (hudCanvas != null) hudCanvas.enabled = GameSettings.RaceHudVisible;
             if (player == null)
                 foreach (var u in SkillUser.All) if (u.IsPlayer) { player = u; break; }
             float dt = Time.unscaledDeltaTime;

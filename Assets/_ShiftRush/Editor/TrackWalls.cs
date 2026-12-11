@@ -13,6 +13,8 @@ namespace ShiftRush.EditorTools
     public static partial class TrackBuilder
     {
         const float WallOffset = SurfaceHalf + 1.4f, WallDown = 3f, WallUp = 4.5f;
+        /// <summary>Set by builders of wider roads (the 6-lane city) for their walls. 0 = the normal offset.</summary>
+        internal static float WideWallOffset;
 
         [MenuItem("SHIFT RUSH/Tracks/This Scene: Add Track Walls")]
         static void AddWallsToThisScene()
@@ -37,18 +39,24 @@ namespace ShiftRush.EditorTools
             var mesh = new Mesh { name = "Mesh_TrackWalls_" + UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             var verts = new List<Vector3>(); var tris = new List<int>();
 
-            // Main circuit, both edges.
+            // Main circuit, both edges. Wider roads (the 6-lane city) push the walls out with them.
             var pts = line.points; int n = pts.Length;
+            float wallOffset = WideWallOffset > 0f ? WideWallOffset : WallOffset;
             foreach (float side in new[] { 1f, -1f })
-                for (int i = 0; i < n; i++)
+                for (int i = 0; i < n - (line.pointToPoint ? 1 : 0); i++)
                 {
                     int j = (i + 1) % n;
-                    Vector3 a = pts[i] + line.Right(i) * side * WallOffset, b = pts[j] + line.Right(j) * side * WallOffset;
+                    Vector3 a = pts[i] + line.Right(i) * side * wallOffset, b = pts[j] + line.Right(j) * side * wallOffset;
                     Vector3 mid = (a + b) * 0.5f;
                     bool open = false;
                     foreach (var c in cuts) if (c.DistanceTo(mid) < c.halfWidth + 1f) open = true;
                     if (!open) Panel(verts, tris, a, b);
                 }
+
+            // A sprint's open ends get a wall across the road (behind the grid, after the run-off).
+            if (line.pointToPoint)
+                foreach (int i in new[] { 0, n - 1 })
+                    Panel(verts, tris, pts[i] - line.Right(i) * wallOffset, pts[i] + line.Right(i) * wallOffset);
 
             // Shortcut lanes, both edges, except where they're still on the road.
             foreach (var c in cuts)
@@ -63,7 +71,7 @@ namespace ShiftRush.EditorTools
                         Vector3 a = p[i] + r0 * side * (c.halfWidth + 1.2f), b = p[i + 1] + r1 * side * (c.halfWidth + 1.2f);
                         Vector3 mid = (a + b) * 0.5f;
                         int k = line.Nearest(mid);
-                        if (Mathf.Abs(line.Lateral(mid, k)) < WallOffset + 0.5f) continue;
+                        if (Mathf.Abs(line.Lateral(mid, k)) < wallOffset + 0.5f) continue;
                         Panel(verts, tris, a, b);
                     }
                 }

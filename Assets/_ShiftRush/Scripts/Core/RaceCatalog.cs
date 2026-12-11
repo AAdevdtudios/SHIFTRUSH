@@ -70,6 +70,9 @@ namespace ShiftRush.Core
             public CarTier tier = CarTier.Street;
             [Tooltip("Hype to buy it in the garage. 0 = owned from the start.")]
             public int price = 0;
+            [Tooltip("Rival id (kaito, hex, vex, nova, diesel, mamba). Set it and the car can't be bought: you win it by beating that rival in the story episode whose Prize Car is this car.")]
+            public string wonFrom = "";
+            public bool RivalOnly => !string.IsNullOrEmpty(wonFrom);
             [Tooltip("Which garage parts this car takes and how they sit on it. Set with SHIFT RUSH → Cars → Parts Fitting.")]
             public PartFit fit = new PartFit();
             [Tooltip("The drivable RCC prefab.")]
@@ -119,6 +122,12 @@ namespace ShiftRush.Core
             public Sprite map;
             [Tooltip("Shown while loading.")]
             public string[] loadingTips = new string[0];
+            [Tooltip("Weather id (Weather Wizard) this track races in when the player keeps \"Track default\" and the story doesn't set one. Empty = the scene's own lighting.")]
+            public string defaultWeather = "";
+            [Tooltip("A sprint from A to B (one run, no laps). Set by the track builder.")]
+            public bool sprint = false;
+            [Tooltip("Time Trial medal times in seconds: gold, silver, bronze. 0 = worked out from the length.")]
+            public Vector3 trialMedals = Vector3.zero;
 
             /// <summary>"3.4 KM", or "FREE ROAM" when no length is set.</summary>
             public string LengthLabel { get { return lengthKm > 0f ? lengthKm.ToString("0.0") + " KM" : "FREE ROAM"; } }

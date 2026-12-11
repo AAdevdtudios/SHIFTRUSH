@@ -264,7 +264,7 @@ namespace ShiftRush.UI
                     if (listNames != null && i < listNames.Length && listNames[i]) listNames[i].color = on ? pickText : (own ? idleText : new Color(idleText.r, idleText.g, idleText.b, 0.55f));
                     if (listSubs != null && i < listSubs.Length && listSubs[i])
                     {
-                        listSubs[i].text = own ? CarTypes.Name(c.type) + "  ·  " + CarTypes.Drift(c.type).ToString().ToUpperInvariant() : "BUY  " + c.price.ToString("N0") + " HYPE";
+                        listSubs[i].text = own ? CarTypes.Name(c.type) + "  ·  " + CarTypes.Drift(c.type).ToString().ToUpperInvariant() : c.RivalOnly ? PlayerProfile.CarTag(c, null) : "BUY  " + c.price.ToString("N0") + " HYPE";
                         listSubs[i].color = on ? pickText : (own ? idleSub : gold);
                     }
                 }
@@ -321,7 +321,8 @@ namespace ShiftRush.UI
 
             // The big button says what Enter does.
             string label; bool can = true;
-            if (!owned) { can = PlayerProfile.Hype >= car.price; label = can ? "BUY CAR  " + car.price.ToString("N0") : "NEED " + car.price.ToString("N0") + " HYPE"; }
+            if (!owned && car.RivalOnly) { can = false; label = PlayerProfile.CarTag(car, null) + " IN STORY"; }
+            else if (!owned) { can = PlayerProfile.Hype >= car.price; label = can ? "BUY CAR  " + car.price.ToString("N0") : "NEED " + car.price.ToString("N0") + " HYPE"; }
             else
             {
                 int s = PendingSlot();

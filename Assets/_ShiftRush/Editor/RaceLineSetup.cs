@@ -114,7 +114,7 @@ namespace ShiftRush.EditorTools
         }
 
         /// <summary>White-on-clear track outline with a start tick; the HUD tints it.</summary>
-        internal static Sprite DrawMinimap(Vector3[] pts, string trackName, out Rect bounds)
+        internal static Sprite DrawMinimap(Vector3[] pts, string trackName, out Rect bounds, bool loop = true)
         {
             const int size = 1024; const float pad = 0.08f, thick = 7f;
             float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
@@ -126,12 +126,20 @@ namespace ShiftRush.EditorTools
 
             var px = new float[size * size];
             System.Func<Vector3, Vector2> toPx = p => new Vector2((p.x - b.xMin) / span * size, (p.z - b.yMin) / span * size);
-            for (int i = 0; i < pts.Length; i++)
+            // A sprint (A to B) is an open line: never join the last point back to the first.
+            int segs = loop ? pts.Length : pts.Length - 1;
+            for (int i = 0; i < segs; i++)
                 Segment(px, size, toPx(pts[i]), toPx(pts[(i + 1) % pts.Length]), thick);
-            // Start/finish tick across the road.
+            // Start/finish tick across the road. A sprint gets a tick at each end.
             Vector2 s0 = toPx(pts[0]), s1 = toPx(pts[1]);
             Vector2 dir = (s1 - s0).normalized, perp = new Vector2(-dir.y, dir.x);
             Segment(px, size, s0 - perp * 22f, s0 + perp * 22f, 4f);
+            if (!loop)
+            {
+                Vector2 e0 = toPx(pts[pts.Length - 1]), e1 = toPx(pts[pts.Length - 2]);
+                Vector2 ed = (e0 - e1).normalized, ep = new Vector2(-ed.y, ed.x);
+                Segment(px, size, e0 - ep * 22f, e0 + ep * 22f, 4f);
+            }
             // Shortcuts: thinner, dashed.
             foreach (var cut in Object.FindObjectsByType<ShortcutPath>(FindObjectsSortMode.None))
                 for (int i = 0; i < cut.points.Length - 1; i++)

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4885cbfd3424d465cb22d391a71226b7, type: 3}
+  m_Name: SR_LiftOffTalk
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.Cinematics.IntroTalk
+  beats:
+  - note: The race, as the rotors spin up
+    at: 0.5
+    hold: 1.6
+    pool:
+    - speaker: SLIM
+      text: '{TRACK} tonight. Chat is already loud.'
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Next stop, {TRACK}. Try to land the right way up.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: '{TRACK}. Same road, new money.'
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Chopper's warm. {TRACK} is waiting.
+      voice: {fileID: 0}
+  - note: The rival, on the runway
+    at: 3.9
+    hold: 1.6
+    pool:
+    - speaker: SLIM
+      text: '{RIVAL} is on the grid. Says hi. Not nicely.'
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: '{RIVAL} wants your spot. Don''t give it away.'
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Chat thinks {RIVAL} takes this. Prove them wrong.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: '{RIVAL} has been talking. Make them quiet.'
+      voice: {fileID: 0}
+  - note: Last word, airborne
+    at: 9.1
+    hold: 1.4
+    pool:
+    - speaker: SLIM
+      text: Hold on to something.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Stay loud.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Cameras up. Go.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Don't make me regret this.
+      voice: {fileID: 0}

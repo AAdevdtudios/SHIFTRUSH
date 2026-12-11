@@ -23,9 +23,9 @@ MonoBehaviour:
     chapter: 0
     title: FIRST DROP
     eventType: LEAGUE NIGHT
-    trackId: alpine
-    synopsis: Night one on Alpine Pass. Five names already on the Channel 13 board,
-      and you're the sixth.
+    trackId: countyline
+    synopsis: Night one out of the Haldane yard, on County Line. Five names already
+      on the Channel 13 board, and you're the sixth.
     slimLine: Night one. Nobody expects anything. Finish the lap and they'll remember
       the name.
     kowalNote: Unregistered aircraft over the pass again.
@@ -34,6 +34,8 @@ MonoBehaviour:
     glossBonus: Hold one long drift
     gritBonus: Land one clean knock
     rival: 
+    weather: dusk
+    prizeCar: 
     rivalLine: The whole board. Finish anywhere and you're on it.
     rivalPace: 0.92
     playable: 1
@@ -71,6 +73,8 @@ MonoBehaviour:
     glossBonus: Two drifts past tier 1
     gritBonus: Knock Hex into the snow
     rival: HEX
+    weather: 
+    prizeCar: fireburst
     rivalLine: Builds the cars. Wants to see if you deserve one.
     rivalPace: 0.95
     playable: 1
@@ -95,8 +99,8 @@ MonoBehaviour:
     chapter: 0
     title: ON AIR
     eventType: LEAGUE NIGHT
-    trackId: alpine
-    synopsis: Slim puts you on the stream for the first time. Alpine Pass, the league
+    trackId: meridian
+    synopsis: Slim puts you on the stream for the first time. Meridian Six, the league
       champion on the grid.
     slimLine: Forty thousand people are about to watch a test driver race the league
       champ. No pressure, rookie.
@@ -106,6 +110,8 @@ MonoBehaviour:
     glossBonus: Hold two tier 2 drifts
     gritBonus: Knock Vex twice
     rival: 
+    weather: 
+    prizeCar: 
     rivalLine: Vex leads the board. Grips, never drifts.
     rivalPace: 1
     playable: 1
@@ -142,6 +148,8 @@ MonoBehaviour:
     glossBonus: Out-drift Kaito
     gritBonus: Put Kaito in a wall
     rival: KAITO
+    weather: 
+    prizeCar: tetsuo
     rivalLine: Says he's the real rookie. Chat is split.
     rivalPace: 1.02
     playable: 1
@@ -164,8 +172,8 @@ MonoBehaviour:
     chapter: 1
     title: OPEN ROAD
     eventType: CREW BATTLE
-    trackId: downtown
-    synopsis: Kaito didn't take losing well. Downtown Neon, him and his crew against
+    trackId: meridian
+    synopsis: Kaito didn't take losing well. Meridian Six, him and his crew against
       you, and the police are on the radio.
     slimLine: We're on a public road now. Smile for the traffic cameras. Kidding.
       Don't.
@@ -175,6 +183,8 @@ MonoBehaviour:
     glossBonus: Clean lap, no knocks
     gritBonus: Five knocks in one race
     rival: 
+    weather: 
+    prizeCar: 
     rivalLine: Kaito brought his crew. Mamba blocks, Diesel rams.
     rivalPace: 1.03
     playable: 1
@@ -199,9 +209,9 @@ MonoBehaviour:
     chapter: 1
     title: FACTION NIGHT
     eventType: SHOWCASE
-    trackId: stormbreak
-    synopsis: 'The Feed split in two: GLOSS wants drifts, GRIT wants wrecks. Stormbreak
-      Highlands, and Nova tops the board.'
+    trackId: harbourheights
+    synopsis: 'The Feed split in two: GLOSS wants drifts, GRIT wants wrecks. Harbour
+      to Heights, one lap city to city, and Nova tops the board.'
     slimLine: Chat is choosing tonight. I'm just the guy with the camera.
     kowalNote: Two fan camps. Both love the rookie.
     finishWithin: 3
@@ -209,6 +219,8 @@ MonoBehaviour:
     glossBonus: Drift the switchbacks
     gritBonus: Wreck the crates
     rival: 
+    weather: 
+    prizeCar: 
     rivalLine: Nova is top of the board. Thinks you're beneath her.
     rivalPace: 1.03
     playable: 1
@@ -246,6 +258,8 @@ MonoBehaviour:
     glossBonus: Out-drift Nova
     gritBonus: Make Nova spin
     rival: NOVA
+    weather: 
+    prizeCar: predator
     rivalLine: Fastest car in the league. Makes mistakes when pushed.
     rivalPace: 1.04
     playable: 1
@@ -268,9 +282,9 @@ MonoBehaviour:
     chapter: 1
     title: CALLED OUT
     eventType: BEEF
-    trackId: alpine
-    synopsis: Vex calls you out on stream. Back to Alpine Pass, one on one, and the
-      winner keeps the crew.
+    trackId: meridian
+    synopsis: Vex calls you out on stream. Meridian Six, one on one, and the winner
+      keeps the crew.
     slimLine: Vex called you out live. You know what happens now.
     kowalNote: Vex left Grip Pro. Why?
     finishWithin: 1
@@ -278,6 +292,8 @@ MonoBehaviour:
     glossBonus: Win it clean
     gritBonus: Knock Vex three times
     rival: VEX
+    weather: 
+    prizeCar: blackout
     rivalLine: Wants the crew back. Wants you gone.
     rivalPace: 1.06
     playable: 1
@@ -302,16 +318,18 @@ MonoBehaviour:
     chapter: 2
     title: INTERCEPT
     eventType: HEAT
-    trackId: stormbreak
+    trackId: meridian
     synopsis: The police found the highland route. Nova and Kaito on the grid, units
       on your tail the whole way.
     slimLine: They're on the highland road. Don't stop for anything.
-    kowalNote: Units deployed to Stormbreak.
+    kowalNote: Units deployed to Meridian.
     finishWithin: 2
     payout: 2800
     glossBonus: Shake units with drifts
     gritBonus: Spin out the police
     rival: 
+    weather: 
+    prizeCar: 
     rivalLine: Nova and Kaito, and the police are on the highland road.
     rivalPace: 1.05
     playable: 1
@@ -335,7 +353,7 @@ MonoBehaviour:
     chapter: 2
     title: THE RAID
     eventType: WRECK RUN
-    trackId: downtown
+    trackId: harbourheights
     synopsis: The police raid the harbour mid race. Diesel's been paid again, and
       he brought company.
     slimLine: They found the warehouse. Doesn't matter. Drive.
@@ -345,6 +363,8 @@ MonoBehaviour:
     glossBonus: Shake them with a drift
     gritBonus: Knock a cop car
     rival: 
+    weather: 
+    prizeCar: phobos
     rivalLine: Diesel's paid to wreck you. The harbour's crawling with cops.
     rivalPace: 1.06
     playable: 1
@@ -379,6 +399,8 @@ MonoBehaviour:
     glossBonus: Drift the woods descent
     gritBonus: Knock a rival off the ridge
     rival: 
+    weather: 
+    prizeCar: 
     rivalLine: Six kilometres a lap. Everyone left on the board.
     rivalPace: 1.07
     playable: 1
@@ -405,16 +427,18 @@ MonoBehaviour:
     chapter: 2
     title: THE CATCH
     eventType: FINAL
-    trackId: alpine
-    synopsis: 'The final: Vex, one on one, on Alpine Pass with the police closing
-      in. Only first place makes the catch.'
+    trackId: harbourheights
+    synopsis: 'The final: Vex, one on one, city to city, Port Haldane to the Heights,
+      with the police closing in. Only first place makes the catch.'
     slimLine: Last one. Win it and the chopper's waiting.
-    kowalNote: Roadblock planned on the pass.
+    kowalNote: Roadblock planned on the viaduct.
     finishWithin: 1
     payout: 5000
     glossBonus: Win it clean
     gritBonus: Win it loud
     rival: VEX
+    weather: 
+    prizeCar: 
     rivalLine: One last race. Winner takes the board.
     rivalPace: 1.1
     playable: 1

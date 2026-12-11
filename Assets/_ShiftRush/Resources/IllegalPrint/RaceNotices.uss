@@ -1,0 +1,67 @@
+/* Shared positions and stamp motion. The two templates can be edited in UI Builder. */
+.standings-stack {
+    position: absolute;
+    top: 3.4%;
+    left: 2.55%;
+    width: 19.6%;
+}
+.race-notices { margin-top: 14px; }
+.race-notices > TemplateContainer {
+    --stamp-seconds: 0.24;
+    --stamp-jiggle-degrees: 1.65;
+    --stamp-scale: 1.20;
+    --stamp-lift: 12;
+    display: none;
+    margin-bottom: 12px;
+}
+.torn-flyer {
+    background-image: url("TornFlyerPaper.png");
+    -unity-background-image-tint-color: #ff2e88;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    min-height: 61px;
+    padding: 11px 21px 11px 21px;
+    rotate: -2deg;
+}
+.torn-ink {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-image: url("TornFlyerInk.png");
+}
+.risk-notice .torn-flyer { -unity-background-image-tint-color: #f3e6d0; }
+.flyer-title {
+    -unity-font-definition: url("../../Art/Fonts/BigShouldersDisplay-Black.ttf");
+    -unity-font-style: italic;
+    font-size: 37px;
+    color: #24131c;
+    white-space: normal;
+    min-width: 0;
+    margin: 0;
+}
+.flyer-detail {
+    -unity-font-definition: url("../../Art/Fonts/JetBrainsMono-Bold.ttf");
+    font-size: 13px;
+    white-space: normal;
+    color: #24131c;
+    margin: 2px 0 0;
+}
+.track-scars {
+    margin-top: 15px;
+    padding: 8px 15px;
+    border-top-color: #ff806c;
+    border-top-width: 4px;
+    background-color: #17151a;
+}
+.track-scars .dare-goal {
+    -unity-font-definition: url("../../Art/Fonts/BigShouldersDisplay-Black.ttf");
+    font-size: 28px;
+    -unity-font-style: italic;
+    white-space: normal;
+    rotate: -1deg;
+    margin: 2px 0 5px;
+}
+.track-scars .ruled { padding: 4px 0; }

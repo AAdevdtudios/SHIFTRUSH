@@ -55,16 +55,38 @@ namespace ShiftRush.Core
         {
             if (car == null) return false;
             EnsureStarted();
-            return car.price <= 0 || InList(CarsKey, car.id);
+            return (car.price <= 0 && !car.RivalOnly) || InList(CarsKey, car.id);
         }
 
         public static bool BuyCar(RaceCatalog.Car car)
         {
             if (car == null || OwnsCar(car)) return true;
+            if (car.RivalOnly) return false; // won, never bought
             if (!Spend(car.price)) return false;
             AddToList(CarsKey, car.id);
             PlayerPrefs.Save();
             return true;
+        }
+
+        /// <summary>Gives a car for free (a rival's car won in story mode). True if it was new.</summary>
+        public static bool GrantCar(string id)
+        {
+            if (string.IsNullOrEmpty(id) || InList(CarsKey, id)) return false;
+            AddToList(CarsKey, id);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        /// <summary>The garage tag for a car: OWNED, the price, or who you have to beat for it.</summary>
+        public static string CarTag(RaceCatalog.Car car, System.Func<int, string> money)
+        {
+            if (OwnsCar(car)) return "OWNED";
+            if (car.RivalOnly)
+            {
+                var c = RivalCast.Instance != null ? RivalCast.Instance.Find(car.wonFrom) : null;
+                return "BEAT " + (c != null ? c.name : car.wonFrom.ToUpperInvariant());
+            }
+            return money(car.price);
         }
 
         /// <summary>The index of the first owned car, for when the last pick isn't owned.</summary>
@@ -96,7 +118,14 @@ namespace ShiftRush.Core
         public static string Fitted(RaceCatalog.Car car, PartCatalog.Slot slot)
         {
             if (car == null) return PartCatalog.StockId;
-            return PlayerPrefs.GetString(FitKey + car.id + "." + slot, PartCatalog.StockId);
+            string id = PlayerPrefs.GetString(FitKey + car.id + "." + slot, PartCatalog.StockId);
+            // Custom tyres only: a car on its stock wheels (new, or an old save) wears the default tyres.
+            if (slot == PartCatalog.Slot.Tyres && id == PartCatalog.StockId)
+            {
+                var parts = PartCatalog.Instance;
+                if (parts != null && parts.Find(PartCatalog.Slot.Tyres, parts.defaultTyre) != null) return parts.defaultTyre;
+            }
+            return id;
         }
 
         public static void Fit(RaceCatalog.Car car, PartCatalog.Part part)

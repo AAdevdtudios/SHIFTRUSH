@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="torn-flyer">
+        <ui:VisualElement class="torn-ink" />
+        <ui:Label class="flyer-title" text="HEAD-ON" />
+        <ui:Label class="flyer-detail" text="+126 HYPE" />
+    </ui:VisualElement>
+</ui:UXML>

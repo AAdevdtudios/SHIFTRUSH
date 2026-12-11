@@ -15,6 +15,123 @@ namespace ShiftRush.Race
         readonly Dictionary<RaceManager.Racer, VisualElement> mapDots = new();
         readonly (VisualElement root, VisualElement icon, Label name, Label detail, VisualElement fill)[] cards = new (VisualElement, VisualElement, Label, Label, VisualElement)[3];
         RaceLine lastLine;
+        const float StatusHold = 2f;
+        const float FadeIn = .18f;
+        const float FadeOut = .28f;
+        const float PositionSettle = .45f;
+        bool eventRace, regularRace, statusStarted, finalStretchShown, finishStatusShown;
+        RaceEventType eventType;
+        RaceEventBase activeEvent;
+        TimeTrial trial;
+        int settledPlace, pendingPlace, lastLap, statusNotice;
+        float pendingSince, statusUntil, goalUntil, statusOpacity;
+        string outcomeTitle, outcomeDetail;
+        int eventBonus;
+
+        bool HoldFinishPosition => eventRace && finishStatusShown && GameSettings.RaceHudVisible
+            && (Time.unscaledTime < statusUntil || statusOpacity > 0f);
+
+        internal static bool HasEventCard => Active && current.eventRace;
+
+        internal static void EventResult(string title, string detail, int bonus = 0)
+        {
+            if (!HasEventCard) return;
+            current.outcomeTitle = title;
+            current.outcomeDetail = detail;
+            current.eventBonus = bonus;
+        }
+
+        void DrawRaceStatus(RaceManager.Racer player)
+        {
+            bool sprint = race.Line.pointToPoint;
+            float remaining = sprint && !player.finished ? Mathf.Max(0f, race.SprintFinishDistance - player.progress) : 0f;
+            float raceTime = race.RaceTime;
+
+            float now = Time.unscaledTime;
+            int place = race.PositionOf(player);
+            if (place != pendingPlace)
+            {
+                pendingPlace = place;
+                pendingSince = now;
+            }
+
+            bool racing = race.CurrentState == RaceManager.State.Racing;
+            if (!statusStarted && racing)
+            {
+                statusStarted = true;
+                settledPlace = place;
+                lastLap = player.lap;
+                finalStretchShown = !sprint && race.TotalLaps == 1;
+                activeEvent = FindFirstObjectByType<RaceEventBase>();
+                trial = eventType == RaceEventType.TimeTrial ? FindFirstObjectByType<TimeTrial>() : null;
+                RevealRaceStatus(now, true);
+            }
+            else if (player.finished && !finishStatusShown)
+            {
+                finishStatusShown = true;
+                settledPlace = place;
+                RevealRaceStatus(now, false);
+            }
+            else if (racing)
+            {
+                bool finalStretch = !finalStretchShown && (sprint
+                    ? remaining <= Mathf.Min(500f, (race.SprintFinishDistance - race.Line.startDistance) * .125f)
+                    : player.lap >= race.TotalLaps);
+                bool newLap = lastLap != player.lap;
+                bool newPlace = (regularRace || eventType == RaceEventType.Analog) &&
+                    place != settledPlace && now - pendingSince >= PositionSettle;
+                bool newNotice = !regularRace && statusNotice != eventNotice.revision && now < eventNoticeUntil;
+                finalStretchShown |= finalStretch;
+                lastLap = player.lap;
+                if (newPlace) settledPlace = place;
+                if (finalStretch || newLap || newPlace || newNotice) RevealRaceStatus(now, false);
+            }
+            statusNotice = eventNotice.revision;
+
+            var reading = eventType == RaceEventType.HeatRun ? HeatReading(raceTime)
+                : trial != null ? trial.Hud : activeEvent != null ? activeEvent.Hud : default;
+            bool readoutNeeded = racing && reading.sticky;
+            bool shouldShow = statusStarted && (now < statusUntil || readoutNeeded);
+            float goalOpacity = shouldShow ? 1f : 0f;
+            statusOpacity = GameSettings.ReducedMotion ? goalOpacity
+                : Mathf.MoveTowards(statusOpacity, goalOpacity, Time.unscaledDeltaTime / (shouldShow ? FadeIn : FadeOut));
+            Show("race-status", statusOpacity > 0f);
+            if (statusOpacity <= 0f) return;
+            var copy = RaceEventPresentation.For(eventType);
+            Text("race-format", sprint ? " / SPRINT" : " / CIRCUIT");
+            Text("race-title", eventType == RaceEventType.TimeTrial ? "TIME TRIAL" : QuickRaceRules.EventLabel(eventType).ToUpperInvariant());
+            Text("road-label", copy.metric.ToUpperInvariant());
+            Text("progress-label", sprint ? "TO FINISH" : "LAP");
+            Text("race-progress", sprint ? (remaining / 1000f).ToString("0.0") + " KM"
+                : Mathf.Min(player.lap, race.TotalLaps) + " / " + race.TotalLaps);
+            Text("race-clock", raceTime > 0f ? RaceManager.FormatTime(raceTime) : "00:00.000");
+            views["race-status"].style.opacity = statusOpacity;
+            views["race-status"].EnableInClassList("status-urgent", reading.urgent);
+            Text("road-rank", reading.value ?? (regularRace || eventType == RaceEventType.Analog
+                ? settledPlace.ToString("00") + " / " + race.Racers.Count.ToString("00") : "—"));
+            Text("race-goal", copy.goal);
+            Show("race-goal", now < goalUntil);
+            Text("race-status-detail", reading.detail);
+            Show("race-status-detail", !string.IsNullOrEmpty(reading.detail));
+            Show("race-status-meter", reading.fraction.HasValue);
+            if (reading.fraction.HasValue) Fill("race-status-fill", reading.fraction.Value);
+        }
+
+        static RaceEventBase.Reading HeatReading(float raceTime)
+        {
+            var chase = PoliceChase.Current;
+            if (chase == null || !chase.PursuitActive)
+                return new RaceEventBase.Reading(PoliceChase.SecondsUntilPursuit(raceTime) + " S", "Cops incoming", sticky: true);
+            float bust = chase.Bust;
+            return new RaceEventBase.Reading(bust > .01f ? "BUST RISK" : "COPS ON YOU",
+                "Finish before the meter fills.", bust, sticky: true, urgent: bust > .55f);
+        }
+
+        void RevealRaceStatus(float now, bool showGoal)
+        {
+            statusUntil = now + StatusHold + (GameSettings.ReducedMotion ? 0f : FadeIn);
+            goalUntil = showGoal ? statusUntil + (GameSettings.ReducedMotion ? 0f : FadeOut) : 0f;
+        }
 
         void DrawRivals(bool visible)
         {
@@ -45,7 +162,9 @@ namespace ShiftRush.Race
                 {
                     if (!show) continue;
                     var node = Element(views["rivals"], "cluster rival-plate");
-                    plate = (node, AddLabel(node, user.Racer.name.ToUpperInvariant(), "stamp"), new Battery(Element(node, "battery")));
+                    bool namesMatter = !eventRace || eventType is RaceEventType.Bounty or RaceEventType.ShadowDuel;
+                    plate = (node, namesMatter ? AddLabel(node, user.Racer.name.ToUpperInvariant(), "stamp") : null,
+                        new Battery(Element(node, "battery")));
                     rivals.Add(user, plate);
                 }
                 if (show)
@@ -54,7 +173,7 @@ namespace ShiftRush.Race
                     float width = size.x > 0f ? size.x * scale : 195f * scale;
                     float height = size.y > 0f ? size.y * scale : 39f * scale;
                     var box = new Rect(anchor.x - width * .5f, anchor.y - height, width, height);
-                    show = !OverlapsCluster(box, "score") && !OverlapsCluster(box, "feed") &&
+                    show = !OverlapsCluster(box, "standings-stack") && !OverlapsCluster(box, "feed") &&
                         !OverlapsCluster(box, "console") && !OverlapsCluster(box, "map");
                 }
                 Display(plate.root, show);
@@ -62,7 +181,7 @@ namespace ShiftRush.Race
                 plate.root.style.left = anchor.x;
                 plate.root.style.top = anchor.y;
                 plate.root.style.scale = new Scale(Vector3.one * scale);
-                Set(plate.label, user.Racer.name.ToUpperInvariant());
+                if (plate.label != null) Set(plate.label, user.Racer.name.ToUpperInvariant());
                 plate.battery.Set(1f - user.Damage01);
             }
         }
@@ -70,7 +189,10 @@ namespace ShiftRush.Race
         bool OverlapsCluster(Rect projected, string key)
         {
             var cluster = views[key];
-            return cluster.resolvedStyle.display != DisplayStyle.None && projected.Overlaps(cluster.layout);
+            if (cluster.resolvedStyle.display == DisplayStyle.None) return false;
+            var bounds = cluster.worldBound;
+            bounds.position = root.WorldToLocal(bounds.position);
+            return projected.Overlaps(bounds);
         }
 
         void DrawMap(RaceManager.Racer player)
@@ -199,6 +321,12 @@ namespace ShiftRush.Race
             var player = race.Player;
             if (player == null) return;
             resultsDrawn = true;
+            if (eventRace)
+            {
+                DrawEventReport(player);
+                SelectResult(0);
+                return;
+            }
             bool story = !string.IsNullOrEmpty(StoryProgress.Active);
             again.text = story ? "RESTART" : "RACE AGAIN";
             leave.text = story ? "RETURN TO STORY" : "MAIN MENU";
@@ -227,11 +355,53 @@ namespace ShiftRush.Race
             SelectResult(0);
         }
 
+        void DrawEventReport(RaceManager.Racer player)
+        {
+            var copy = RaceEventPresentation.For(eventType);
+            bool sprint = race.Line.pointToPoint;
+            var route = QuickRaceRules.Route(race.gameObject.scene.name);
+            int place = race.PositionOf(player);
+            views["race-report-card"].AddToClassList("event-report");
+            Text("report-kicker", "CH 13 / " + QuickRaceRules.EventLabel(eventType).ToUpperInvariant());
+            Text("report-title", outcomeTitle ?? (place == 1 ? "RACE WON" : "RACE COMPLETE"));
+            Text("report-venue", copy.goal);
+            Text("report-table-label", "OFFICIAL RUN DETAILS");
+            Show("report-rank", false);
+            Show("report-time", false);
+            Show("report-laps", false);
+            Show("report-peak", false);
+            Show("report-payout-heading", false);
+            Show("report-payout", false);
+            Show("report-balance", false);
+            Show("report-total", stream != null && stream.RunHype > 0);
+            if (stream != null) Text("report-total", "+" + stream.RunHype.ToString("N0") + " RACE HYPE");
+            Show("report-event-detail", !string.IsNullOrEmpty(outcomeDetail));
+            Text("report-event-detail", outcomeDetail);
+            Show("report-event-bonus", eventBonus > 0);
+            Text("report-event-bonus", "+" + eventBonus.ToString("N0") + " EVENT HYPE");
+
+            var rows = views["report-standings"];
+            ResultLine(rows, "TRACK", venue);
+            ResultLine(rows, "ROUTE", QuickRaceRules.RouteLabel(route, sprint));
+            ResultLine(rows, "FORMAT", sprint ? "Sprint" : race.TotalLaps + (race.TotalLaps == 1 ? " lap" : " laps"));
+            ResultLine(rows, "TIME", RaceManager.FormatTime(player.finishTime));
+            if (eventType != RaceEventType.TimeTrial && eventType != RaceEventType.SmokeShow)
+                ResultLine(rows, eventType == RaceEventType.RatingsWar ? "RATINGS RANK" : "FINISH POSITION", player.eliminated ? "Out" : place.ToString("00") + " / " + race.Racers.Count.ToString("00"));
+            again.text = "RUN AGAIN";
+            leave.text = "EVENT BOARD";
+        }
+
+        void LeaveReport()
+        {
+            if (eventRace) MenuRouter.OpenEventBoard();
+            else RaceHUD.LeaveRace();
+        }
+
         static void ResultLine(VisualElement parent, string title, string value)
         {
             var row = Element(parent, "line spread report-line");
-            AddLabel(row, title, "report-item");
-            AddLabel(row, value, "report-item");
+            AddLabel(row, title, "report-item report-key");
+            AddLabel(row, value, "report-item report-reading");
         }
 
         void SelectResult(int index)
@@ -256,10 +426,10 @@ namespace ShiftRush.Race
             if (MenuInput.Submit)
             {
                 if (resultChoice == 0) RaceHUD.RaceAgain();
-                else RaceHUD.LeaveRace();
+                else LeaveReport();
             }
             else if (keyboard?.mKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true)
-                RaceHUD.LeaveRace();
+                LeaveReport();
         }
     }
 }

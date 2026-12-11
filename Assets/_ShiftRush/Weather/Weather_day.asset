@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c43cd368250fb459cbda9422590b9ec7, type: 3}
+  m_Name: Weather_day
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.Weather.WeatherPreset
+  id: day
+  displayName: Day
+  blurb: Clear midday. Real sun, real sky, true colours.
+  skybox: {fileID: 2100000, guid: e4837cfeac544453086e0cada332a280, type: 2}
+  sunRotation: {x: 40, y: 35, z: 0}
+  sunColor: {r: 1, g: 0.97, b: 0.92, a: 1}
+  sunIntensity: 2.1
+  shadowStrength: 0.85
+  ambientMode: 1
+  ambientSky: {r: 0.44, g: 0.52, b: 0.64, a: 1}
+  ambientEquator: {r: 0.38, g: 0.39, b: 0.41, a: 1}
+  ambientGround: {r: 0.2, g: 0.19, b: 0.17, a: 1}
+  ambientIntensity: 1
+  fog: 1
+  fogMode: 2
+  fogColor: {r: 0.72, g: 0.8, b: 0.9, a: 1}
+  fogDensity: 0.0035
+  fogStart: 20
+  fogEnd: 750
+  look: {fileID: 11400000, guid: d31c6a3bdb6844550b0e33e1db58659b, type: 2}
+  lookWeight: 1
+  precipitation: {fileID: 0}
+  precipitationOffset: {x: 0, y: 12, z: 10}
+  precipitationAmount: 1
+  screenEffect: {fileID: 0}
+  ambience: {fileID: 0}
+  rainHiss: 0
+  ambienceVolume: 0.45
+  nightLights: 0

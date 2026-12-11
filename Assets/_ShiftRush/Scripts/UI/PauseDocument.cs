@@ -68,6 +68,8 @@ namespace ShiftRush.UI
                 else if (page == Page.Leave) menu.BackToMenu();
             });
 
+            AddChoice(OptionLabel("Race HUD"), "Race HUD", () => GameSettings.RaceHudVisible ? "ON" : "OFF",
+                _ => GameSettings.SetRaceHudVisible(!GameSettings.RaceHudVisible));
             foreach (var row in rows) AddOption(row);
             optionsControls.Add(optionsBack);
             root.RegisterCallback<NavigationMoveEvent>(e => e.StopImmediatePropagation(), TrickleDown.TrickleDown);
@@ -101,7 +103,7 @@ namespace ShiftRush.UI
 
         internal void Open()
         {
-            int paper = PlayerPrefs.GetInt("GripPro.MenuPaper", 0);
+            int paper = PlayerPrefs.GetInt("GripPro.MenuPaper", 2);
             root.EnableInClassList("dim", paper == 0);
             root.EnableInClassList("night", paper == 2);
             root.style.display = DisplayStyle.Flex;
@@ -199,13 +201,19 @@ namespace ShiftRush.UI
 
         static string ObjectNames(string scene) => scene.Replace('_', ' ');
 
-        void AddOption(OptionRow option)
+        VisualElement OptionLabel(string caption)
         {
             var row = new VisualElement();
             row.AddToClassList("setting-row");
-            row.Add(new Label(option.Caption) { pickingMode = PickingMode.Ignore, name = "option-label" });
+            row.Add(new Label(caption) { pickingMode = PickingMode.Ignore, name = "option-label" });
             row[0].AddToClassList("setting-name");
             list.Add(row);
+            return row;
+        }
+
+        void AddOption(OptionRow option)
+        {
+            var row = OptionLabel(option.Caption);
             if (option.IsVolume)
             {
                 var group = new VisualElement();
@@ -232,14 +240,19 @@ namespace ShiftRush.UI
                 return;
             }
 
-            var choice = new Button { tooltip = option.Caption };
+            AddChoice(row, option.Caption, () => option.ChoiceLabel, option.Step);
+        }
+
+        void AddChoice(VisualElement row, string caption, Func<string> read, Action<int> step)
+        {
+            var choice = new Button { tooltip = caption };
             choice.AddToClassList("ticket");
             choice.AddToClassList("setting-choice");
             row.Add(choice);
-            void RefreshChoice() => choice.text = "‹  " + option.ChoiceLabel + "  ›";
+            void RefreshChoice() => choice.text = "‹  " + read() + "  ›";
             void AdjustChoice(int direction)
             {
-                option.Step(direction);
+                step(direction);
                 PlayerPrefs.Save();
                 RefreshChoice();
             }

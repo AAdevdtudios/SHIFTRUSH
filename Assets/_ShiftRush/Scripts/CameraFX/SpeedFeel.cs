@@ -20,9 +20,9 @@ namespace ShiftRush.CameraFX
     {
         [Header("Speed range (km/h)")]
         [Tooltip("Effects start here.")]
-        [SerializeField] float startKmh = 70f;
+        [SerializeField] float startKmh = 55f;
         [Tooltip("Effects are at full strength here.")]
-        [SerializeField] float fullKmh = 175f;
+        [SerializeField] float fullKmh = 165f;
 
         [Header("Camera pull-back (metres)")]
         [Tooltip("How far the camera drops back at full speed.")]
@@ -32,21 +32,23 @@ namespace ShiftRush.CameraFX
         [Tooltip("Extra pull-back while accelerating hard: the car surges away, then the camera catches up.")]
         [SerializeField] float surgePullBack = 1.2f;
         [Tooltip("How much lower the camera sits at full speed (low reads as faster).")]
-        [SerializeField] float drop = 0.35f;
+        [SerializeField] float drop = 0.12f;
         [Tooltip("How quickly the camera settles into its pulled-back position. Lower = lazier, more dramatic.")]
         [SerializeField] float pullResponse = 2.2f;
 
         [Header("Field of view (degrees added)")]
-        [SerializeField] float extraFov = 14f;
-        [SerializeField] float boostFov = 9f;
+        [SerializeField] float extraFov = 18f;
+        [SerializeField] float boostFov = 12f;
+        [Tooltip("A sharp extra widen the moment nitro lights or a big hit lands, degrees, easing out with the jolt.")]
+        [SerializeField] float punchFov = 10f;
 
         [Header("Shake")]
-        [SerializeField] float shakeDegrees = 0.35f;
+        [SerializeField] float shakeDegrees = 0.45f;
         [SerializeField] float shakeFrequency = 18f;
         [Tooltip("Extra shake (degrees) while nitro burns, on top of the speed shake.")]
         [SerializeField] float boostShakeDegrees = 0.5f;
         [Tooltip("A hard jolt the moment nitro lights (degrees), fading over half a second.")]
-        [SerializeField] float boostKickDegrees = 1.6f;
+        [SerializeField] float boostKickDegrees = 2.2f;
         [Tooltip("Controller rumble while nitro burns (0..1), with a stronger hit as it lights.")]
         [SerializeField] float boostRumble = 0.35f;
 
@@ -54,9 +56,9 @@ namespace ShiftRush.CameraFX
         [Tooltip("Share of the slide angle the camera orbits round the car, back toward the line of travel. The camera ends up on the opposite side to the tail kicking out, so you see the car's angle. 0 = off, 1 = right behind the line of travel.")]
         [Range(0f, 1f)] [SerializeField] float driftOrbitShare = 1f;
         [Tooltip("Most the camera orbits in a drift, degrees.")]
-        [SerializeField] float driftOrbitMaxDegrees = 48f;
+        [SerializeField] float driftOrbitMaxDegrees = 62f;
         [Tooltip("How fast the camera swings out as a drift starts. The swing back as it ends is a little slower.")]
-        [SerializeField] float driftOrbitResponse = 4f;
+        [SerializeField] float driftOrbitResponse = 3.5f;
         [Tooltip("Small roll into the slide at full drift, degrees.")]
         [SerializeField] float driftRollDegrees = 3.5f;
         [Tooltip("Extra field of view at full orbit, degrees, for a wider cinematic shot.")]
@@ -64,30 +66,30 @@ namespace ShiftRush.CameraFX
         [Tooltip("How slowly the camera swings back behind the car after a drift (share of the swing-out speed). Lower lingers longer.")]
         [Range(0.1f, 1f)] [SerializeField] float driftOrbitReturn = 0.4f;
         [Tooltip("And pulls back this much further, metres.")]
-        [SerializeField] float driftPullBack = 0.7f;
+        [SerializeField] float driftPullBack = 0.3f;
         [Tooltip("Controller rumble at full drift (0..1).")]
         [SerializeField] float driftRumble = 0.3f;
 
         [Header("Speed lines")]
         [SerializeField] Material lineMaterial;
-        [SerializeField] float maxLinesPerSecond = 110f;
+        [SerializeField] float maxLinesPerSecond = 170f;
         [SerializeField] Color lineColor = new Color(1f, 1f, 1f, 0.55f);
         [Tooltip("Lines take this colour while nitro burns.")]
         [SerializeField] Color boostLineColor = new Color(1f, 0.25f, 0.85f, 0.75f);
 
         [Header("Lens")]
-        [SerializeField] float maxChromatic = 0.55f;
+        [SerializeField] float maxChromatic = 0.75f;
         [Tooltip("Barrel bend at full speed with nitro (positive bows the world outward).")]
-        [SerializeField] float maxLensDistortion = 0.42f;
+        [SerializeField] float maxLensDistortion = 0.6f;
         [Tooltip("How much of the bend is sideways (x) against up and down (y): mostly sideways reads as speed.")]
-        [SerializeField] Vector2 lensAxes = new Vector2(1f, 0.35f);
+        [SerializeField] Vector2 lensAxes = new Vector2(1f, 0.45f);
         [Tooltip("How far the bend's centre leans into the steering (share of the screen).")]
         [SerializeField] float lensSteerLean = 0.09f;
-        [SerializeField] float vignetteAtSpeed = 0.32f;
+        [SerializeField] float vignetteAtSpeed = 0.4f;
 
         [Header("Motion blur")]
         [Tooltip("Blur at full speed; nitro adds the boost amount.")]
-        [SerializeField] float blurAtSpeed = 0.35f;
+        [SerializeField] float blurAtSpeed = 0.45f;
         [SerializeField] float blurBoost = 0.25f;
 
         float intensity, boost, surge, pull, lastSpeed, kick, swing, swingSide, orbit;
@@ -114,7 +116,7 @@ namespace ShiftRush.CameraFX
         /// <summary>0..1 speed amount, smoothed.</summary>
         public float Intensity { get { return intensity; } }
         /// <summary>Degrees the camera bridge should add to the chase camera's FOV.</summary>
-        public float ExtraFov { get { return (intensity * extraFov + boost * boostFov + Mathf.Abs(orbit) / Mathf.Max(1f, driftOrbitMaxDegrees) * driftFov) * strength * (calm ? 0.5f : 1f); } }
+        public float ExtraFov { get { return (intensity * extraFov + boost * boostFov + kick * kick * punchFov + Mathf.Abs(orbit) / Mathf.Max(1f, driftOrbitMaxDegrees) * driftFov) * strength * (calm ? 0.5f : 1f); } }
 
         // Player settings (Settings → Gameplay), read each frame so changes apply mid-race.
         float strength = 1f;
@@ -169,7 +171,8 @@ namespace ShiftRush.CameraFX
             float r = Mathf.Max(1f, OrbitRadius), o = orbit * Mathf.Deg2Rad;
             var yaw = Quaternion.Euler(0f, orbit, 0f);
             var orbitPos = new Vector3(-r * Mathf.Sin(o), 0f, r - r * Mathf.Cos(o));
-            cam.transform.localPosition = orbitPos + yaw * new Vector3(0f, -drop * intensity * strength, -pull);
+            // In a drift the camera holds chase height (no speed drop), so the tyres and countersteer stay in view.
+            cam.transform.localPosition = orbitPos + yaw * new Vector3(0f, -drop * intensity * strength * (1f - swing), -pull);
             cam.transform.localRotation = yaw * Quaternion.Euler(
                 (Mathf.PerlinNoise(t, 0.3f) - 0.5f) * 2f * shake,
                 (Mathf.PerlinNoise(0.7f, t) - 0.5f) * 2f * shake,

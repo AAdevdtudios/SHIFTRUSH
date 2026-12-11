@@ -391,8 +391,11 @@ namespace ShiftRush.EditorTools
                 Undo.RegisterCreatedObjectUndo(marker.gameObject, "Start line");
             }
             else Undo.RecordObject(marker, "Move start line");
-            var fwd = road[0].dir; fwd.y = 0f;
-            marker.position = road[0].pos;
+            int at = 0;
+            if (info.pointToPoint) // a sprint: leave room for the grid behind the line
+                for (float run = 0f; at < road.Count - 1 && run < info.gridRoom; at++) run += Vector3.Distance(road[at].pos, road[at + 1].pos);
+            var fwd = road[at].dir; fwd.y = 0f;
+            marker.position = road[at].pos;
             marker.rotation = Quaternion.LookRotation(fwd.sqrMagnitude > 0f ? fwd.normalized : Vector3.forward, Vector3.up);
 
             var chequer = marker.Find("Chequer");
@@ -426,16 +429,18 @@ namespace ShiftRush.EditorTools
             int startIndex = 0; float bestD = float.MaxValue;
             for (int i = 0; i < n; i++) { float d = (road[i].pos - startPos).sqrMagnitude; if (d < bestD) { bestD = d; startIndex = i; } }
             bool reversed = Vector3.Dot(road[startIndex].dir, startFwd) < 0f;
+            int sprintStart = startIndex;
+            if (info.pointToPoint) { startIndex = 0; reversed = false; } // a sprint runs the road end to end; the grid sits before the start line
             var pts = new Vector3[n];
             for (int k = 0; k < n; k++)
             {
                 int i = reversed ? ((startIndex - k) % n + n) % n : (startIndex + k) % n;
                 pts[k] = road[i].pos;
             }
-            pts[0] = new Vector3(startPos.x, pts[0].y, startPos.z);
+            if (!info.pointToPoint) pts[0] = new Vector3(startPos.x, pts[0].y, startPos.z);
             var dist = new float[n];
             for (int k = 1; k < n; k++) dist[k] = dist[k - 1] + Vector3.Distance(pts[k - 1], pts[k]);
-            float length = dist[n - 1] + Vector3.Distance(pts[n - 1], pts[0]);
+            float length = info.pointToPoint ? dist[n - 1] : dist[n - 1] + Vector3.Distance(pts[n - 1], pts[0]);
 
             var go = new GameObject("Race Line");
             Undo.RegisterCreatedObjectUndo(go, "Race line");
@@ -445,21 +450,34 @@ namespace ShiftRush.EditorTools
             line.distances = dist;
             line.length = length;
             line.halfWidth = info.halfWidth;
+            line.pointToPoint = info.pointToPoint;
+            if (info.pointToPoint) line.laps = 1;
 
-            int gateCount = Mathf.Max(4, Mathf.RoundToInt(length / Mathf.Max(30f, info.checkpointSpacing)));
+            float from = info.pointToPoint ? dist[sprintStart] : 0f;
+            float to = info.pointToPoint ? Mathf.Max(from + 200f, length - info.runOff) : length;
+            line.startDistance = from;
+            int gateCount = Mathf.Max(4, Mathf.RoundToInt((to - from) / Mathf.Max(30f, info.checkpointSpacing)));
             var gates = new List<RaceLine.Gate>();
             for (int g = 0; g < gateCount; g++)
             {
-                float target = length * g / gateCount;
+                float target = from + (to - from) * g / gateCount;
                 int k = 0;
                 while (k < n - 1 && dist[k + 1] <= target) k++;
                 var fwd = g == 0 ? startFwd : line.Direction(k);
                 fwd.y = 0f;
                 gates.Add(new RaceLine.Gate { position = g == 0 ? startPos : pts[k], forward = fwd.normalized, halfWidth = info.halfWidth + 4f });
             }
+            if (info.pointToPoint)
+            {
+                // The finish: a gate across the road, run-off metres before the road ends.
+                int k = 0;
+                while (k < n - 1 && dist[k + 1] <= to) k++;
+                var ff = line.Direction(k); ff.y = 0f;
+                gates.Add(new RaceLine.Gate { position = pts[k], forward = ff.normalized, halfWidth = info.halfWidth + 4f });
+            }
             line.gates = gates.ToArray();
             TrackBuilder.LinkShortcuts(line);
-            line.mapSprite = TrackBuilder.DrawMinimap(pts, info.displayName, out var bounds);
+            line.mapSprite = TrackBuilder.DrawMinimap(pts, info.displayName, out var bounds, !info.pointToPoint);
             line.mapBounds = bounds;
             MarkDirty();
             Debug.Log("[Track Wizard] Race line on " + info.displayName + ": " + length.ToString("0") + " m, " + gateCount + " checkpoints, " + info.laps + " laps.");

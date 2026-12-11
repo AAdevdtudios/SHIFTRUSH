@@ -20,12 +20,15 @@ MonoBehaviour:
   smoke: {fileID: 2100000, guid: 8d16bc462993247b69dcf6296031b197, type: 2}
   bannerFont: {fileID: 11400000, guid: 56909cb300baa4221bf7970aca31ad15, type: 2}
   additive: {fileID: 2100000, guid: 4625e9a83710846748c34e85f616c463, type: 2}
+  shieldGate: {fileID: 441941997119745591, guid: 4fec67f46a02c3a4687f278f36d335da, type: 3}
+  shieldGateSize: {x: 5.13, y: 2.85}
   checkpointArch: {fileID: 1680074988764882, guid: 6acfe35714b0f674ba01180c8620a5db, type: 3}
   checkpointSign: {fileID: 1609661323418190, guid: d20a7175c68b58c4982d681ddd595ecc, type: 3}
   checkpointFlag: {fileID: 1326152078775118, guid: c6853fb5a3943704e90112d17f42923f, type: 3}
   startSign: {fileID: 1111796073400088, guid: 173fa84afc3978147bfe352ea0d02fc4, type: 3}
   finishSign: {fileID: 1997549933977344, guid: 727fd57c75e348d48a78fa63f179d599, type: 3}
   chevronBoard: {fileID: 1785419730068912, guid: d2b08b050ab987f449e2c4ef245b3a36, type: 3}
+  cornerProps: 0
   tyreStack: {fileID: 1227585913498518, guid: a68d14618096f734795111f01ce91e61, type: 3}
   crashBarrel: {fileID: 1956064923496110, guid: 4b6eec744335d1542b66d0601aa8ff81, type: 3}
   confettiFx: {fileID: 1544843790154516, guid: 3a9926addcd9ce44cad6e6fe7b978792, type: 3}

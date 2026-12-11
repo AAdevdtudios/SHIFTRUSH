@@ -14,7 +14,7 @@ namespace ShiftRush.Race
         {
             int row = slot / 2, col = slot % 2;
             float back = f.firstRowBack + row * f.rowSpacing + col * f.rowSpacing * 0.5f;
-            float d = line.length - back;
+            float d = line.pointToPoint ? Mathf.Max(2f, line.startDistance - back) : line.length - back;
             int i = line.IndexAt(d);
             rot = Quaternion.LookRotation(line.Direction(i), Vector3.up);
             lateral = col == 0 ? -f.laneSpacing : f.laneSpacing;
@@ -35,12 +35,14 @@ namespace ShiftRush.Race
 
             var level = Difficulty.Current;
             int rivalCount = QuickRaceRules.Rivals(race.gameObject.scene.name, f.rivals.Count);
+            var evt = QuickRaceRules.Event(race.gameObject.scene.name);
             int total = rivalCount + 1;
-            int playerSlot = Mathf.Clamp(level.gridSlot, 0, total - 1);
+            int playerSlot = evt == RaceEventType.ReverseGrid ? total - 1 : Mathf.Clamp(level.gridSlot, 0, total - 1); // Reverse Grid: from the back
             var raceField = Object.Instantiate(f); // this race's copy: the asset stays as authored
             raceField.pushFromBehind = level.push;
             raceField.easeOutFront = level.ease;
             raceField.nitroPerSecond = level.rivalNitro;
+            raceField.trafficCaution = level.trafficCaution;
 
             // A story episode with a named cast: only those people, in their own cars, driving their own way.
             var ep = ShiftRush.Core.StoryProgress.ActiveEpisode;
@@ -83,7 +85,9 @@ namespace ShiftRush.Race
                 if (level.carBoost != 1f) VehicleSpawn.Boost(go, level.carBoost);
                 var racer = race.AddRacer(v, rival.name, false);
                 racer.color = rival.color;
-                go.AddComponent<RivalDriver>().Init(race, racer, Paced(rival, level.pace), raceField, lateral);
+                var paced = Paced(rival, level.pace);
+                MatchPlayer(go, paced, player, level);
+                go.AddComponent<RivalDriver>().Init(race, racer, paced, raceField, lateral);
             }
         }
 
@@ -99,6 +103,7 @@ namespace ShiftRush.Race
             raceField.pushFromBehind = level.push * heat;
             raceField.easeOutFront = level.ease / heat;
             raceField.nitroPerSecond = level.rivalNitro * heat;
+            raceField.trafficCaution = level.trafficCaution;
             int total = ep.opponents.Length + 1;
             if (player != null)
             {
@@ -132,6 +137,7 @@ namespace ShiftRush.Race
                     name = who.name, color = who.color, grip = who.grip * pace, topSpeedKmh = who.topSpeedKmh * pace,
                     aggression = who.aggression, driftSkill = who.driftSkill, shortcutChance = who.shortcutChance,
                 };
+                MatchPlayer(go, profile, player, level);
                 go.AddComponent<RivalDriver>().Init(race, racer, profile, raceField, lateral);
             }
         }
@@ -142,7 +148,28 @@ namespace ShiftRush.Race
             {
                 name = r.name, livery = r.livery, color = r.color, shortcutChance = r.shortcutChance,
                 grip = r.grip * pace, topSpeedKmh = r.topSpeedKmh * pace,
+                aggression = r.aggression, driftSkill = r.driftSkill,
             };
+        }
+
+        /// <summary>
+        /// Performance matching (Difficulty matchPlayer / matchEdge): a rival in a slower car than the player's is
+        /// brought up toward it, top speed, pull and grip each on its own, and on OVERDRIVE past it. A rival that's
+        /// already quicker keeps its edge (nobody is slowed down). The rival's driving limits rise with its car, or
+        /// the AI would never use the extra speed.
+        /// </summary>
+        static void MatchPlayer(GameObject rivalCar, RivalField.Rival profile, RaceManager.Racer player, Difficulty.Tuning level)
+        {
+            if (level.matchPlayer <= 0f || player == null || player.vehicle == null) return;
+            Vector3 mine = VehicleSpawn.Performance(player.vehicle.Transform.gameObject);
+            Vector3 theirs = VehicleSpawn.Performance(rivalCar);
+            if (mine.x <= 0f || theirs.x <= 0f) return;
+            float target = 1f + level.matchEdge;
+            float Need(float m, float t) { return t <= 0f ? 1f : Mathf.Max(1f, Mathf.Lerp(1f, m * target / t, level.matchPlayer)); }
+            float speed = Need(mine.x, theirs.x), pull = Need(mine.y, theirs.y), grip = Need(mine.z, theirs.z);
+            VehicleSpawn.Tune(rivalCar, speed, pull, grip);
+            profile.topSpeedKmh = Mathf.Max(profile.topSpeedKmh, profile.topSpeedKmh * speed, mine.x * target * level.matchPlayer);
+            profile.grip *= grip;
         }
 
         static void Paint(GameObject car, Material from, Material to)

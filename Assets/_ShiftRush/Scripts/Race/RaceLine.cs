@@ -7,6 +7,7 @@ namespace ShiftRush.Race
     /// line and running in race direction) and the gates a car must cross in order for a lap to count. Gate 0 is
     /// the start/finish line. Built by SHIFT RUSH → Tracks → Add Race Line (or when a track is rebuilt).
     /// </summary>
+    [DefaultExecutionOrder(-300)] // the route (reverse, new start) is set before anyone reads the line
     public class RaceLine : MonoBehaviour
     {
         [System.Serializable]
@@ -19,6 +20,10 @@ namespace ShiftRush.Race
 
         [Tooltip("Laps in a race on this circuit.")]
         public int laps = 3;
+        [Tooltip("A sprint from A to B, not a loop: one run, the last gate is the finish, nothing wraps round to the start.")]
+        public bool pointToPoint;
+        [Tooltip("Sprint only: metres from the road's first end to the start line (the grid sits behind it).")]
+        public float startDistance;
         [Tooltip("Closed centreline in race direction; point 0 sits on the start/finish line.")]
         public Vector3[] points;
         [Tooltip("Distance along the line to each point (metres).")]
@@ -36,7 +41,12 @@ namespace ShiftRush.Race
 
         public static RaceLine Current { get; private set; }
 
+        bool routed;
+        void Awake() { if (Application.isPlaying && !routed) { routed = true; RaceLayout.Apply(this); } }
         void OnEnable() { Current = this; }
+
+        /// <summary>Forget cached corner speeds after the points change (RaceLayout).</summary>
+        public void ResetCache() { cornerSpeed = null; }
         void OnDisable() { if (Current == this) Current = null; }
 
         /// <summary>Nearest point index to a position, searching near a hint first (cheap when called every frame).</summary>
@@ -76,7 +86,7 @@ namespace ShiftRush.Race
             int best = hint; float bestD = float.MaxValue;
             for (int k = -span; k <= span; k++)
             {
-                int i = ((hint + k) % n + n) % n;
+                int i = pointToPoint ? Mathf.Clamp(hint + k, 0, n - 1) : ((hint + k) % n + n) % n;
                 float d = (points[i] - p).sqrMagnitude;
                 if (d < bestD) { bestD = d; best = i; }
             }
@@ -86,7 +96,7 @@ namespace ShiftRush.Race
         public Vector3 Direction(int i)
         {
             int n = points.Length;
-            var d = points[(i + 1) % n] - points[(i - 1 + n) % n];
+            var d = pointToPoint ? points[Mathf.Min(i + 1, n - 1)] - points[Mathf.Max(i - 1, 0)] : points[(i + 1) % n] - points[(i - 1 + n) % n];
             d.y = 0f;
             return d.sqrMagnitude > 0f ? d.normalized : Vector3.forward;
         }
@@ -95,8 +105,9 @@ namespace ShiftRush.Race
         public Vector3 PointAt(float distance)
         {
             int n = points.Length;
-            distance = Mathf.Repeat(distance, length);
-            int a = IndexAt(distance), b = (a + 1) % n;
+            distance = pointToPoint ? Mathf.Clamp(distance, 0f, length) : Mathf.Repeat(distance, length);
+            int a = IndexAt(distance), b = pointToPoint ? Mathf.Min(a + 1, n - 1) : (a + 1) % n;
+            if (a == b) return points[a];
             float da = distances[a], db = b == 0 ? length : distances[b];
             return Vector3.Lerp(points[a], points[b], Mathf.InverseLerp(da, db, distance));
         }
@@ -104,7 +115,7 @@ namespace ShiftRush.Race
         /// <summary>Index of the last point at or before a distance.</summary>
         public int IndexAt(float distance)
         {
-            distance = Mathf.Repeat(distance, length);
+            distance = pointToPoint ? Mathf.Clamp(distance, 0f, length) : Mathf.Repeat(distance, length);
             int lo = 0, hi = points.Length - 1;
             while (lo < hi) { int mid = (lo + hi + 1) / 2; if (distances[mid] <= distance) lo = mid; else hi = mid - 1; }
             return lo;
@@ -126,7 +137,7 @@ namespace ShiftRush.Race
         /// </summary>
         public float CornerSpeed(int i)
         {
-            if (cornerSpeed == null || cornerSpeed.Length != points.Length) cornerSpeed = BuildCornerSpeeds(points, true);
+            if (cornerSpeed == null || cornerSpeed.Length != points.Length) cornerSpeed = BuildCornerSpeeds(points, !pointToPoint);
             return cornerSpeed[((i % points.Length) + points.Length) % points.Length];
         }
 
@@ -169,7 +180,7 @@ namespace ShiftRush.Race
         {
             if (points == null || points.Length < 2) return;
             Gizmos.color = new Color(1f, 0.25f, 0.85f, 0.9f);
-            for (int i = 0; i < points.Length; i++)
+            for (int i = 0; i < points.Length - (pointToPoint ? 1 : 0); i++)
                 Gizmos.DrawLine(points[i] + Vector3.up * 0.3f, points[(i + 1) % points.Length] + Vector3.up * 0.3f);
             if (gates == null) return;
             for (int g = 0; g < gates.Length; g++)

@@ -36,6 +36,12 @@ namespace ShiftRush.Race
         [Header("Extras")]
         public bool trackWalls = true;
         public bool shiftRamps = false;
+        [Tooltip("A sprint from A to B on an open road: the start line at the road's first end, the finish near its other end, one run.")]
+        public bool pointToPoint = false;
+        [Tooltip("Sprint only: metres of road left past the finish line to pull up in.")]
+        public float runOff = 220f;
+        [Tooltip("Sprint only: metres of road behind the start line for the grid.")]
+        public float gridRoom = 130f;
 
         /// <summary>The hand-placed route points, in order.</summary>
         public Transform RouteRoot

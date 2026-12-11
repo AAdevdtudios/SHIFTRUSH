@@ -1,4 +1,6 @@
 using TMPro;
+using ShiftRush.Cinematics;
+using ShiftRush.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -37,7 +39,7 @@ namespace ShiftRush.UI
         void Start()
         {
             Build();
-            panel.SetActive(PlayerPrefs.GetInt(Key, 1) == 1);
+            RefreshVisibility();
         }
 
         void Update()
@@ -45,15 +47,14 @@ namespace ShiftRush.UI
             var k = Keyboard.current;
             if (k != null && k.f3Key.wasPressedThisFrame)
             {
-                bool on = !panel.activeSelf;
-                panel.SetActive(on);
-                PlayerPrefs.SetInt(Key, on ? 1 : 0);
+                PlayerPrefs.SetInt(Key, PlayerPrefs.GetInt(Key, 1) == 1 ? 0 : 1);
             }
+            RefreshVisibility();
 
             float dt = Time.unscaledDeltaTime;
             frames[head] = dt; head = (head + 1) % frames.Length; if (count < frames.Length) count++;
             windowTime += dt; windowFrames++;
-            if (windowTime < 0.5f || !panel.activeSelf) return;
+            if (windowTime < 0.5f) return;
 
             float avg = windowFrames / windowTime;
             windowTime = 0f; windowFrames = 0;
@@ -70,6 +71,13 @@ namespace ShiftRush.UI
             fps.text = Mathf.RoundToInt(avg).ToString();
             fps.color = col; bar.color = col;
             detail.text = (1000f / avg).ToString("0.0") + " MS    1% LOW " + Mathf.RoundToInt(low) + "    " + Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value) + "HZ" + RenderTag();
+        }
+
+        void RefreshVisibility()
+        {
+            bool visible = PlayerPrefs.GetInt(Key, 1) == 1 && !StoryIntroDemo.Active &&
+                (Race.RaceManager.Current == null || GameSettings.RaceHudVisible);
+            if (panel.activeSelf != visible) panel.SetActive(visible);
         }
 
         /// <summary>The height the game actually renders at, when the resolution cap is lowering it.</summary>

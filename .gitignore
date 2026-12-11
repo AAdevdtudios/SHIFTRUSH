@@ -243,3 +243,15 @@ docs/comic/intro_[0-9]*.png
 /Assets/ShinySSRR.meta
 /Assets/ShinySSRR Bundle/
 /Assets/ShinySSRR Bundle.meta
+
+# Radiant GI by Kronnect (paid)
+/Assets/RadiantGI/
+/Assets/RadiantGI.meta
+/Assets/RadiantGI Bundle/
+/Assets/RadiantGI Bundle.meta
+
+# RIMS + WINGS Lite Edition (Asset Store, not redistributable)
+/Assets/RIMS - Lite Edition/
+/Assets/RIMS - Lite Edition.meta
+/Assets/WINGS - Lite Edition/
+/Assets/WINGS - Lite Edition.meta

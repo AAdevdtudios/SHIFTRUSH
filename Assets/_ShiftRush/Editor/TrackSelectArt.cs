@@ -27,15 +27,19 @@ namespace ShiftRush.EditorTools
 
         static void MakeCarPictures(RaceCatalog cat)
         {
-            foreach (var car in cat.cars)
-            {
-                var source = car.showroomPrefab != null ? car.showroomPrefab : car.prefab;
-                if (source == null) continue;
-                var tex = RenderCar(source, 1024, 512);
-                if (tex == null) continue;
-                car.thumbnail = SaveSprite(tex, UIArt + "T_Car_" + car.id + ".png");
-            }
+            foreach (var car in cat.cars) MakeCarIcon(car);
             EditorUtility.SetDirty(cat);
+        }
+
+        /// <summary>Renders one car's garage icon (Art/UI/T_Car_id.png) and puts it on the car. False if it has no model.</summary>
+        public static bool MakeCarIcon(RaceCatalog.Car car)
+        {
+            var source = car.showroomPrefab != null ? car.showroomPrefab : car.prefab;
+            if (source == null) return false;
+            var tex = RenderCar(source, 1024, 512);
+            if (tex == null) return false;
+            car.thumbnail = SaveSprite(tex, UIArt + "T_Car_" + car.id + ".png");
+            return true;
         }
 
         /// <summary>The car alone in a preview scene: key light, cool fill and a magenta rim from behind.</summary>

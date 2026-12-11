@@ -84,13 +84,13 @@ namespace ShiftRush.Race
         float shownSpeed, countdownPunch, tickTime, messageUntil, finishShownAt = -1f;
         int lastCount = -1;
         bool hasMap;
+        Canvas[] legacyCanvases;
         string currentMessage;
         internal RaceManager Race => race;
         internal IVehicleDash Dash => dash;
         internal float DisplaySpeed => shownSpeed;
         internal bool ResultsReady => finishShownAt >= 0f && Time.unscaledTime >= finishShownAt;
-        internal string Message => race != null && race.WrongWay && race.CurrentState == RaceManager.State.Racing
-            ? "WRONG WAY" : Time.unscaledTime < messageUntil ? currentMessage : null;
+        internal string Message => Time.unscaledTime < messageUntil ? currentMessage : null;
         internal bool UsesDocument { get; private set; }
         readonly System.Collections.Generic.Dictionary<RaceManager.Racer, RectTransform> dots = new System.Collections.Generic.Dictionary<RaceManager.Racer, RectTransform>();
 
@@ -149,8 +149,9 @@ namespace ShiftRush.Race
         void Start()
         {
             UsesDocument = RaceHudDocument.Attach(this);
-            if (!UsesDocument) return;
-            foreach (var canvas in GetComponentsInChildren<Canvas>(true)) canvas.enabled = false;
+            legacyCanvases = GetComponentsInChildren<Canvas>(true);
+            if (UsesDocument)
+                foreach (var canvas in legacyCanvases) canvas.enabled = false;
         }
 
         void OnDisable()
@@ -228,6 +229,9 @@ namespace ShiftRush.Race
 
         void Update()
         {
+            if (!UsesDocument && legacyCanvases != null)
+                foreach (var canvas in legacyCanvases)
+                    if (canvas != null) canvas.enabled = GameSettings.RaceHudVisible || ResultsReady;
             float dt = Time.unscaledDeltaTime;
             UpdateSpeedo(dt);
             if (race == null) return;

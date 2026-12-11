@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <Style src="IllegalPrint.uss" />
-  <ui:VisualElement name="desk" class="desk dim">
+  <ui:VisualElement name="desk" class="desk night">
     <ui:VisualElement name="registration" class="registration" picking-mode="Ignore" />
     <ui:VisualElement name="mast" class="row mast">
       <ui:Label class="brand" text="CH 13 / RAZORBILL PRINT" />
@@ -8,23 +8,23 @@
     </ui:VisualElement>
     <ui:VisualElement name="pages" class="pages">
       <ui:VisualElement name="home" class="page">
-        <ui:VisualElement name="home-art" class="stage home-art tilt-left">
+        <ui:VisualElement name="home-art" class="stage home-art">
           <ui:VisualElement name="picture" class="picture" />
-          <ui:Label name="caption" class="caption" text="" />
+          <ui:Label name="caption" class="caption" text="CHANNEL 13 / UNDERGROUND LEAGUE" />
         </ui:VisualElement>
         <ui:VisualElement name="home-copy" class="home-copy">
-          <ui:Label class="stamp" text="Channel 13 / Street race club" />
-          <ui:Label name="heading" class="home-title" text="GRIP&#10;PRO." />
+          <ui:VisualElement class="row home-kicker"><ui:VisualElement class="home-slash" picking-mode="Ignore" /><ui:Label class="stamp" text="CHANNEL 13 / STREET RACE CLUB" /></ui:VisualElement>
+          <ui:Label name="heading" class="home-title" text="GRIP PRO" />
           <ui:Label class="lede" text="Brake late. Give the Feed something to talk about." />
           <ui:VisualElement name="home-nav" class="home-nav">
-            <ui:Button name="open-story" class="ticket primary story-ticket" text="Story" />
+            <ui:Button name="open-story" class="ticket primary" text="STORY" />
             <ui:VisualElement class="row split-buttons">
-              <ui:Button name="open-track" class="ticket " text="Quick Race" />
-              <ui:Button name="open-garage" class="ticket " text="Garage" />
+              <ui:Button name="open-track" class="ticket" text="QUICK RACE" />
+              <ui:Button name="open-garage" class="ticket" text="GARAGE" />
             </ui:VisualElement>
             <ui:VisualElement class="row split-buttons">
-              <ui:Button name="open-settings" class="ticket " text="Settings" />
-              <ui:Button name="open-quit" class="ticket " text="Quit" />
+              <ui:Button name="open-settings" class="ticket" text="SETTINGS" />
+              <ui:Button name="open-quit" class="ticket" text="QUIT" />
             </ui:VisualElement>
           </ui:VisualElement>
         </ui:VisualElement>
@@ -91,24 +91,49 @@
           <ui:VisualElement name="tool-right" class="side-block side-checkout" />
         </ui:VisualElement>
       </ui:VisualElement>
-      <ui:VisualElement name="tracks" class="page" style="display: none;">
-        <ui:VisualElement class="row track-top">
-          <ui:VisualElement name="map-stage" class="stage track-map">
-            <ui:VisualElement name="picture" class="picture" />
-            <ui:Label name="caption" class="caption" text="" />
-            <ui:VisualElement name="route" class="route" />
+      <ui:VisualElement name="tracks" class="page event-board" style="display: none;">
+        <ui:VisualElement class="row between event-board-head">
+          <ui:VisualElement>
+            <ui:Label text="CHANNEL 13 / QUICK RACE" class="stamp event-kicker" />
+            <ui:VisualElement class="row"><ui:VisualElement class="event-slash" picking-mode="Ignore" /><ui:Label text="EVENT BOARD" class="event-board-title" /></ui:VisualElement>
           </ui:VisualElement>
-          <ui:VisualElement name="track-details" class="sheet track-details" />
+          <ui:Label name="event-car" class="stamp" />
         </ui:VisualElement>
-        <ui:VisualElement class="row track-bottom">
-          <ui:VisualElement name="track-catalogue" class="sheet track-list">
-            <ui:VisualElement class="row between">
-              <ui:Label class="stamp" text="Quick Race / Venues" />
-              <ui:Label name="venue-count" class="micro" text="" />
-            </ui:VisualElement>
-            <ui:ScrollView name="venues" class="rail" mode="Horizontal" />
+        <ui:VisualElement class="row track-top">
+          <ui:VisualElement class="event-rail">
+            <ui:Label text="EVENT ROSTER" class="stamp" />
+            <ui:ScrollView name="event-roster" mode="Vertical" class="event-scroll" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
           </ui:VisualElement>
-          <ui:VisualElement name="track-action" class="sheet track-action" />
+          <ui:VisualElement class="event-venue">
+            <ui:VisualElement name="map-stage" class="stage event-map">
+              <ui:VisualElement name="picture" class="picture" />
+              <ui:VisualElement class="event-map-shade" picking-mode="Ignore" />
+              <ui:VisualElement name="route" class="route" />
+              <ui:VisualElement class="event-map-heading" picking-mode="Ignore">
+                <ui:VisualElement class="event-map-name" picking-mode="Ignore"><ui:Label name="event-format" class="stamp" /><ui:Label name="event-venue-name" class="event-map-title" /></ui:VisualElement>
+                <ui:Button name="weather" class="ticket event-weather" />
+              </ui:VisualElement>
+              <ui:Label name="caption" class="caption" />
+            </ui:VisualElement>
+            <ui:VisualElement class="event-venue-options">
+              <ui:VisualElement class="row between">
+                <ui:Label class="stamp" text="TRACK" />
+                <ui:VisualElement class="row venue-nav">
+                  <ui:Label name="venue-count" class="micro" />
+                  <ui:VisualElement name="venue-arrows" class="row">
+                    <ui:Button name="venue-back" text="‹" class="ticket venue-arrow" tooltip="Scroll to earlier tracks" />
+                    <ui:Button name="venue-next" text="›" class="ticket venue-arrow" tooltip="Scroll to later tracks" />
+                  </ui:VisualElement>
+                </ui:VisualElement>
+              </ui:VisualElement>
+              <ui:ScrollView name="venues" class="event-venues" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+          <ui:VisualElement class="event-ticket">
+            <ui:ScrollView name="track-details" class="event-ticket-scroll" mode="Vertical" />
+            <ui:VisualElement name="event-settings" class="event-settings" />
+            <ui:VisualElement name="track-action" class="event-start" />
+          </ui:VisualElement>
         </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement name="board" class="page" style="display: none;">

@@ -113,3 +113,4 @@ MonoBehaviour:
     handlingBonus: 2
     line: Maximum downforce. Planted at speed, tight drifts.
     notFor: 
+  defaultTyre: street

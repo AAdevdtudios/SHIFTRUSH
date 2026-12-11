@@ -44,6 +44,7 @@ namespace ShiftRush.Race.Skills
         static void TryStart()
         {
             if (FindFirstObjectByType<FanDrops>() != null || FindFirstObjectByType<RaceLine>() == null) return;
+            if (!ShiftRush.Core.QuickRaceRules.RulesNow.pickups) return; // events without pickups (Time Trial, Analog, Courier...)
             new GameObject("Fan Drops").AddComponent<FanDrops>();
         }
 

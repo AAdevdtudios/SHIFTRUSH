@@ -49,6 +49,9 @@ namespace ShiftRush.Race.Skills
             if (stab != null) stab.Kick();
             const bool roll = false; // no more rolls from skills: only a full wreck throws the car over
 
+            // A split-second freeze when the player is in the hit, either side of it: the hit lands.
+            if (victim.IsPlayer || (attacker != null && attacker.IsPlayer)) VFX.HitStop.Do(power >= 1f ? 0.07f : 0.045f);
+            if (attacker != null && attacker.IsPlayer && !victim.IsPlayer) CameraFX.SpeedFeel.Jolt(Mathf.Clamp01(0.3f + 0.2f * power));
             if (victim.IsPlayer)
             {
                 CameraFX.SpeedFeel.Jolt(Mathf.Clamp01(0.45f + 0.25f * power)); // the hit has to be felt

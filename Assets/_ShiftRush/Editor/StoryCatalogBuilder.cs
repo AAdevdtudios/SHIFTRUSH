@@ -65,8 +65,8 @@ namespace ShiftRush.EditorTools
             cat.episodes = new List<StoryCatalog.Episode>
             {
                 // ---- Chapter 1: THE DROP
-                Ep("ep01", 1, 0, "FIRST DROP", "LEAGUE NIGHT", "alpine", 5, 600,
-                    "Night one on Alpine Pass. Five names already on the Channel 13 board, and you're the sixth.",
+                Ep("ep01", 1, 0, "FIRST DROP", "LEAGUE NIGHT", "countyline", 5, 600,
+                    "Night one out of the Haldane yard, on County Line. Five names already on the Channel 13 board, and you're the sixth.",
                     "Night one. Nobody expects anything. Finish the lap and they'll remember the name.",
                     "Unregistered aircraft over the pass again.", "Hold one long drift", "Land one clean knock",
                     new[] { "kaito", "hex", "mamba", "diesel", "nova" }, 0.85f, 0.92f,
@@ -81,8 +81,8 @@ namespace ShiftRush.EditorTools
                     "Builds the cars. Wants to see if you deserve one.",
                     new[] { "HEX|That car you're in? Half of it came out of my shop.", "HEX|Finish ahead of me and it's yours to keep driving.", "YOU|And if I'm behind?", "HEX|Then it comes back to the shop. With you walking." },
                     "Slim puts the rookie on the stream. Vex is waiting."),
-                Ep("ep03", 3, 0, "ON AIR", "LEAGUE NIGHT", "alpine", 3, 1200,
-                    "Slim puts you on the stream for the first time. Alpine Pass, the league champion on the grid.",
+                Ep("ep03", 3, 0, "ON AIR", "LEAGUE NIGHT", "meridian", 3, 1200,
+                    "Slim puts you on the stream for the first time. Meridian Six, the league champion on the grid.",
                     "Forty thousand people are about to watch a test driver race the league champ. No pressure, rookie.",
                     "Who is driving that car?", "Hold two tier 2 drifts", "Knock Vex twice",
                     new[] { "vex", "kaito", "hex", "mamba", "nova" }, 0.95f, 1f,
@@ -99,16 +99,16 @@ namespace ShiftRush.EditorTools
                     "Kaito brought friends to the city."),
 
                 // ---- Chapter 2: GOING LIVE
-                Ep("ep05", 5, 1, "OPEN ROAD", "CREW BATTLE", "downtown", 1, 1600,
-                    "Kaito didn't take losing well. Downtown Neon, him and his crew against you, and the police are on the radio.",
+                Ep("ep05", 5, 1, "OPEN ROAD", "CREW BATTLE", "meridian", 1, 1600,
+                    "Kaito didn't take losing well. Meridian Six, him and his crew against you, and the police are on the radio.",
                     "We're on a public road now. Smile for the traffic cameras. Kidding. Don't.",
                     "Feed is public now. Clips everywhere.", "Clean lap, no knocks", "Five knocks in one race",
                     new[] { "kaito", "mamba", "diesel" }, 1f, 1.03f,
                     "Kaito brought his crew. Mamba blocks, Diesel rams.",
                     new[] { "MAMBA|Kaito sent us.", "DIESEL|Nothing personal. Somebody paid for your bumper.", "DEE|Three of them, one of you, and the cops are already listening. Go." },
                     "Faction night: the Feed picks sides.", police: true),
-                Ep("ep06", 6, 1, "FACTION NIGHT", "SHOWCASE", "stormbreak", 3, 1800,
-                    "The Feed split in two: GLOSS wants drifts, GRIT wants wrecks. Stormbreak Highlands, and Nova tops the board.",
+                Ep("ep06", 6, 1, "FACTION NIGHT", "SHOWCASE", "harbourheights", 3, 1800,
+                    "The Feed split in two: GLOSS wants drifts, GRIT wants wrecks. Harbour to Heights, one lap city to city, and Nova tops the board.",
                     "Chat is choosing tonight. I'm just the guy with the camera.",
                     "Two fan camps. Both love the rookie.", "Drift the switchbacks", "Wreck the crates",
                     new[] { "nova", "hex", "kaito", "mamba", "diesel" }, 1.03f, 1.03f,
@@ -123,25 +123,25 @@ namespace ShiftRush.EditorTools
                     "Fastest car in the league. Makes mistakes when pushed.",
                     new[] { "NOVA|Fastest car in the league. You've got a turn signal and hope.", "YOU|I've got the line. You've got to brake sometime.", "NOVA|We'll see who brakes first." },
                     "Vex calls you out live."),
-                Ep("ep08", 8, 1, "CALLED OUT", "BEEF", "alpine", 1, 2500,
-                    "Vex calls you out on stream. Back to Alpine Pass, one on one, and the winner keeps the crew.",
+                Ep("ep08", 8, 1, "CALLED OUT", "BEEF", "meridian", 1, 2500,
+                    "Vex calls you out on stream. Meridian Six, one on one, and the winner keeps the crew.",
                     "Vex called you out live. You know what happens now.",
                     "Vex left Grip Pro. Why?", "Win it clean", "Knock Vex three times",
                     new[] { "vex" }, 1.07f, 1.06f,
                     "Wants the crew back. Wants you gone.",
-                    new[] { "VEX|I put Grip Pro on the map before you had a licence.", "VEX|Alpine Pass. Winner keeps the crew.", "DEE|She's not bluffing.", "YOU|Neither am I." },
+                    new[] { "VEX|I put Grip Pro on the map before you had a licence.", "VEX|Meridian Six. Winner keeps the crew.", "DEE|She's not bluffing.", "YOU|Neither am I." },
                     "The police find the highland road."),
 
                 // ---- Chapter 3: HEAT
-                Ep("ep09", 9, 2, "INTERCEPT", "HEAT", "stormbreak", 2, 2800,
+                Ep("ep09", 9, 2, "INTERCEPT", "HEAT", "meridian", 2, 2800,
                     "The police found the highland route. Nova and Kaito on the grid, units on your tail the whole way.",
                     "They're on the highland road. Don't stop for anything.",
-                    "Units deployed to Stormbreak.", "Shake units with drifts", "Spin out the police",
+                    "Units deployed to Meridian.", "Shake units with drifts", "Spin out the police",
                     new[] { "nova", "kaito" }, 1.07f, 1.05f,
                     "Nova and Kaito, and the police are on the highland road.",
                     new[] { "SLIM|Units on the highland road. Don't stop for anything.", "KAITO|Truce till the cops are gone?", "NOVA|No truce. Race." },
                     "Diesel's back. So are the police.", police: true),
-                Ep("ep10", 10, 2, "THE RAID", "WRECK RUN", "downtown", 2, 3000,
+                Ep("ep10", 10, 2, "THE RAID", "WRECK RUN", "harbourheights", 2, 3000,
                     "The police raid the harbour mid race. Diesel's been paid again, and he brought company.",
                     "They found the warehouse. Doesn't matter. Drive.",
                     "Raid on the harbour. Units on every corner.", "Shake them with a drift", "Knock a cop car",
@@ -157,9 +157,9 @@ namespace ShiftRush.EditorTools
                     "Six kilometres a lap. Everyone left on the board.",
                     new[] { "SLIM|Signal's bad out here. If I go quiet, keep driving.", "VEX|Nowhere to hide on the ridge.", "YOU|Good. I want them to see." },
                     "Last one."),
-                Ep("ep12", 12, 2, "THE CATCH", "FINAL", "alpine", 1, 5000,
-                    "The final: Vex, one on one, on Alpine Pass with the police closing in. Only first place makes the catch.",
-                    "Last one. Win it and the chopper's waiting.", "Roadblock planned on the pass.", "Win it clean", "Win it loud",
+                Ep("ep12", 12, 2, "THE CATCH", "FINAL", "harbourheights", 1, 5000,
+                    "The final: Vex, one on one, city to city, Port Haldane to the Heights, with the police closing in. Only first place makes the catch.",
+                    "Last one. Win it and the chopper's waiting.", "Roadblock planned on the viaduct.", "Win it clean", "Win it loud",
                     new[] { "vex" }, 1.15f, 1.1f,
                     "One last race. Winner takes the board.",
                     new[] { "SLIM|Last one. Win it and the chopper's waiting.", "VEX|Just you and me. And them.", "YOU|Then let's give them a show." },
@@ -167,6 +167,15 @@ namespace ShiftRush.EditorTools
             };
             if (cat.liftChopper == null) cat.liftChopper = AssetDatabase.LoadAssetAtPath<GameObject>(LiftChopperPath);
             if (fresh) { Directory.CreateDirectory(Path.GetDirectoryName(AssetPath)); AssetDatabase.CreateAsset(cat, AssetPath); }
+            // Rival cars are won, not bought: first place in these episodes hands over the rival's own car.
+            // Pair each with Won From on the car in the Race Catalog.
+            var first = cat.Find("ep01");
+            if (first != null) first.weather = "dusk"; // the same docks at dusk as the opening film
+            foreach (var (ep, car) in new[] { ("ep02", "fireburst"), ("ep04", "tetsuo"), ("ep07", "predator"), ("ep08", "blackout"), ("ep10", "phobos") })
+            {
+                var e = cat.Find(ep);
+                if (e != null) e.prizeCar = car;
+            }
             EditorUtility.SetDirty(cat);
             AssetDatabase.SaveAssets();
             return cat;

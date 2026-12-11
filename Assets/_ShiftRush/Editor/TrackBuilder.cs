@@ -114,12 +114,12 @@ namespace ShiftRush.EditorTools
         }
 
         /// <summary>Evenly spaced samples along the built spline (position + direction), every `step` metres.</summary>
-        public static List<Sample> SampleSpline(Spline spline, float step)
+        public static List<Sample> SampleSpline(Spline spline, float step, bool includeEnd = false)
         {
             spline.RebuildCache();
             var list = new List<Sample>();
             int n = Mathf.Max(8, Mathf.CeilToInt(spline.Length / step));
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < n + (includeEnd ? 1 : 0); i++)
             {
                 float fixedTime = spline.TimeToFixedTime(i / (float)n);
                 list.Add(new Sample

@@ -115,6 +115,8 @@ namespace ShiftRush.Vehicles
             if (arena != null && arena.Holds(vehicle)) arena.RespawnPoint(out pos, out rot);
             else if (!OnRaceLine(out pos, out rot)) { pos = safePos; rot = safeRot; }
             vehicle.Teleport(pos + Vector3.up * respawnLift, rot, 0f);
+            // Let the next car reset this frame see this one where it now is, so two are never dropped on one spot.
+            Physics.SyncTransforms();
             vehicle.SetControllable(false);
             unlockAt = Time.time + controlLockSeconds;
             Respawned?.Invoke(this);

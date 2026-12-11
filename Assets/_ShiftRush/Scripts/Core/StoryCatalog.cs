@@ -36,6 +36,10 @@ namespace ShiftRush.Core
             public string gritBonus = "Out-knock the drifts";
             [Tooltip("Named rival put on the grid in the first rival slot (empty = the usual field).")]
             public string rival = "";
+            [Tooltip("Weather preset id from Resources/SR_Weather (empty = the track's own). Ep 1 matches the opening film.")]
+            public string weather = "";
+            [Tooltip("Car id handed over the first time you WIN this episode (1st place). Pair it with that car's Won From.")]
+            public string prizeCar = "";
             public string rivalLine = "";
             [Tooltip("Pace of the named rival (1 = like the rest).")]
             public float rivalPace = 1f;

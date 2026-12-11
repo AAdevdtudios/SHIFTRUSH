@@ -75,6 +75,48 @@ namespace ShiftRush.EditorTools
             catalog = AssetDatabase.LoadAssetAtPath<RaceCatalog>("Assets/_ShiftRush/Resources/RaceCatalog.asset");
         }
 
+        /// <summary>
+        /// Garage icons: the studio picture each car shows in the garage and car lists. A car added after the menu was
+        /// built has none, so make it here. Remake one after changing a car's model.
+        /// </summary>
+        void IconsSection()
+        {
+            if (catalog == null) return;
+            EditorGUILayout.Space(10f);
+            EditorGUILayout.LabelField("Garage icons", EditorStyles.boldLabel);
+            var missing = catalog.cars.FindAll(c => c.thumbnail == null);
+            EditorGUILayout.HelpBox(missing.Count == 0 ? "Every car has an icon."
+                : "No icon yet: " + string.Join(", ", missing.ConvertAll(c => c.displayName)) + ".", missing.Count == 0 ? MessageType.Info : MessageType.Warning);
+
+            var entry = car != null ? catalog.cars.Find(x => x.prefab == car) : null;
+            if (entry != null)
+            {
+                EditorGUILayout.BeginHorizontal();
+                var r = GUILayoutUtility.GetRect(200f, 100f, GUILayout.Width(200f), GUILayout.Height(100f));
+                EditorGUI.DrawRect(r, new Color(.12f, .1f, .16f));
+                if (entry.thumbnail != null) GUI.DrawTexture(r, entry.thumbnail.texture, ScaleMode.ScaleToFit);
+                else GUI.Label(r, "  no icon", EditorStyles.centeredGreyMiniLabel);
+                if (GUILayout.Button((entry.thumbnail == null ? "Make " : "Remake ") + entry.displayName + " icon", GUILayout.Height(100f))) MakeIcons(new List<RaceCatalog.Car> { entry });
+                EditorGUILayout.EndHorizontal();
+            }
+            EditorGUILayout.BeginHorizontal();
+            using (new EditorGUI.DisabledScope(missing.Count == 0))
+                if (GUILayout.Button("Make missing icons (" + missing.Count + ")", GUILayout.Height(24f))) MakeIcons(missing);
+            if (GUILayout.Button("Remake every icon", GUILayout.Height(24f))) MakeIcons(catalog.cars);
+            EditorGUILayout.EndHorizontal();
+        }
+
+        void MakeIcons(List<RaceCatalog.Car> cars)
+        {
+            int made = 0;
+            var names = new List<string>();
+            foreach (var c in new List<RaceCatalog.Car>(cars))
+                if (MenuBuilder.MakeCarIcon(c)) made++; else names.Add(c.displayName);
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
+            report = "Made " + made + " icon(s)." + (names.Count > 0 ? " No model on: " + string.Join(", ", names) + "." : "");
+        }
+
         void OnGUI()
         {
             scroll = EditorGUILayout.BeginScrollView(scroll);
@@ -152,6 +194,8 @@ namespace ShiftRush.EditorTools
                 if (GUILayout.Button("Set up " + car.name, GUILayout.Height(30f))) report = Apply(car, options);
                 GUI.backgroundColor = Color.white;
             }
+
+            IconsSection();
 
             if (catalog != null && GUILayout.Button("Set up every car in the garage (drift from each car's type)", GUILayout.Height(24f)))
             {

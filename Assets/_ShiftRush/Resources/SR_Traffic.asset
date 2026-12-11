@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9712f62cc89d543b2b331259a05eefa2, type: 3}
+  m_Name: SR_Traffic
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.Race.TrafficKit
+  tracks:
+  - countyline
+  - valley
+  - meridian
+  - harbourheights
+  - drycreek
+  cars:
+  - {fileID: 8146461312952117605, guid: 4964f93c1c17a504d985493cecd51626, type: 3}
+  - {fileID: 3326295405013771609, guid: 5a0f9c6b4db95d2419798c0aaa1f2a3e, type: 3}
+  - {fileID: 8167766562071482570, guid: f75f09a0ad3140c49b56b6bb58af7330, type: 3}
+  - {fileID: 6300936925377524949, guid: afb29e7c0041fa340a64a92a5613c29b, type: 3}
+  - {fileID: 649451386314361575, guid: 19c918627ed21d14b8e0cc4511f1d123, type: 3}
+  - {fileID: 2435617320572673186, guid: a65fda4ddbd2e4b44b26e6cc93d4adc2, type: 3}
+  - {fileID: 5285115066177866380, guid: c77a45a141a61c84aa2ded8232ed4cd1, type: 3}
+  - {fileID: 9173339155870255652, guid: ba2d3d04b49556e4bb960fe6b4790561, type: 3}
+  - {fileID: 8202251693630313392, guid: 15a0cbea3d2e81944a53dfcc80d49ffb, type: 3}
+  - {fileID: 1205146389387620432, guid: c1dc0546c00b57241bc10d6140405487, type: 3}
+  - {fileID: 6279484329819601551, guid: 970f078d876965f4cac0b32c2be55d08, type: 3}
+  - {fileID: 172656600591957502, guid: ecaad93fbd3c5864480fd6ad8b742b92, type: 3}
+  count: 3
+  oncoming: 1
+  speedKmh: {x: 55, y: 85}
+  lanes:
+  - 0.25
+  - 0.55
+  oncomingLanes:
+  - -0.25
+  - -0.55
+  spawnAheadMin: 120
+  spawnAheadMax: 380
+  despawnBehind: 50
+  spacing: 35
+  looseSeconds: 1.2
+  blinkSeconds: 0.9
+  mass: 550
+  shove: 0.85
+  leanDegrees: 3.5
+  pitchDegrees: 2
+  bob: 0.02
+  rivalSpeedKept: 0.75
+  wrongWayFromCentre: 1.2
+  wrongWayMinKmh: 90
+  wrongWayNitroPerSecond: 0.045
+  wrongWayHypePerSecond: 12
+  nearMissNitroBurst: 0.04
+  headOnNitroBurst: 0.08
+  nearMissDistance: 3.4
+  nearMissSpeedKmh: 35
+  perTrack:
+  - trackId: meridian
+    count: 6
+    oncoming: 3
+    lanes:
+    - 0.167
+    - 0.5
+    - 0.833
+    oncomingLanes:
+    - -0.167
+    - -0.5
+    - -0.833
+  - trackId: harbourheights
+    count: 5
+    oncoming: 3
+    lanes:
+    - 0.167
+    - 0.5
+    - 0.833
+    oncomingLanes:
+    - -0.167
+    - -0.5
+    - -0.833
+  - trackId: drycreek
+    count: 5
+    oncoming: 2
+    lanes:
+    - 0.167
+    - 0.5
+    - 0.833
+    oncomingLanes:
+    - -0.167
+    - -0.5
+    - -0.833

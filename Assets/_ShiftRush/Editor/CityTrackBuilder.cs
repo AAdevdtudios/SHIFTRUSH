@@ -48,7 +48,7 @@ namespace ShiftRush.EditorTools
         const int MinCell = -10, MaxCellY = 52;
 
         static Transform root;
-        static System.Random rng;
+        internal static System.Random rng;
 
         [MenuItem("SHIFT RUSH/Tracks/Build Downtown Neon")]
         public static string Build()
@@ -425,7 +425,7 @@ namespace ShiftRush.EditorTools
 
         // ------------------------------------------------------------------ helpers
 
-        static GameObject Prop(string prefab, Transform parent, Vector3 pos, float yaw)
+        internal static GameObject Prop(string prefab, Transform parent, Vector3 pos, float yaw)
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(Pack + prefab + ".prefab");
             if (src == null) return null;
@@ -435,7 +435,7 @@ namespace ShiftRush.EditorTools
             return go;
         }
 
-        static void Box(Transform parent, string name, Vector3 pos, Vector3 size, Material m)
+        internal static void Box(Transform parent, string name, Vector3 pos, Vector3 size, Material m)
         {
             var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
             b.name = name; b.transform.SetParent(parent, false);
@@ -443,7 +443,7 @@ namespace ShiftRush.EditorTools
             b.GetComponent<Renderer>().sharedMaterial = m;
         }
 
-        static Material Mat(string name, Color c)
+        internal static Material Mat(string name, Color c)
         {
             string path = "Assets/_ShiftRush/Art/Track/M_City_" + name.Replace(" ", "") + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -468,7 +468,7 @@ namespace ShiftRush.EditorTools
         }
 
         /// <summary>Cones and barrels on the outside of every corner, bins and boxes on the kerbs: all knockable.</summary>
-        static int Dress(List<Vector3> pts, float half, Transform parent)
+        internal static int Dress(List<Vector3> pts, float half, Transform parent)
         {
             int count = 0;
             string[] cornerKit = { "FloorProps/SM_FloorProps_01", "IndustrialProps/SM_IndustrialProps_Barrel_01", "IndustrialProps/SM_IndustrialProps_Barrel_03" };
@@ -539,7 +539,7 @@ namespace ShiftRush.EditorTools
             return count;
         }
 
-        static bool Knockable(string prefab, Transform parent, Vector3 pos, float yaw, float mass = 4f, float scale = 1.3f)
+        internal static bool Knockable(string prefab, Transform parent, Vector3 pos, float yaw, float mass = 4f, float scale = 1.3f)
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(Pack + prefab + ".prefab");
             if (src == null) return false;
@@ -568,7 +568,7 @@ namespace ShiftRush.EditorTools
         }
 
         /// <summary>TestArena brings the race camera; if it's ever missing, copy Alpine's.</summary>
-        static void CityRigCheck(UnityEngine.SceneManagement.Scene target)
+        internal static void CityRigCheck(UnityEngine.SceneManagement.Scene target)
         {
             foreach (var r in target.GetRootGameObjects()) if (r.name == "RCCP_Camera") return;
             var src = EditorSceneManager.OpenScene("Assets/_ShiftRush/Scenes/Track_AlpinePass.unity", OpenSceneMode.Additive);

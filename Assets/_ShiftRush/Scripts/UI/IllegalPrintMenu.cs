@@ -55,7 +55,7 @@ namespace ShiftRush.UI
         {
             router = owner;
             main = content;
-            paper = Mathf.Clamp(PlayerPrefs.GetInt(PaperKey, 0), 0, 2);
+            paper = Mathf.Clamp(PlayerPrefs.GetInt(PaperKey, 2), 0, 2);
             var texts = content.GetComponentsInChildren<TMP_Text>(true);
             titleFont = FindFont(texts, "BigShouldersDisplay-Black");
             bodyFont = FindFont(texts, "BarlowCondensed-SemiBold");

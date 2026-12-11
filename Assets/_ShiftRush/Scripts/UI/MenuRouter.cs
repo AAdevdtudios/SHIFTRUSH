@@ -1,4 +1,5 @@
 using Michsky.UI.Heat;
+using ShiftRush.Core;
 using UnityEngine;
 
 namespace ShiftRush.UI
@@ -78,6 +79,22 @@ namespace ShiftRush.UI
             StartQuickRace(0, 0);
         }
 
+        static bool returnToEventBoard;
+
+        internal static void OpenEventBoard()
+        {
+            if (SceneLoader.IsLoading) return;
+            returnToEventBoard = true;
+            SceneLoader.Load("MainMenu", "EVENT BOARD", "CHANNEL 13", "");
+        }
+
+        internal static bool TakeReturnToEventBoard()
+        {
+            bool requested = returnToEventBoard;
+            returnToEventBoard = false;
+            return requested;
+        }
+
         public static void StartQuickRace(int laps, int rivals)
         {
             // Only a car you own goes on the grid.
@@ -86,7 +103,7 @@ namespace ShiftRush.UI
             var track = ShiftRush.Core.RaceSession.Track;
             if (track == null) return;
             ShiftRush.Core.StoryProgress.Active = ""; // a quick race: no story drop, no episode result
-            ShiftRush.Core.QuickRaceRules.Set(track.scene, laps, rivals);
+            QuickRaceRules.Set(track.scene, laps, rivals, QuickRaceRules.QuickEvent, RaceRoute.Random, track.sprint);
             ShiftRush.Core.SceneLoader.LoadTrack(track);
         }
 

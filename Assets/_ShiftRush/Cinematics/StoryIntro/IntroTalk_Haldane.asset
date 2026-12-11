@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4885cbfd3424d465cb22d391a71226b7, type: 3}
+  m_Name: IntroTalk_Haldane
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.Cinematics.IntroTalk
+  beats:
+  - note: Cold open, over black
+    at: 0.8
+    hold: 2.2
+    pool:
+    - speaker: SLIM
+      text: Channel 13. The frequency they still can't find.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Evening, {TRACK}. Slim here. Lock your doors.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: This is Channel 13. If the cops are listening, hi.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Two hundred copies of this app and not one trace. Evening.
+      voice: {fileID: 0}
+  - note: The race, as the shutter lifts
+    at: 10.6
+    hold: 2.4
+    pool:
+    - speaker: SLIM
+      text: Tonight's run starts at Yard 13 and ends where I say it ends.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: '{TRACK} tonight. Docks, overpass, and no brakes worth mentioning.'
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Rules are simple. First across the line gets paid. Second gets a tow.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Fresh rain on {TRACK}. Somebody is kissing a wall tonight.
+      voice: {fileID: 0}
+  - note: The rival, on the exhaust
+    at: 15
+    hold: 2.2
+    pool:
+    - speaker: SLIM
+      text: '{RIVAL} is already on the grid. Says you won''t see the first corner.'
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: '{RIVAL} paid good money to race you. Don''t make it cheap.'
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Message from {RIVAL}. Bring a tow truck.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Chat is betting on {RIVAL}. Change their minds.
+      voice: {fileID: 0}
+  - note: Last word before the launch
+    at: 19.2
+    hold: 1.8
+    pool:
+    - speaker: SLIM
+      text: Door's open. Show me something.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Cameras are rolling. Don't stall it.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Whole city is watching. Go.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: We're live in three, two...
+      voice: {fileID: 0}
+  - note: After the launch, on the yard
+    at: 26.6
+    hold: 2.4
+    pool:
+    - speaker: SLIM
+      text: Now that is how you leave a building.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Somebody tell Haldane his yard is on fire.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Chopper's hot. Get in, we have a race.
+      voice: {fileID: 0}
+    - speaker: SLIM
+      text: Ha. Chat just doubled. Keep it coming.
+      voice: {fileID: 0}

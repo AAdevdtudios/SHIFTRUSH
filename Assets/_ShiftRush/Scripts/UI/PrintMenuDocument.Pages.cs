@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Michsky.UI.Heat;
 using ShiftRush.Core;
 using ShiftRush.Race;
+using ShiftRush.Weather;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -20,6 +21,9 @@ namespace ShiftRush.UI
         bool creditsPaused;
         float creditTime;
         bool venuesReady;
+        EventRoutePreview eventRoutePreview;
+        EventWeatherIcon eventWeatherIcon;
+        Label eventWeatherName;
         int quickLaps, quickRivals;
 
         void DrawTracks()
@@ -27,67 +31,158 @@ namespace ShiftRush.UI
             var catalog = RaceCatalog.Instance;
             var track = RaceSession.Track;
             if (catalog == null || track == null) return;
-            var scroll = page.Q<ScrollView>("venues");
+            var evt = QuickRaceRules.QuickEvent;
+            var rules = QuickRaceRules.Rules(evt);
+            var copy = RaceEventPresentation.For(evt);
+            var venues = page.Q<ScrollView>("venues");
+            var roster = page.Q<ScrollView>("event-roster");
             if (!venuesReady)
             {
                 for (int i = 0; i < catalog.tracks.Count; i++)
                 {
                     int index = i;
-                    var entry = catalog.tracks[i];
-                    AddButton(scroll.contentContainer, TicketText(entry.displayName, entry.LengthLabel), () =>
+                    var venue = catalog.tracks[i];
+                    AddButton(venues.contentContainer, venue.displayName, () =>
                     {
                         RaceSession.TrackIndex = index;
                         DrawTracks();
-                    }, "venue-" + i);
+                    }, "venue-" + index);
                 }
+                WireVenueRail(venues);
+                foreach (RaceEventType type in Enum.GetValues(typeof(RaceEventType)))
+                {
+                    var entry = AddButton(roster.contentContainer, "", () =>
+                    {
+                        QuickRaceRules.QuickEvent = type;
+                        DrawTracks();
+                    }, "event-" + (int)type);
+                    AddLabel(entry, ((int)type + 1).ToString("00"), "event-roster-number");
+                    AddLabel(entry, EventBoardName(type), "event-roster-name");
+                }
+                var weather = page.Q<Button>("weather");
+                eventWeatherIcon = new EventWeatherIcon();
+                weather.Add(eventWeatherIcon);
+                eventWeatherName = AddLabel(weather, "", "weather-name");
+                SetAction(weather, () =>
+                {
+                    WeatherChoice.CycleQuick();
+                    DrawEventWeather(RaceSession.Track, QuickRaceRules.QuickEvent);
+                });
                 venuesReady = true;
             }
             for (int i = 0; i < catalog.tracks.Count; i++)
-                scroll.Q("venue-" + i).EnableInClassList("selected", i == RaceSession.TrackIndex);
-            var id = (RaceSession.TrackIndex + 1).ToString("00") + " / " + catalog.tracks.Count.ToString("00");
-            page.Q<Label>("venue-count").text = id;
+                venues.Q("venue-" + i).EnableInClassList("selected", i == RaceSession.TrackIndex);
+            foreach (RaceEventType type in Enum.GetValues(typeof(RaceEventType)))
+                roster.Q("event-" + (int)type).EnableInClassList("selected", type == evt);
+
+            page.Q<Label>("event-car").text = "SETUP FOR " + (RaceSession.Car?.displayName ?? "").ToUpperInvariant();
+            page.Q<Label>("venue-count").text = (RaceSession.TrackIndex + 1).ToString("00") + " / " + catalog.tracks.Count.ToString("00");
             var stage = page.Q("map-stage");
             SetBlurredPhoto(stage.Q("picture"), track.thumbnail);
-            SetPicture(stage.Q("route"), track.map);
-            stage.Q<Label>("caption").text = (track.map != null ? "Route trace / " : "Venue / ") + track.LengthLabel;
+            if (eventRoutePreview == null)
+            {
+                eventRoutePreview = new EventRoutePreview();
+                stage.Q("route").Add(eventRoutePreview);
+            }
+            SetPicture(stage.Q("route"), eventRoutePreview.SetTrack(track) ? null : track.map);
+            stage.Q<Label>("event-format").text = (track.sprint ? "SPRINT" : "CIRCUIT") + "   ·   " + track.LengthLabel;
+            stage.Q<Label>("event-venue-name").text = track.displayName.ToUpperInvariant();
+            stage.Q<Label>("caption").text = "Route drawn on launch";
+            DrawEventWeather(track, evt);
 
-            var detail = Clear(page, "track-details");
-            Heading(detail, "Venue " + id, track.displayName);
-            AddLabel(detail, track.description);
-            var rule = AddBox(detail, "setting-row row between");
-            AddLabel(rule, "FORMAT", "stamp");
-            AddLabel(rule, "Circuit", "label");
-            TrackChoice(detail, "LAPS", quickLaps == 0 ? "Track default" : quickLaps.ToString(), "laps", () => quickLaps = (quickLaps + 1) % 6);
-            var rivals = RivalField.Load();
-            int field = rivals?.rivals.Count ?? 0;
-            if (field > 0)
+            var settings = Clear(page, "event-settings");
+            if (!track.sprint)
+                TrackChoice(settings, "LAPS", quickLaps == 0 ? "Track default" : quickLaps.ToString(), "laps", () => quickLaps = (quickLaps + 1) % 6);
+            int rivals = RivalField.Load()?.rivals.Count ?? 0;
+            if (rivals > 0 && rules.rivals < 0)
             {
-                if (quickRivals == 0) quickRivals = field;
-                TrackChoice(detail, "RIVALS", quickRivals.ToString(), "rivals", () => quickRivals = quickRivals % field + 1);
+                if (quickRivals < 1 || quickRivals > rivals) quickRivals = rivals;
+                TrackChoice(settings, "RIVALS", quickRivals.ToString(), "rivals", () => quickRivals = quickRivals % rivals + 1);
             }
-            var heat = Mathf.Clamp(Difficulty.Chosen, 0, Difficulty.Labels.Length - 1);
-            var heatRow = AddBox(detail, "row between setting-row");
-            AddLabel(heatRow, "HEAT", "stamp");
-            AddButton(heatRow, Difficulty.Labels[heat], () =>
+            else
             {
-                Difficulty.Chosen = (heat + 1) % Difficulty.Labels.Length;
-                DrawTracks();
-                FocusFirst(page, "heat");
-            }, "heat");
-            if (field > 0)
-            {
-                var names = new List<string>();
-                for (int i = 0; i < quickRivals && i < field; i++) names.Add(rivals.rivals[i].name.ToUpperInvariant());
-                AddLabel(detail, string.Join(" / ", names), "micro");
+                var field = AddBox(settings, "event-setting row between");
+                AddLabel(field, "RIVALS", "stamp");
+                AddLabel(field, rules.rivals == 1 ? "1 · Duel" : "None", "stamp");
             }
-            var action = AddBox(Clear(page, "track-action"), "row between");
-            AddLabel(action, RaceSession.Car?.displayName ?? "", "amount");
-            AddButton(action, "Start Race", () => MenuRouter.StartQuickRace(quickLaps, quickRivals), "start-race", primary: true);
+            int heat = Mathf.Clamp(Difficulty.Chosen, 0, Difficulty.Labels.Length - 1);
+            TrackChoice(settings, "DIFFICULTY", Difficulty.Labels[heat], "heat", () => Difficulty.Chosen = (heat + 1) % Difficulty.Labels.Length);
+
+            var detail = page.Q<ScrollView>("track-details").contentContainer;
+            detail.Clear();
+            var plate = AddBox(detail, "event-nameplate");
+            AddLabel(plate, copy.kind.ToUpperInvariant(), "stamp");
+            AddLabel(plate, EventBoardName(evt), "event-ticket-title");
+            AddLabel(detail, copy.goal, "event-goal");
+            AddLabel(detail, rules.blurb, "event-detail");
+            EventSpec(detail, "TRAFFIC", rules.traffic ? "On" : "Off");
+            EventSpec(detail, "PICKUPS", rules.pickups ? "On" : "Off");
+            AddLabel(detail, copy.reward, "event-detail");
+            var action = Clear(page, "track-action");
+            AddButton(action, rules.rivals == 0 ? "START RUN" : "START RACE", () => MenuRouter.StartQuickRace(quickLaps, quickRivals), "start-race", primary: true);
+        }
+
+        static string EventBoardName(RaceEventType type) =>
+            type == RaceEventType.TimeTrial ? "TIME TRIAL" : QuickRaceRules.EventLabel(type).ToUpperInvariant();
+
+        void WireVenueRail(ScrollView venues)
+        {
+            var arrows = page.Q("venue-arrows");
+            var back = page.Q<Button>("venue-back");
+            var next = page.Q<Button>("venue-next");
+            float MaxScroll() => Mathf.Max(0f, venues.contentContainer.layout.width - venues.contentViewport.layout.width);
+            void UpdateArrows()
+            {
+                float limit = MaxScroll();
+                arrows.style.display = limit > 1f ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            void Scroll(float pixels)
+            {
+                venues.scrollOffset = new Vector2(Mathf.Clamp(venues.scrollOffset.x + pixels, 0f, MaxScroll()), 0f);
+            }
+
+            SetAction(back, () => Scroll(-venues.contentViewport.layout.width * .75f));
+            SetAction(next, () => Scroll(venues.contentViewport.layout.width * .75f));
+            venues.contentViewport.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                float width = venues.contentViewport.layout.width;
+                foreach (var card in venues.contentContainer.Children())
+                    card.style.width = Mathf.Max(137f, Mathf.Floor(width / 5f) - 6f);
+                UpdateArrows();
+            });
+            venues.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => UpdateArrows());
+            venues.RegisterCallback<WheelEvent>(evt =>
+            {
+                if (MaxScroll() <= 1f) return;
+                Scroll((Mathf.Abs(evt.delta.x) > Mathf.Abs(evt.delta.y) ? evt.delta.x : evt.delta.y) * 24f);
+                evt.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
+        }
+
+        void DrawEventWeather(RaceCatalog.Track track, RaceEventType evt)
+        {
+            bool locked = evt == RaceEventType.PowerCut;
+            var catalog = WeatherCatalog.Instance;
+            var preset = catalog?.Find(locked ? "night" : WeatherChoice.Quick);
+            var effective = preset ?? catalog?.Find(track?.defaultWeather);
+            var button = page.Q<Button>("weather");
+            string label = locked ? "Night · Locked" : preset?.displayName ?? "Track default";
+            eventWeatherName.text = label;
+            eventWeatherIcon.SetWeather(effective);
+            button.tooltip = locked ? "Power Cut runs at night" : label + ". Select to cycle weather presets.";
+            button.SetEnabled(!locked);
+        }
+
+        void EventSpec(VisualElement detail, string title, string value)
+        {
+            var row = AddBox(detail, "event-spec row between");
+            AddLabel(row, title, "stamp");
+            AddLabel(row, value, "stamp");
         }
 
         void TrackChoice(VisualElement detail, string title, string value, string id, Action change)
         {
-            var row = AddBox(detail, "setting-row row between");
+            var row = AddBox(detail, "event-setting row between");
             AddLabel(row, title, "stamp");
             AddButton(row, value + "   ›", () =>
             {
@@ -185,6 +280,8 @@ namespace ShiftRush.UI
                     CaseLine(dossier, "Main goal", CaseBoardPanel.Goal(episode));
                     CaseLine(dossier, "Where", FindTrack(episode.trackId)?.displayName ?? episode.trackId);
                     CaseLine(dossier, "Pay", status == StoryProgress.State.Closed ? "PAID" : Money(episode.payout));
+                    var prize = RaceCatalog.Instance?.cars.Find(c => c.id == episode.prizeCar);
+                    if (prize != null) CaseLine(dossier, "Prize car", PlayerProfile.OwnsCar(prize) ? prize.displayName + " (WON)" : prize.displayName + " / win it");
                 }
                 AddButton(dossier, sealedEpisode ? "Episode sealed" : status == StoryProgress.State.Closed ? "Replay episode" : "Open episode",
                     () => Go("brief"), "open-episode", primary: true).SetEnabled(status is StoryProgress.State.Open or StoryProgress.State.Closed);

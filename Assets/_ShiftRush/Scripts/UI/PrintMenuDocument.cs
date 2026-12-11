@@ -15,6 +15,7 @@ namespace ShiftRush.UI
         [SerializeField] Font headlineFont;
         [SerializeField] Font monoFont;
         const string PaperKey = "GripPro.MenuPaper";
+        const int NightPaper = 2;
         readonly Dictionary<string, VisualElement> pages = new();
         VisualElement desk, page, overlay, drawer, signOff, mast;
         Label hype, viewers, audience, paperLabel;
@@ -67,13 +68,13 @@ namespace ShiftRush.UI
             desk.RegisterCallback<NavigationSubmitEvent>(StopSubmit, TrickleDown.TrickleDown);
             feed = GetComponent<TheFeed>();
             BindUi();
-            SetPaper(PlayerPrefs.GetInt(PaperKey, 0), false);
+            SetPaper(PlayerPrefs.GetInt(PaperKey, NightPaper), false);
             ApplyTextSize(PlayerPrefs.GetInt("HorizontalSelector_SR_PrintTextSize", 0));
             if (PlayerPrefs.HasKey("SR_PrintResolution")) ApplyResolution(PlayerPrefs.GetInt("SR_PrintResolution"));
             CreatePreview();
             Vehicles.ControlBindings.Apply();
             initialized = true;
-            Go(StoryProgress.TakeReturnToBoard() ? "board" : "home");
+            Go(StoryProgress.TakeReturnToBoard() ? "board" : MenuRouter.TakeReturnToEventBoard() ? "tracks" : "home");
         }
 
         void BindUi()
@@ -120,6 +121,7 @@ namespace ShiftRush.UI
             if (openDialog != null) CloseDialog();
             if (page != null) page.style.display = DisplayStyle.None;
             screen = destination;
+            desk.EnableInClassList("event-board-live", screen == "tracks");
             page = pages[destination];
             page.style.display = DisplayStyle.Flex;
             // The garage shows the workshop full screen behind its cards; other pages show it in a framed photo.
@@ -292,9 +294,9 @@ namespace ShiftRush.UI
 
         void SetPaper(int style, bool save = true)
         {
-            paper = Mathf.Clamp(style, 0, 2);
+            paper = Mathf.Clamp(style, 0, NightPaper);
             desk.EnableInClassList("dim", paper == 0);
-            desk.EnableInClassList("night", paper == 2);
+            desk.EnableInClassList("night", paper == NightPaper);
             string name = paper == 0 ? "Dim" : paper == 1 ? "Light" : "Night";
             paperButton.text = "Paper / " + name;
             paperLabel.text = name + " PAPER";
@@ -322,14 +324,17 @@ namespace ShiftRush.UI
                 showroom.PreviewLensScale = 1.1f; // home: a touch wider so the stream screen fits
                 if (showroom.ShownCar != RaceSession.Car) showroom.Show(RaceSession.Car);
             }
-            SetPreview(page.Q("home-art"), "Channel 13 / Underground league");
+            if (preview != null) SetPreview(page.Q("home-art"), "CHANNEL 13 / UNDERGROUND LEAGUE");
         }
 
         void CreatePreview()
         {
             previewCamera = Camera.main;
             if (previewCamera == null || showroom == null) return;
-            preview = new RenderTexture(1280, 720, 24) { name = "Illegal Print Showroom" };
+            // Sized to the screen (16:9, up to 2560 wide), not a fixed 1280x720: on a Retina or 1440p screen the
+            // home photo frame is far bigger than 1280 pixels and a small picture stretched into it looks pixelated.
+            int pw = Mathf.Clamp(Screen.width, 1280, 2560);
+            preview = new RenderTexture(pw, Mathf.RoundToInt(pw * 9f / 16f), 24) { name = "Illegal Print Showroom", antiAliasing = 2 };
             preview.Create();
             previewCamera.targetTexture = preview;
             var output = new GameObject("Menu display camera");

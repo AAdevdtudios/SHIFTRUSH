@@ -36,13 +36,16 @@ namespace ShiftRush.Race
         static void TryStart()
         {
             var e = StoryProgress.ActiveEpisode;
-            if (e == null || !e.police) return;
+            bool heatRun = e == null && QuickRaceRules.EventNow == RaceEventType.HeatRun;
+            if ((e == null || !e.police) && !heatRun) return;
             if (FindFirstObjectByType<RaceLine>() == null || FindFirstObjectByType<PoliceChase>() != null) return;
-            new GameObject("Police Chase").AddComponent<PoliceChase>().cars = e.policeCars;
+            new GameObject("Police Chase").AddComponent<PoliceChase>().cars = heatRun ? 3 : e.policeCars;
         }
 
         public int cars = 2;
         public float Bust { get; private set; }
+        internal bool PursuitActive => cops.Count > 0;
+        internal static int SecondsUntilPursuit(float raceTime) => Mathf.CeilToInt(Mathf.Max(0f, JoinAfter - raceTime));
         public static PoliceChase Current { get; private set; }
 
         /// <summary>The Scrambler skill: the bust meter back to empty.</summary>
@@ -138,7 +141,7 @@ namespace ShiftRush.Race
             Bust = Mathf.Clamp01(Bust);
             if (meter != null)
             {
-                meter.alpha = Mathf.MoveTowards(meter.alpha, 1f, Time.deltaTime * 2f);
+                meter.alpha = GameSettings.RaceHudVisible && !RaceHudDocument.HasEventCard ? Mathf.MoveTowards(meter.alpha, 1f, Time.deltaTime * 2f) : 0f;
                 fill.fillAmount = Bust;
                 fill.color = Color.Lerp(Magenta, new Color(1f, 0.1f, 0.15f), Bust);
                 label.text = pinned && kmh < SlowKmh ? "BUST  //  SHAKE THEM" : (Bust > 0.01f ? "BUST" : "COPS ON YOU");
@@ -151,6 +154,15 @@ namespace ShiftRush.Race
             over = true;
             race.Player.vehicle.SetControllable(false);
             busted.alpha = 1f;
+            if (StoryProgress.ActiveEpisode == null)
+            {
+                // Heat Run (quick race): busted is out of the race, results as normal.
+                var me = race.Player;
+                yield return new WaitForSeconds(1.5f);
+                if (RaceHudDocument.HasEventCard) busted.alpha = 0f;
+                race.Eliminate(me);
+                yield break;
+            }
             StoryProgress.Report(99, 0, 0); // a lost race: back to the case board
             yield return new WaitForSeconds(3.5f);
             SceneLoader.Load("MainMenu", "GRIP PRO", "BUSTED", "The cops got you. Speed shakes them, slowing down feeds them.");

@@ -66,6 +66,18 @@ namespace ShiftRush.UI
                 int next = i;
                 AddButton(tabs, names[i], () => RefreshCar("fit-" + next, () => { fitTab = next; part = null; }), "fit-" + i, fitTab == i);
             }
+            // Which room the car stands in: the daylight Workshop or the Night Garage (remembered).
+            var rooms = VFX.GarageRooms.Instance;
+            if (!shopping && rooms != null && rooms.rooms.Length > 1)
+            {
+                AddLabel(tools, "ROOM", "stamp");
+                var roomTabs = AddBox(tools, "row tabs");
+                for (int i = 0; i < rooms.rooms.Length; i++)
+                {
+                    int room = i;
+                    AddButton(roomTabs, rooms.rooms[i].name, () => RefreshCar("room-" + room, () => rooms.Choose(room)), "room-" + i, rooms.Current == i);
+                }
+            }
             var paintControls = Clear(page, "tool-mid");
             AddLabel(paintControls, "PAINT", "stamp");
             var palette = AddBox(paintControls, "row tabs");
@@ -108,18 +120,18 @@ namespace ShiftRush.UI
                     var entry = catalog.cars[i];
                     if (lastTier != entry.tier) { AddLabel(list, entry.tier.ToString().ToUpperInvariant(), "stamp tier-divider"); lastTier = entry.tier; }
                     int index = i;
-                    var card = AddButton(list, TicketText(entry.displayName, PlayerProfile.OwnsCar(entry) ? "OWNED" : Money(entry.price)),
+                    var card = AddButton(list, TicketText(entry.displayName, PlayerProfile.CarTag(entry, Money)),
                         () => RefreshCar("car-" + index, () => carIndex = index), "car-" + i, i == carIndex);
                     Thumb(card, entry.thumbnail);
                 }
-                Checkout(checkout, owned ? "OWNED" : Money(car.price), owned ? "Select car" : "Buy car", () =>
+                Checkout(checkout, PlayerProfile.CarTag(car, Money), owned ? "Select car" : car.RivalOnly ? "Win it in story" : "Buy car", () =>
                 {
                     if (!owned && !PlayerProfile.BuyCar(car)) return;
                     RaceSession.CarIndex = carIndex;
                     MenuSounds.Confirm();
                     if (owned) Go(garageReturn);
                     else RefreshCar("checkout");
-                }, owned || PlayerProfile.Hype >= car.price);
+                }, owned || (!car.RivalOnly && PlayerProfile.Hype >= car.price));
                 return;
             }
             AddLabel(categories, fitTab == 1 ? "TYRE RACK" : "SPOILER RACK", "stamp");

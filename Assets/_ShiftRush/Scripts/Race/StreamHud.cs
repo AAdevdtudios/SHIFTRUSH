@@ -83,6 +83,7 @@ namespace ShiftRush.Race
         // Hype per move, before the streak multiplier.
         static readonly int[] DriftTierHype = { 0, 100, 220, 380 };
         const int KnockHype = 150, LandingHype = 40, PlaceHype = 1200;
+        const float MaxStreak = 2f, MaxMultiplier = 3f; // viewer streak cap, and streak x boost cap per move
 
         RaceManager race;
         GripMoves grip;
@@ -104,15 +105,18 @@ namespace ShiftRush.Race
         int dareCount, dareGoal, dareReward01;
         string dareResult; float dareResultUntil;
         string dareTitleText, dareRequester, latestChat;
-        string eventCue;
+        float raceNoticeUntil;
+        (string title, string detail, int revision) raceNotice;
         float latestChatUntil;
         int dareVoteCount;
         internal float Viewers => viewers;
         internal float PeakViewers => peakViewers;
         internal float Streak => streak;
+        internal const float StreakCap = MaxStreak;
         internal int RunHype => sessionHype;
         internal string LatestChat => Time.unscaledTime < latestChatUntil ? latestChat : "";
-        internal string EventCue => Time.unscaledTime < calloutUntil ? eventCue : null;
+        internal (string title, string detail, int revision) RaceNotice =>
+            Time.unscaledTime < raceNoticeUntil ? raceNotice : default;
         internal bool DareActive => dare != DareKind.None;
         internal int DareSeconds => Mathf.CeilToInt(Mathf.Clamp(dareEnds - Time.unscaledTime, 0f, dareDuration) - .001f);
         internal float DareTime01 => Mathf.Clamp01((dareEnds - Time.unscaledTime) / Mathf.Max(1f, dareDuration));
@@ -157,6 +161,10 @@ namespace ShiftRush.Race
             Skills.SkillHit.Landed += OnSkillHit;
             GripMoves.Landed += OnLanded;
             GripMoves.Dodged += OnDodged;
+            Skills.SkillUser.Wrecked += OnWrecked;
+            Traffic.NearMiss += OnNearMiss;
+            Traffic.WrongWay += OnWrongWay;
+            Traffic.RivalSmash += OnRivalSmash;
             if (race != null) race.Finished += OnFinished;
         }
 
@@ -175,6 +183,10 @@ namespace ShiftRush.Race
             Skills.SkillHit.Landed -= OnSkillHit;
             GripMoves.Landed -= OnLanded;
             GripMoves.Dodged -= OnDodged;
+            Skills.SkillUser.Wrecked -= OnWrecked;
+            Traffic.NearMiss -= OnNearMiss;
+            Traffic.WrongWay -= OnWrongWay;
+            Traffic.RivalSmash -= OnRivalSmash;
             if (race != null) race.Finished -= OnFinished;
         }
 
@@ -212,7 +224,9 @@ namespace ShiftRush.Race
 
         void OnKnocked(GameObject attacker, GameObject victim, float damage, int chain)
         {
+            if (grip != null && victim == grip.gameObject && attacker != null) { hitMe[attacker] = Time.time; return; }
             if (grip == null || attacker != grip.gameObject) return;
+            Payback(victim);
             knockCount++; bestChain = Mathf.Max(bestChain, chain);
             int h = Award(KnockHype * chain, ref knockHype, 0.4f * chain);
             Callout(chain > 1 ? "CHAIN KNOCK x" + chain : "KNOCK", "+" + h + " HYPE", true);
@@ -223,7 +237,10 @@ namespace ShiftRush.Race
         // A skill that only spun them out (a roll is paid as a knock, through KnockTumble).
         void OnSkillHit(ShiftRush.Race.Skills.SkillUser attacker, ShiftRush.Race.Skills.SkillUser victim, ShiftRush.Race.Skills.SkillType skill, bool rolled)
         {
+            if (victim != null && victim.IsPlayer && attacker != null && attacker != victim && attacker.Vehicle != null)
+                hitMe[attacker.Vehicle.Transform.gameObject] = Time.time;
             if (rolled || attacker == null || !attacker.IsPlayer || victim == attacker) return;
+            if (victim != null && victim.Vehicle != null) Payback(victim.Vehicle.Transform.gameObject);
             int h = Award(SkillHitHype, ref knockHype, 0.15f);
             Callout(ShiftRush.Race.Skills.Skills.Name(skill) + " HIT", "+" + h + " HYPE", true);
             if (Random.value < 0.5f) Chat(KnockLines);
@@ -251,24 +268,141 @@ namespace ShiftRush.Race
             if (perfect || Random.value < 0.4f) Chat(DodgeLines);
         }
 
+        // ------------------------------------------------------------------ rewards: payback, takedown, overtake, near miss
+
+        static readonly string[] PaybackLines = { "PAYBACK", "he had that coming", "revenge arc", "don't touch the rookie", "returned to sender" };
+        static readonly string[] TakedownLines = { "TAKEDOWN", "WRECKED", "call the tow truck", "GG", "channel 13 needs a replay of that" };
+        static readonly string[] OvertakeLines = { "PASSED", "see ya", "moving up", "lane change merchant", "out of the way" };
+        static readonly string[] WrongWayLines = { "HE'S IN THE WRONG LANE", "oncoming!!", "this guy has no fear", "channel 13 does not condone this", "insurance hates him", "wrong side wrong side" };
+        static readonly string[] SmashLines = { "{0} just deleted a minivan", "{0} said MOVE", "{0} isn't stopping for anyone", "rip that family car", "{0} sends it" };
+        float riskHypeOwed, wrongWaySince, lastWrongWayCallout = -10f;
+
+        /// <summary>Entering the oncoming lanes at speed: a callout (not every time, it'd nag) and the chat loses it.</summary>
+        void OnWrongWay(bool on)
+        {
+            if (!Racing) return;
+            if (on) wrongWaySince = Time.unscaledTime;
+            if (on && Time.unscaledTime - lastWrongWayCallout > 8f)
+            {
+                lastWrongWayCallout = Time.unscaledTime;
+                Callout("WRONG WAY", "NITRO FILLING", true, showInRaceNotices: false);
+                if (Random.value < 0.6f) Chat(WrongWayLines);
+            }
+        }
+
+        /// <summary>Hype for every second in the risk lane, paid in chunks so it counts up rather than trickles.</summary>
+        void PayRiskLane()
+        {
+            if (!Racing || !Traffic.PlayerWrongWay) return;
+            var kit = TrafficKit.Instance;
+            riskHypeOwed += (kit != null ? kit.wrongWayHypePerSecond : 12f) * Time.deltaTime;
+            if (riskHypeOwed < 25f) return;
+            riskHypeOwed -= 25f;
+            Award(25, ref rollHype, 0.05f);
+            if (Time.unscaledTime - wrongWaySince > 4f && Random.value < 0.3f) Chat(WrongWayLines);
+        }
+
+        void OnRivalSmash(string who)
+        {
+            if (!Racing || Random.value > 0.5f) return;
+            string name = who.Replace("Rival - ", "");
+            string line = string.Format(SmashLines[Random.Range(0, SmashLines.Length)], name);
+            Chat(new[] { line });
+        }
+
+        static readonly string[] NearMissLines = { "THAT WAS CLOSE", "inches", "threading the needle", "my heart", "no brakes no fear" };
+        const int PaybackHype = 160, TakedownHype = 350, OvertakeHype = 70, NearMissHype = 45;
+        const float OncomingBonus = 1.8f; // threading past a car coming at you pays more
+        const float PaybackWindow = 8f;
+
+        readonly Dictionary<GameObject, float> hitMe = new Dictionary<GameObject, float>();
+        readonly Dictionary<int, float> placeRewardedAt = new Dictionary<int, float>();
+        int lastPlace = -1, nearChain; float nearChainUntil, lastPlaceGainAt;
+
+        /// <summary>Hitting back a rival who hit you in the last few seconds pays extra.</summary>
+        void Payback(GameObject victim)
+        {
+            if (victim == null || !hitMe.TryGetValue(victim, out float at) || Time.time - at > PaybackWindow) return;
+            hitMe.Remove(victim);
+            int h = Award(PaybackHype, ref knockHype, 0.3f);
+            Callout("PAYBACK", "+" + h + " HYPE", true);
+            Chat(PaybackLines);
+        }
+
+        /// <summary>The player's attack wrecked a rival.</summary>
+        void OnWrecked(ShiftRush.Race.Skills.SkillUser victim, ShiftRush.Race.Skills.SkillUser by)
+        {
+            if (!Racing || by == null || !by.IsPlayer || victim == null || victim == by) return;
+            int h = Award(TakedownHype, ref knockHype, 0.5f);
+            Callout("TAKEDOWN", "+" + h + " HYPE", true);
+            Chat(TakedownLines);
+        }
+
+        /// <summary>Each place gained pays, two at once pays double. A place won't pay again for a few seconds, so
+        /// swapping back and forth with one rival isn't a hype farm.</summary>
+        void CheckOvertakes()
+        {
+            if (race == null || race.Player == null || !Racing) { lastPlace = -1; return; }
+            int place = race.PositionOf(race.Player);
+            if (lastPlace < 0) { lastPlace = place; return; }
+            if (place < lastPlace)
+            {
+                int gained = 0;
+                for (int p = lastPlace - 1; p >= place; p--)
+                {
+                    if (placeRewardedAt.TryGetValue(p, out float t) && Time.time - t < 10f) continue;
+                    placeRewardedAt[p] = Time.time;
+                    gained++;
+                }
+                if (gained > 0)
+                {
+                    bool quick = Time.time - lastPlaceGainAt < 1.5f;
+                    int h = Award(OvertakeHype * gained * (quick ? 2 : 1), ref knockHype, 0.12f * gained);
+                    Callout(gained > 1 || quick ? "DOUBLE OVERTAKE" : "OVERTAKE", "+" + h + " HYPE", gained > 1 || quick);
+                    if (Random.value < 0.35f) Chat(OvertakeLines);
+                    lastPlaceGainAt = Time.time;
+                }
+            }
+            lastPlace = place;
+        }
+
+        /// <summary>Brushed past traffic at speed without touching. Back to back, they chain.</summary>
+        void OnNearMiss(float closeness, bool oncoming)
+        {
+            if (!Racing) return;
+            nearChain = Time.unscaledTime < nearChainUntil ? nearChain + 1 : 1;
+            nearChainUntil = Time.unscaledTime + 3f;
+            float bonus = oncoming ? OncomingBonus : 1f;
+            float chainK = Mathf.Min(2f, 1f + 0.25f * (nearChain - 1)); // each extra car in a chain +25%, capped at double
+            int h = Award(Mathf.RoundToInt(NearMissHype * bonus * (1f + closeness) * chainK), ref rollHype, oncoming ? 0.15f : 0.1f);
+            string title = oncoming ? "HEAD-ON" : "NEAR MISS";
+            Callout(nearChain > 1 ? title + " x" + nearChain : title, "+" + h + " HYPE", nearChain > 1 || oncoming);
+            if (nearChain >= 3 || Random.value < 0.25f) Chat(NearMissLines);
+        }
+
         /// <summary>Adds Hype for a move with the current streak, and builds the streak.</summary>
         int Award(int baseHype, ref int bucket, float streakGain)
         {
-            int h = Mathf.RoundToInt(baseHype * streak * (Boosted ? 2f : 1f));
+            // Streak and boost together never more than x3 on one move (they used to reach x6 and flood the economy).
+            int h = Mathf.RoundToInt(baseHype * Mathf.Min(MaxMultiplier, streak * (Boosted ? 2f : 1f)));
             HypeGained?.Invoke(h);
             bucket += h;
             sessionHype += h;
             streakHype += h - baseHype;
-            streak = Mathf.Min(3f, streak + streakGain);
+            streak = Mathf.Min(MaxStreak, streak + streakGain);
             streakPeak = Mathf.Max(streakPeak, streak);
             coolOff = 0f;
             viewersTarget += h * 6f;
             return h;
         }
 
-        void Callout(string title, string sub, bool punch)
+        void Callout(string title, string sub, bool punch, bool showInRaceNotices = true)
         {
-            eventCue = string.IsNullOrEmpty(sub) ? title : title + "  /  " + sub;
+            if (showInRaceNotices)
+            {
+                raceNotice = (title, sub, raceNotice.revision + 1);
+                raceNoticeUntil = Time.unscaledTime + 1.6f;
+            }
             if (calloutTitle) calloutTitle.text = title;
             if (calloutSub) { calloutSub.text = sub ?? ""; calloutSub.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(sub)); } // the chip behind it too
             calloutUntil = Time.unscaledTime + 1.6f;
@@ -362,7 +496,7 @@ namespace ShiftRush.Race
             dareHype += dareReward01;
             sessionHype += dareReward01;
             viewersTarget += 4000f;
-            Callout("DARE DONE", "+" + dareReward01 + " HYPE", true);
+            Callout("DARE DONE", "+" + dareReward01 + " HYPE", true, showInRaceNotices: false);
             dareResult = "DONE"; dareResultUntil = Time.unscaledTime + 1.5f;
             dareNext = RaceClock + Random.Range(40f, 60f);
         }
@@ -507,6 +641,8 @@ namespace ShiftRush.Race
         {
             float dt = Time.unscaledDeltaTime;
             FindPlayer();
+            CheckOvertakes();
+            PayRiskLane();
             if (liveLayer) liveLayer.alpha = Mathf.MoveTowards(liveLayer.alpha, banked ? 0f : 1f, dt * 3f);
 
             // Streak cools off after a few seconds of dull driving.
@@ -515,7 +651,7 @@ namespace ShiftRush.Race
             if (streakText) streakText.text = "x" + streak.ToString("0.0") + " STREAK";
             if (streakSegments != null)
             {
-                float lit = (streak - 1f) / 2f * streakSegments.Length;
+                float lit = (streak - 1f) / (MaxStreak - 1f) * streakSegments.Length;
                 for (int i = 0; i < streakSegments.Length; i++)
                     if (streakSegments[i]) streakSegments[i].color = i + 1 <= lit ? gold : (i < lit ? new Color(gold.r, gold.g, gold.b, 0.45f) : off);
             }

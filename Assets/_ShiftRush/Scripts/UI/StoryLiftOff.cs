@@ -57,6 +57,9 @@ namespace ShiftRush.UI
         public static bool Run(StoryCatalog.Episode e, System.Func<bool> start)
         {
             if (Running) return true;
+            // Slim talks from Go Live on, over this ride if it plays, then over the loading screen and the race start.
+            var talk = ShiftRush.Cinematics.RadioTalkOverlay.Play(Resources.Load<ShiftRush.Cinematics.IntroTalk>("SR_LiftOffTalk"),
+                TrackName(e), RivalName(e), RaceSession.Car != null ? RaceSession.Car.displayName : "", true);
             var room = FindFirstObjectByType<Showroom>();
             if (room == null || room.CurrentCar == null || Camera.main == null) return false;
             var lifter = room.transform.Find("Showcase Set/Heavy Lifter");
@@ -79,10 +82,31 @@ namespace ShiftRush.UI
                 if (tr != null) r.sharedMaterials = tr.sharedMaterials;
             }
             Running = true;
+            s.talk = talk;
             return s.Setup();
         }
 
         void OnDestroy() { Running = false; }
+
+        // Slim's random radio talk (Resources/SR_LiftOffTalk, edit the lines there). Skipping the ride hushes him.
+        ShiftRush.Cinematics.RadioTalkOverlay talk;
+
+        static string TrackName(StoryCatalog.Episode e)
+        {
+            var t = RaceCatalog.Instance != null && e != null ? RaceCatalog.Instance.tracks.Find(x => x.id == e.trackId) : null;
+            return t != null ? t.displayName : "the track";
+        }
+
+        static string RivalName(StoryCatalog.Episode e)
+        {
+            if (e == null) return "the board";
+            if (e.opponents != null && e.opponents.Length > 0 && RivalCast.Instance != null)
+            {
+                var c = RivalCast.Instance.Find(e.opponents[0]);
+                if (c != null) return c.name;
+            }
+            return string.IsNullOrEmpty(e.rival) ? "the board" : e.rival;
+        }
 
         bool Setup()
         {
@@ -409,7 +433,7 @@ namespace ShiftRush.UI
                 t += dt * speed;
                 // Ignore keys for the first moment: the press that started this (Go Live, or the last line of the
                 // call before it) would otherwise skip the whole thing on frame one.
-                if (t > 0.6f && SkipPressed()) skipping = true;
+                if (t > 0.6f && SkipPressed()) { skipping = true; if (talk != null) talk.Stop(); }
                 Step(dt * speed, dt);
                 yield return null;
             }

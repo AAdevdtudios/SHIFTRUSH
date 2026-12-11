@@ -34,9 +34,12 @@ namespace ShiftRush.Race
             public float wrongWayTime;
             public bool suspended;              // away in a SHIFT world: not tracked
             public Color color = Color.white;   // minimap dot
+            public bool eliminated;             // knocked out by an event (Signal Loss, busted in a Heat Run)
+            public float outAt;
 
             public float Score(float lapLength)
             {
+                if (eliminated) return -1e9f + outAt; // out later ranks higher
                 return finished ? 1e9f - finishTime : (lap - 1) * lapLength + progress;
             }
         }
@@ -61,9 +64,48 @@ namespace ShiftRush.Race
         public Racer Player { get; private set; }
         public readonly List<Racer> Racers = new List<Racer>();
         public float BestLap { get; private set; }
+        internal float SprintFinishDistance => gateDistance != null && gateDistance.Length > 1
+            ? gateDistance[gateDistance.Length - 1] : Line.length;
 
         public event System.Action<int> CountdownTick;      // 3,2,1,0(GO)
         public event System.Action<Racer, float, bool> LapCompleted; // racer, lap time, new best
+        public event System.Action<Racer, int> GateCrossed;          // racer, gate index (splits)
+        /// <summary>An event's own order for the final standings (Ratings War). Null = by race position.</summary>
+        public System.Comparison<Racer> CustomOrder;
+
+        void SortStandings()
+        {
+            if (CustomOrder != null && CurrentState == State.Finished) Racers.Sort(CustomOrder);
+            else Racers.Sort((a, b) => b.Score(Line.length).CompareTo(a.Score(Line.length)));
+        }
+
+        /// <summary>Out of the race (Signal Loss, a Heat Run bust). A rival's car leaves the road; the player's race ends here.</summary>
+        public void Eliminate(Racer r)
+        {
+            if (r == null || r.finished) return;
+            r.eliminated = true; r.finished = true; r.outAt = Time.time; r.finishTime = Time.time - startTime;
+            if (r.isPlayer) { r.vehicle.SetControllable(false); EndForPlayer(r); }
+            else r.vehicle.Transform.gameObject.SetActive(false);
+        }
+
+        /// <summary>Finish a racer now, wherever it is (an event decided the race early: a duel won, last car on air).</summary>
+        public void FinishNow(Racer r)
+        {
+            if (r == null || r.finished) return;
+            r.finished = true; r.finishTime = Time.time - startTime;
+            if (r.isPlayer) EndForPlayer(r);
+        }
+
+        void EndForPlayer(Racer r)
+        {
+            CurrentState = State.Finished;
+            SortStandings(); // final standings now
+            var log = new System.Text.StringBuilder("[RACE] Finish standings:");
+            foreach (var o in Racers) log.Append(" " + PositionOf(o) + "." + o.name + (o.eliminated ? " out" : o.finished ? " " + FormatTime(o.finishTime) : " lap " + o.lap + " at " + o.progress.ToString("0") + " m, next gate " + o.nextGate));
+            Debug.Log(log.ToString());
+            CinematicMoment.Play(CinematicMoment.Reason.Finish, 3f);
+            Finished?.Invoke(r);
+        }
         public event System.Action<Racer> FinalLap;
         public event System.Action<Racer> Finished;
 
@@ -81,7 +123,7 @@ namespace ShiftRush.Race
             if (walls != null && propLayer >= 0) foreach (var t in walls.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = propLayer;
             Line = GetComponent<RaceLine>();
             if (Line == null) Line = FindFirstObjectByType<RaceLine>();
-            TotalLaps = ShiftRush.Core.QuickRaceRules.Laps(gameObject.scene.name, Line != null ? Line.laps : 3);
+            TotalLaps = Line != null && Line.pointToPoint ? 1 : ShiftRush.Core.QuickRaceRules.Laps(gameObject.scene.name, Line != null ? Line.laps : 3);
             BestLap = PlayerPrefs.GetFloat(BestKey, 0f);
             if (Line != null && Line.gates != null)
             {
@@ -109,6 +151,7 @@ namespace ShiftRush.Race
             held = false;
             var r = Find(v);
             if (r == null || r.finished || r.suspended || Line == null || r.nextGate != 0) return d;
+            if (Line.pointToPoint) return d; // a sprint has no lap start to hold back from (it sent cars to the far end)
             if (Mathf.Repeat(d, Line.length) >= LapStartWindow) return d;
             held = true;
             return Line.length - 12f;
@@ -189,7 +232,7 @@ namespace ShiftRush.Race
             }
 
             foreach (var r in Racers.ToArray()) Track(r); // a finish re-sorts the list mid-loop
-            Racers.Sort((a, b) => b.Score(Line.length).CompareTo(a.Score(Line.length)));
+            SortStandings();
         }
 
         /// <summary>Skips the countdown and starts the race now. Cars the caller still holds stay held: it frees them itself.</summary>
@@ -314,7 +357,8 @@ namespace ShiftRush.Race
             Vector3 p = r.vehicle.Transform.position;
             // Follow the car along the lap, only near where it was. Off the road (flying off, run wide into the
             // scenery) its progress holds where it left the track, so it can't jump to another part of the circuit.
-            int cand = Line.NearestLocal(p, r.nearest, 60f);
+            // A sprint's grid is spread down the road from its first end: find each car properly before the start.
+            int cand = Line.pointToPoint && !r.started ? Line.Nearest(p) : Line.NearestLocal(p, r.nearest, 60f);
             float offRoad = Vector3.ProjectOnPlane(Line.points[cand] - p, Vector3.up).magnitude;
             bool onRoad = offRoad < Line.halfWidth + 30f || (ShortcutPath.All.Count > 0 && ShortcutPath.OnAny(p));
             if (onRoad) r.nearest = cand;
@@ -322,12 +366,27 @@ namespace ShiftRush.Race
             // Around the finish line the lap count and the spot can disagree for a moment: past the line before
             // the lap has counted (crossed wide of the gate), or rolled back over it after it counted. Rank by
             // where the car really is.
-            if (r.started && gateDistance != null && gateDistance.Length > 1)
+            if (r.started && gateDistance != null && gateDistance.Length > 1 && !Line.pointToPoint)
             {
                 if (r.nextGate == 0 && d < LapStartWindow) d += Line.length;
                 else if (r.nextGate == 1 && d > Mathf.Max(gateDistance[gateDistance.Length - 1], Line.length - 80f)) d -= Line.length;
             }
-            r.progress = r.started ? d : d - Line.length; // still behind the line: negative
+            // AI only: a gate it went past without the crossing registering (shoved wide, a reset, a jump) is
+            // credited once it is well past it, so a rival that really finished ahead is never ranked behind you.
+            // The player still has to cross every gate.
+            if (!r.isPlayer && r.started && onRoad && gateDistance != null && gateDistance.Length > 1)
+            {
+                int last = gateDistance.Length - 1;
+                float raw = Line.distances[r.nearest]; // before the finish-line ranking tweak above
+                for (int guard = 0; guard < gateDistance.Length && r.nextGate != 0 && !(Line.pointToPoint && r.nextGate == last)
+                     && gateDistance[r.nextGate] + 40f < raw && gateDistance[r.nextGate] + 400f > raw; guard++)
+                    r.nextGate = (r.nextGate + 1) % gateDistance.Length;
+                // The finish itself: past the line by 20 m and it never counted.
+                if (Line.pointToPoint ? r.nextGate == last && raw > gateDistance[last] + 20f
+                                      : r.nextGate == 0 && raw > 20f && raw < LapStartWindow)
+                { Crossed(r, Line.pointToPoint ? last : 0); if (r.finished) return; }
+            }
+            r.progress = r.started || Line.pointToPoint ? d : d - Line.length; // still behind the line: negative (a sprint counts from the road's start)
 
             // Wrong way: moving against the line's direction at speed.
             var vel = r.vehicle.Body != null ? r.vehicle.Body.linearVelocity : Vector3.zero;
@@ -354,8 +413,18 @@ namespace ShiftRush.Race
         void Crossed(Racer r, int g)
         {
             r.nextGate = (g + 1) % Line.gates.Length;
-            if (g != 0) return;
-            if (!r.started) { r.started = true; return; } // standing start: first pass of the line starts lap 1
+            if (r.started) GateCrossed?.Invoke(r, g);
+            if (Line.pointToPoint)
+            {
+                // A sprint: gate 0 is the start, the last gate is the finish. One run, then it's over.
+                if (g == 0) { r.started = true; return; }
+                if (g != Line.gates.Length - 1 || !r.started) return;
+            }
+            else
+            {
+                if (g != 0) return;
+                if (!r.started) { r.started = true; return; } // standing start: first pass of the line starts lap 1
+            }
 
             float lapTime = Time.time - r.lapStartTime;
             r.lapTimes.Add(lapTime);
@@ -373,13 +442,7 @@ namespace ShiftRush.Race
             {
                 r.finished = true;
                 r.finishTime = Time.time - startTime;
-                if (r.isPlayer)
-                {
-                    Racers.Sort((a, b) => b.Score(Line.length).CompareTo(a.Score(Line.length))); // final standings now
-                    CurrentState = State.Finished;
-                    CinematicMoment.Play(CinematicMoment.Reason.Finish, 3f);
-                    Finished?.Invoke(r);
-                }
+                if (r.isPlayer) EndForPlayer(r);
                 return;
             }
             r.lap++;

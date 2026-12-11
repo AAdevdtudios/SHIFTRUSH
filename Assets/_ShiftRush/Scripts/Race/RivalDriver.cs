@@ -30,7 +30,7 @@ namespace ShiftRush.Race
         RivalField field;
 
         int nearest = -1;
-        float lane, baseLane, stuckTime, steerSmooth, wantLane = float.NaN;
+        float lane, baseLane, stuckTime, steerSmooth, wantLane = float.NaN, laneRate = 3.5f;
         ShortcutPath onShortcut, decidedFor;
         bool decidedTake;
         readonly List<Transform> ramps = new List<Transform>();
@@ -42,6 +42,8 @@ namespace ShiftRush.Race
         float nextMoveCheck, lastRollAt = -10f, dodgeAt = -1f;
         int dodgeDir, driftCornerAt = -1000, driftDir;
         bool driftThisCorner;
+        /// <summary>Trailer camera use: drift every corner with any bend in it (off in normal races).</summary>
+        [System.NonSerialized] public bool showOffDrift;
         float driftSince;
         const float RollGap = 4f; // seconds between a rival's own rolls
         float raceStartedAt;
@@ -119,10 +121,13 @@ namespace ShiftRush.Race
             {
                 float laneTarget = Avoid(p, ref vLimit);
                 if (!float.IsNaN(wantLane)) laneTarget = wantLane;
+                // A sprint's finishers each pull into their own parking spot in the run-off.
+                float park = SprintRunOff.ParkLane(me);
+                if (!float.IsNaN(park)) laneTarget = park;
                 // An air-strike circle on the road ahead: the sharper drivers steer round it.
                 float dodge = Skills.Tornado.DodgeLane(d, lane, line.halfWidth, line.length);
                 if (!float.IsNaN(dodge) && profile.driftSkill + 0.35f > dodgeRoll) laneTarget = dodge;
-                lane = Mathf.MoveTowards(lane, laneTarget, dt * 3.5f);
+                lane = Mathf.MoveTowards(lane, laneTarget, dt * laneRate);
                 float td = d + look;
                 int ti = line.IndexAt(td);
                 target = line.PointAt(td) + line.Right(ti) * lane;
@@ -142,7 +147,7 @@ namespace ShiftRush.Race
                 float ease = field.easeOutFront >= 0f ? field.easeOutFront : field.catchUp;
                 vLimit *= 1f + band * (band > 0f ? push : ease);
             }
-            if (me.finished) vLimit *= 0.55f; // cool-down lap
+            if (me.finished) vLimit *= line.pointToPoint ? 0f : 0.55f; // cool-down lap (a sprint: pull up past the finish)
 
             // ---- steering
             Vector3 local = transform.InverseTransformPoint(target);
@@ -175,13 +180,15 @@ namespace ShiftRush.Race
             bool nitro = tank != null && tank.Nitro01 > 0.05f && err > 8f && Mathf.Abs(steerSmooth) < 0.2f && !me.finished;
 
             // ---- stuck: back on the line
-            bool racing = race.CurrentState != RaceManager.State.Countdown && !me.suspended;
+            // Not once it has finished: a parked finisher is meant to sit still. (Resetting them every 3 s teleported
+            // the whole pulled-up field onto the same spot at once, and the overlapping cars blew apart.)
+            bool racing = race.CurrentState != RaceManager.State.Countdown && !me.suspended && !me.finished;
             stuckTime = racing && speed < 2f ? stuckTime + dt : 0f;
             if (stuckTime > 3f && reset != null) { stuckTime = 0f; onShortcut = null; reset.ResetNow(); }
 
             // ---- moves: drift the tight corners, roll to knock or dodge
             bool drifting = DriftCorner(speed, sqrtGrip);
-            if (drifting) { throttle = 1f; brake = 0f; }
+            if (drifting) { throttle = showOffDrift ? 0.55f : 1f; brake = 0f; }
             UseRolls(p, speed);
 
             input.SetDriverInput(steerSmooth, throttle, brake, 0f, nitro);
@@ -193,22 +200,23 @@ namespace ShiftRush.Race
             if (drift == null || me.finished) return false;
             float cornerLimit = float.MaxValue;
             for (int k = 2; k < 8; k++) cornerLimit = Mathf.Min(cornerLimit, line.CornerSpeed(nearest + k) * sqrtGrip);
-            bool tight = cornerLimit < speed * 0.92f && Mathf.Abs(steerSmooth) > 0.35f;
+            bool tight = showOffDrift ? cornerLimit < speed * 1.02f && Mathf.Abs(steerSmooth) > 0.3f
+                                      : cornerLimit < speed * 0.92f && Mathf.Abs(steerSmooth) > 0.35f;
             // One decision per corner, so a rival commits or doesn't.
-            if (tight && Mathf.Abs(nearest - driftCornerAt) > 25) { driftCornerAt = nearest; driftThisCorner = Random.value < profile.driftSkill * drift.DriftEagerness; }
+            if (tight && Mathf.Abs(nearest - driftCornerAt) > 25) { driftCornerAt = nearest; driftThisCorner = showOffDrift || Random.value < profile.driftSkill * drift.DriftEagerness; }
             bool hold;
             if (drift.Drifting)
             {
                 // Like the player: the handbrake held while the corner keeps bending, let go as it straightens.
                 bool bending = cornerLimit < speed * 1.1f;
                 float least = Mathf.Lerp(0.2f, 0.5f, profile.driftSkill);
-                hold = Time.time - driftSince < least || (bending && Time.time - driftSince < 3f);
+                hold = Time.time - driftSince < least || (bending && Time.time - driftSince < (showOffDrift ? 1.6f : 3f));
                 if (!hold) driftThisCorner = false; // one drift per corner
             }
             else
             {
                 hold = driftThisCorner && tight && speed * 3.6f > drift.minKmh + 5f && Mathf.Abs(nearest - driftCornerAt) < 40
-                       && Time.time - driftSince > 1.5f;
+                       && Time.time - driftSince > (showOffDrift ? 0.8f : 1.5f);
                 if (hold) { driftDir = steerSmooth > 0f ? 1 : -1; driftSince = Time.time; }
             }
             drift.SetAIDrift(hold, driftDir);
@@ -283,6 +291,67 @@ namespace ShiftRush.Race
                     float theirs = r.vehicle.Body != null ? Vector3.Dot(r.vehicle.Body.linearVelocity, transform.forward) : 0f;
                     if (rel.z < 10f) vLimit = Mathf.Min(vLimit, theirs + rel.z * 0.4f);
                 }
+            }
+            // City traffic: seen further ahead the faster we close on it (oncoming cars close fast), judged by lane
+            // at the traffic's own spot on the line so bends don't fool it. The nearest one in our way decides: pass
+            // on a side that's clear of the others, or, boxed in, sit behind it.
+            laneRate = 3.5f;
+            Vector3 myVel = vehicle.Body != null ? vehicle.Body.linearVelocity : transform.forward * 20f;
+            myVel.y = 0f;
+            float mySpeed = myVel.magnitude;
+            float lineD = line.distances[nearest];
+            // Judged by where we'll really be when we reach it (at speed we run wide of our lane through bends),
+            // not where the lane says we are.
+            Rigidbody threat = null; float threatZ = float.MaxValue, threatLat = 0f, myLat = 0f, threatT = 0f; // traffic outranks a racer ahead
+            foreach (var tb in Traffic.Obstacles)
+            {
+                if (tb == null) continue;
+                Vector3 rel = transform.InverseTransformPoint(tb.position);
+                float closing = Vector3.Dot(myVel - tb.linearVelocity, transform.forward);
+                // The sharper the driver, the earlier they read it.
+                float reach = Mathf.Clamp(closing * 2.2f + 10f, 20f, 110f) * Mathf.Lerp(0.95f, 1.3f, profile.driftSkill);
+                if (rel.z <= -2f || rel.z > reach || rel.z >= threatZ) continue;
+                float tHit = Mathf.Max(0f, rel.z) / Mathf.Max(closing, 5f);
+                int at = line.IndexAt(lineD + Mathf.Max(0f, rel.z));
+                Vector3 tv = tb.linearVelocity; tv.y = 0f;
+                float mine = line.Lateral(p + myVel * tHit, at);
+                float theirs = line.Lateral(tb.position + tv * tHit, at);
+                if (Mathf.Abs(theirs - mine) > 3.8f) continue; // our paths don't cross
+                threat = tb; threatZ = rel.z; threatLat = theirs; myLat = mine; threatT = tHit;
+            }
+            if (threat != null)
+            {
+                float best = float.NaN, firstSide = Mathf.Abs(myLat - threatLat) > 0.3f ? Mathf.Sign(myLat - threatLat) : (threatLat > 0f ? -1f : 1f);
+                foreach (float side in new[] { firstSide, -firstSide })
+                {
+                    float pass = threatLat + side * 4.6f;
+                    if (Mathf.Abs(pass) > edge + 1.5f) continue;
+                    bool clear = true;
+                    foreach (var tb in Traffic.Obstacles)
+                    {
+                        if (tb == null || tb == threat) continue;
+                        float z = transform.InverseTransformPoint(tb.position).z;
+                        if (Mathf.Abs(z - threatZ) > 25f) continue;
+                        Vector3 tv = tb.linearVelocity; tv.y = 0f;
+                        int at = line.IndexAt(lineD + Mathf.Max(0f, z));
+                        if (Mathf.Abs(line.Lateral(tb.position + tv * threatT, at) - pass) < 3.4f) { clear = false; break; }
+                    }
+                    if (clear) { best = pass; break; }
+                }
+                float along = Vector3.Dot(threat.linearVelocity, transform.forward);
+                if (!float.IsNaN(best))
+                {
+                    // Shift the lane by how far our real path has to move, so the car itself clears it.
+                    laneTarget = Mathf.Clamp(lane + (best - myLat), -edge, edge);
+                    laneRate = Mathf.Lerp(9f, 13f, profile.driftSkill); // a swerve, sharper for the better drivers
+                    // Too close to swerve all the way: scrub some speed as well.
+                    // Too close to swerve all the way: the careful ones lift (difficulty), the brave keep their foot in.
+                    if (threatT < 1.1f && Mathf.Abs(myLat - threatLat) < 2.6f && field.trafficCaution > 0f)
+                        vLimit = Mathf.Min(vLimit, Mathf.Lerp(mySpeed, Mathf.Max(along + 5f, mySpeed * 0.8f), field.trafficCaution));
+                }
+                else // boxed in: hang back until a gap opens
+                    if (field.trafficCaution > 0f) // brave ones go through it
+                        vLimit = Mathf.Min(vLimit, Mathf.Lerp(mySpeed + 5f, Mathf.Max(0f, along) + Mathf.Max(0f, threatZ - 10f) * 0.35f, field.trafficCaution));
             }
             return laneTarget;
         }

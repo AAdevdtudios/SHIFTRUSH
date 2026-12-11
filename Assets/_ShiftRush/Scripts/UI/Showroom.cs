@@ -15,6 +15,12 @@ namespace ShiftRush.UI
     {
         [SerializeField] Transform turntable;
         [SerializeField] Camera cam;
+        [Tooltip("Optional: the shot this rig moves instead of the camera itself. Set by SHIFT RUSH → Garage Set → Use Cinemachine Camera: a Cinemachine camera then follows it and keeps it clear of the set.")]
+        [SerializeField] Transform shot;
+        [Tooltip("How much wider the lens opens for the spoiler shot (1 = same as the garage).")]
+        [SerializeField] float spoilerLensScale = 1.5f;
+        [Tooltip("Spoiler shot: how far the car sits left of screen centre, as a fraction of the screen width, so the info card on the right never covers it. 0 = dead centre.")]
+        [Range(-0.3f, 0.3f)] [SerializeField] float spoilerScreenShift = 0.11f;
         [Tooltip("The camera orbits this point.")]
         [SerializeField] Transform orbitPivot;
         [SerializeField] float turntableSpeed = 9f;
@@ -42,6 +48,8 @@ namespace ShiftRush.UI
         [SerializeField] float stickSpeed = 90f;
         [Tooltip("Lowest and highest camera tilt the player can drag to, degrees.")]
         [SerializeField] Vector2 pitchLimits = new Vector2(1f, 32f);
+        [Tooltip("How far free look swings each way from the screen's framing, degrees (x one way, y the other). The garage view starts off to one side of the car's nose, so the range is lopsided to even it out round the car. 0, 0 = all the way round.")]
+        [SerializeField] Vector2 yawRange = new Vector2(-100f, 70f);
         [Tooltip("The camera never goes lower than this, metres above the ground (the tarmac is at 0).")]
         [SerializeField] float minCameraHeight = 0.6f;
         [Tooltip("Seconds after letting go before the camera drifts back to its framing.")]
@@ -122,13 +130,17 @@ namespace ShiftRush.UI
         {
             if (cam == null) cam = Camera.main;
             baseFov = cam != null ? cam.fieldOfView : 40f;
-            if (cam != null) cameraLocalOffset = cam.transform.localPosition;
+            if (cam != null) cameraLocalOffset = CamT.localPosition;
             baseYaw = orbitPivot != null ? orbitPivot.eulerAngles.y : 0f;
             if (turntable != null) restRotation = turntable.rotation; // a still car (spin 0) comes back to this angle
             framing = framingTarget = homeOffset;
             distance = homeDistance;
             pitch = homePitch;
         }
+
+        // The menu holds an "Unlimited" frame rate to 60 while the garage is up (see DisplaySettings.MenuCap).
+        void OnEnable() { Core.DisplaySettings.MenuCap = true; Core.DisplaySettings.Apply(); }
+        void OnDisable() { Core.DisplaySettings.MenuCap = false; Core.DisplaySettings.Apply(); }
 
         void Start()
         {
@@ -198,7 +210,7 @@ namespace ShiftRush.UI
             screen = s;
             FramePart(-1);
             if (s != MenuScreen.Garage && driverMode) HideDriver();
-            if (hideWhenPosed != null) foreach (var g in hideWhenPosed) if (g != null) g.SetActive(!posed);
+            if (hideWhenPosed != null) foreach (var g in hideWhenPosed) if (g != null) g.SetActive(!posed && VFX.GarageRooms.Allows(g));
             if (current != null) current.SetActive(!posed && !driverMode); // track select shows a picture of the car instead
         }
 
@@ -238,6 +250,7 @@ namespace ShiftRush.UI
                 }
             }
             userPitch = Mathf.Clamp(userPitch, pitchLimits.x - pitch, pitchLimits.y - pitch);
+            if (yawRange != Vector2.zero) userYaw = Mathf.Clamp(userYaw, yawRange.x, yawRange.y); // a side-to-side swing, not a full lap
             idle = moved || dragging ? 0f : idle + dt;
             if (idle > returnDelay)
             {
@@ -552,29 +565,40 @@ namespace ShiftRush.UI
             if (cam != null)
             {
                 float k = kick * kick;
-                cam.fieldOfView = baseFov * PreviewLensScale + k * kickFov;
+                ShotFov = baseFov * PreviewLensScale + k * kickFov;
+                // The spoiler shot opens the lens up: the whole tail and the neon behind it.
+                if (detailSlot == 1) ShotFov *= Mathf.Lerp(1f, spoilerLensScale, detailBlend);
+                if (shot == null) cam.fieldOfView = ShotFov;
+                var ct = CamT;
                 // A slow handheld drift so the shot reads as a live camera, not a turntable render.
                 float tt = Time.unscaledTime * handheldSpeed;
                 float hx = (Mathf.PerlinNoise(tt, 1.7f) - 0.5f) * 2f * handheld;
                 float hy = (Mathf.PerlinNoise(4.3f, tt) - 0.5f) * 2f * handheld;
                 float hz = (Mathf.PerlinNoise(tt * 0.7f, 9.1f) - 0.5f) * 2f * handheld * 0.6f;
-                cam.transform.localRotation = Quaternion.Euler(-k * 0.6f + hx, hy, hz);
-                cam.transform.localPosition = new Vector3(cameraLocalOffset.x, cameraLocalOffset.y, -distance);
+                ct.localRotation = Quaternion.Euler(-k * 0.6f + hx, hy, hz);
+                ct.localPosition = new Vector3(cameraLocalOffset.x, cameraLocalOffset.y, -distance);
                 // Keep the lens above the tarmac however far the player drags: lift it and aim back at the car.
-                var wp = cam.transform.position;
+                var wp = ct.position;
                 if (wp.y < minCameraHeight)
                 {
-                    var rot = cam.transform.rotation;
-                    var aim = turntable != null ? turntable.position + Vector3.up * 0.8f : wp + cam.transform.forward;
-                    cam.transform.position = new Vector3(wp.x, minCameraHeight, wp.z);
-                    var look = Quaternion.LookRotation(aim - cam.transform.position);
-                    cam.transform.rotation = Quaternion.Slerp(rot, look, 0.6f);
+                    var rot = ct.rotation;
+                    var aim = turntable != null ? turntable.position + Vector3.up * 0.8f : wp + ct.forward;
+                    ct.position = new Vector3(wp.x, minCameraHeight, wp.z);
+                    var look = Quaternion.LookRotation(aim - ct.position);
+                    ct.rotation = Quaternion.Slerp(rot, look, 0.6f);
                 }
             }
             FocusPart(dt);
         }
 
         float detailBlend;
+
+        /// <summary>What the rig moves: the Cinemachine shot when there is one, else the camera itself.</summary>
+        Transform CamT { get { return shot != null ? shot : cam.transform; } }
+        /// <summary>The lens the rig wants this frame (Cinemachine copies it).</summary>
+        public float ShotFov { get; private set; } = 40f;
+        /// <summary>The car's middle, for the camera to keep in sight.</summary>
+        public Vector3 Focus { get { return turntable != null ? turntable.position + Vector3.up * 0.8f : transform.position; } }
         Quaternion restRotation = Quaternion.identity;
 
         /// <summary>True while the garage camera is framing a tyre or spoiler (the player can't orbit then).</summary>
@@ -597,13 +621,39 @@ namespace ShiftRush.UI
                 Vector3 fromCentre = place - model.position;
                 side = Vector3.Dot(fromCentre, model.right) >= 0f ? model.right : -model.right;
             }
-            Vector3 toCamera = detailSlot == 0 ? side * 2.25f - model.forward * .47f + Vector3.up * .68f
-                : side * 1.6f - model.forward * 2.15f + Vector3.up;
-            toCamera *= detailSlot == 0 ? tyreViewDistance : spoilerViewDistance;
-            Vector3 position = place + toCamera * Mathf.Sqrt(sizeScale);
+            Vector3 position;
+            if (detailSlot == 1)
+            {
+                // Spoilers: dead behind the car, centred, at rear-deck height, the whole tail square in frame.
+                // "Behind" is the end the spoiler sits on (car models don't all face the same way).
+                float along = Vector3.Dot(place - model.position, model.forward);
+                Vector3 behind = along >= 0f ? model.forward : -model.forward;
+                float back = Mathf.Max(0.5f, Mathf.Abs(along));
+                float lift = place.y - model.position.y;
+                float s = spoilerViewDistance / 1.6f * Mathf.Sqrt(sizeScale);
+                position = model.position + behind * (back + 2.7f * s) + Vector3.up * (lift + 0.05f); // close enough to stay clear of the back-wall kit
+                // Aimed at the middle of the tail, on the car's centre line: the car sits dead centre in the frame.
+                place = model.position + behind * back * 0.5f + Vector3.up * Mathf.Max(0.2f, lift * 0.55f);
+                // Slide the whole shot sideways (still square-on) so the car sits centred in the clear space beside
+                // the info card instead of under it. Screen fraction: 0 = centre, positive = car moves left.
+                if (spoilerScreenShift != 0f && cam != null)
+                {
+                    var view = place - position;
+                    float tanH = Mathf.Tan(ShotFov * 0.5f * Mathf.Deg2Rad) * cam.aspect;
+                    var right = Vector3.Cross(Vector3.up, view.normalized).normalized;
+                    var slide = right * (spoilerScreenShift * 2f * view.magnitude * tanH);
+                    position += slide; place += slide;
+                }
+            }
+            else
+            {
+                Vector3 toCamera = side * 2.25f - model.forward * .47f + Vector3.up * .68f;
+                position = place + toCamera * tyreViewDistance * Mathf.Sqrt(sizeScale);
+            }
             float blend = GameSettings.ReducedMotion ? 1f : Mathf.SmoothStep(0f, 1f, detailBlend);
-            cam.transform.SetPositionAndRotation(Vector3.Lerp(cam.transform.position, position, blend),
-                Quaternion.Slerp(cam.transform.rotation, Quaternion.LookRotation(place - position, Vector3.up), blend));
+            var ct = CamT;
+            ct.SetPositionAndRotation(Vector3.Lerp(ct.position, position, blend),
+                Quaternion.Slerp(ct.rotation, Quaternion.LookRotation(place - position, Vector3.up), blend));
         }
     }
 }

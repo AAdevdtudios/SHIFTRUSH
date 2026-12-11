@@ -53,7 +53,7 @@ namespace ShiftRush.UI
         static void Spawn(Scene scene)
         {
             IsPaused = false;
-            if (scene.name == MenuScene || FindFirstObjectByType<PauseMenu>() != null) return;
+            if (scene.name == MenuScene || Cinematics.StoryIntroDemo.Active || FindFirstObjectByType<PauseMenu>() != null) return;
             var prefab = Resources.Load<PauseMenu>("SR_PauseMenu");
             if (prefab == null) return;
             var pm = Instantiate(prefab);
