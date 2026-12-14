@@ -19,7 +19,8 @@ namespace ShiftRush.Race
 
         void Update()
         {
-            if (race == null) { race = RaceManager.Current; if (race == null || race.Player == null) return; ImpactWatch.On(race.Player.vehicle.Transform.gameObject).Hit += dv => { if (dv > 3f) hit = true; }; }
+            if (race == null) { race = RaceManager.Current; if (race == null || race.Player == null) return; ImpactWatch.On(race.Player.vehicle.Transform.gameObject).Hit += dv => { if (dv > 3f) hit = true; };
+                race.PlayerVehicleChanged += (was, now) => ImpactWatch.On(now.Transform.gameObject).Hit += dv => { if (dv > 3f) hit = true; }; }
             if (race.CurrentState != RaceManager.State.Racing) return;
             float t = race.RaceTime;
             if (!voting && endsAt < 0f && t >= nextVote) { voting = true; RaceHudDocument.EventNotice("CHAT DECIDES", "VOTE IS OPEN...", VoteTime); }

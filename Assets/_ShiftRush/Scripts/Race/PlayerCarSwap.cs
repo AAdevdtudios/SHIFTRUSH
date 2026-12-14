@@ -17,6 +17,8 @@ namespace ShiftRush.Race
         {
             if (Object.FindFirstObjectByType<RaceLine>() == null) return;
             var choice = RaceSession.Car;
+            // A Relay starts in the first car of its lineup.
+            if (QuickRaceRules.Event(scene.name) == RaceEventType.Relay) choice = RelayGarage.Leg(0) ?? choice;
             var cat = RaceCatalog.Instance;
             if (choice == null || choice.prefab == null || cat == null) return;
 
@@ -24,7 +26,7 @@ namespace ShiftRush.Race
             foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                 if (mb is IVehicle && mb.gameObject.scene == scene) { placed = mb.gameObject; break; }
             if (placed == null) return;
-            if (cat.FindCar(placed) == choice) { ShiftRush.Vehicles.CarLoadout.ApplyFitted(placed, choice, true); return; }
+            if (cat.FindCar(placed) == choice) { VehicleSpawn.NoDents(placed); ShiftRush.Vehicles.CarLoadout.ApplyFitted(placed, choice, true); return; }
 
             var pos = placed.transform.position;
             var rot = placed.transform.rotation;

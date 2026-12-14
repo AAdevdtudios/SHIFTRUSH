@@ -106,6 +106,51 @@ namespace ShiftRush.EditorTools
             EditorGUILayout.EndHorizontal();
         }
 
+        static readonly string[] PreviewScreens = { "Collection", "Body Map", "Tyres", "Spoilers" };
+        static readonly int[] PreviewTabs = { 0, 4, 1, 2 };
+        int previewScreen;
+
+        /// <summary>
+        /// Showroom camera: how the garage frames this car. Sliders save to the catalog straight away; in Play mode
+        /// the garage shows the car on the chosen screen and follows every change live.
+        /// </summary>
+        void CameraSection()
+        {
+            var entry = car != null && catalog != null ? catalog.cars.Find(x => x.prefab == car) : null;
+            if (entry == null) return;
+            EditorGUILayout.Space(10f);
+            EditorGUILayout.LabelField("Showroom camera", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox("The garage already sizes the shot to the car. Nudge these only if " + entry.displayName +
+                " still sits wrong. Press Play, pick a screen and watch the Game view while you drag.", MessageType.None);
+            var cam = entry.showroomCamera ??= new RaceCatalog.ShowroomCamera();
+            EditorGUI.BeginChangeCheck();
+            cam.lookHeight = EditorGUILayout.Slider(new GUIContent("Look height (m)", "Moves the garage camera's aim up or down."), cam.lookHeight, -1.5f, 1.5f);
+            cam.distance = EditorGUILayout.Slider(new GUIContent("Distance", "x the usual. Below 1 = closer."), RaceCatalog.ShowroomCamera.Scale(cam.distance), .6f, 1.6f);
+            cam.pitch = EditorGUILayout.Slider(new GUIContent("Tilt down (deg)", "Extra downward tilt."), cam.pitch, -10f, 25f);
+            cam.spoilerHeight = EditorGUILayout.Slider(new GUIContent("Spoiler cam height (m)", "Raise it if the spoiler shot shows the bumper."), cam.spoilerHeight, -1f, 2f);
+            cam.spoilerDistance = EditorGUILayout.Slider(new GUIContent("Spoiler cam distance"), RaceCatalog.ShowroomCamera.Scale(cam.spoilerDistance), .6f, 1.6f);
+            cam.tyreDistance = EditorGUILayout.Slider(new GUIContent("Tyre cam distance"), RaceCatalog.ShowroomCamera.Scale(cam.tyreDistance), .6f, 1.6f);
+            if (EditorGUI.EndChangeCheck()) EditorUtility.SetDirty(catalog);
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Reset camera")) { entry.showroomCamera = new RaceCatalog.ShowroomCamera(); EditorUtility.SetDirty(catalog); }
+            if (GUILayout.Button("Save")) AssetDatabase.SaveAssets();
+            EditorGUILayout.EndHorizontal();
+
+            EditorGUILayout.Space(4f);
+            EditorGUILayout.LabelField("Preview", EditorStyles.miniBoldLabel);
+            previewScreen = GUILayout.Toolbar(previewScreen, PreviewScreens);
+            if (!Application.isPlaying)
+            {
+                EditorGUILayout.HelpBox("Preview runs in Play mode, from the main menu scene.", MessageType.Info);
+                if (GUILayout.Button("Enter Play mode")) EditorApplication.isPlaying = true;
+                return;
+            }
+            var menu = Object.FindFirstObjectByType<ShiftRush.UI.PrintMenuDocument>();
+            using (new EditorGUI.DisabledScope(menu == null))
+                if (GUILayout.Button(menu == null ? "Open the main menu to preview" : "Show " + entry.displayName + " on " + PreviewScreens[previewScreen], GUILayout.Height(26f)))
+                    menu.PreviewGarage(catalog.cars.IndexOf(entry), PreviewTabs[previewScreen]);
+        }
+
         void MakeIcons(List<RaceCatalog.Car> cars)
         {
             int made = 0;
@@ -196,6 +241,7 @@ namespace ShiftRush.EditorTools
             }
 
             IconsSection();
+            CameraSection();
 
             if (catalog != null && GUILayout.Button("Set up every car in the garage (drift from each car's type)", GUILayout.Height(24f)))
             {

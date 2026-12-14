@@ -103,7 +103,8 @@ namespace ShiftRush.UI
             var track = ShiftRush.Core.RaceSession.Track;
             if (track == null) return;
             ShiftRush.Core.StoryProgress.Active = ""; // a quick race: no story drop, no episode result
-            QuickRaceRules.Set(track.scene, laps, rivals, QuickRaceRules.QuickEvent, RaceRoute.Random, track.sprint);
+            QuickRaceRules.Set(track.scene, laps, rivals, QuickRaceRules.QuickEvent, RaceRoute.Random, track.sprint,
+                QuickRaceRules.ModifiersFor(QuickRaceRules.QuickEvent));
             ShiftRush.Core.SceneLoader.LoadTrack(track);
         }
 

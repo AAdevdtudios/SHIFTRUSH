@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a33e92f2a7bc46a4a2627db8a8e6262, type: 3}
+  m_Name: SR_DriftToon
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftRush.VFX.DriftToonSettings
+  tiers:
+  - topWord: NICE
+    bottomWord: DRIFT!
+    topColour: {r: 1, g: 1, b: 1, a: 1}
+    bottomColour: {r: 1, g: 1, b: 1, a: 1}
+    shadowColour: {r: 0.3529412, g: 0.43137255, b: 0.5882353, a: 1}
+    glowColour: {r: 1, g: 1, b: 1, a: 0.35}
+  - topWord: BIG
+    bottomWord: DRIFT!
+    topColour: {r: 1, g: 0.8392157, b: 0, a: 1}
+    bottomColour: {r: 1, g: 1, b: 1, a: 1}
+    shadowColour: {r: 1, g: 0.47058824, b: 0, a: 1}
+    glowColour: {r: 1, g: 0.8, b: 0.1, a: 0.45}
+  - topWord: INSANE
+    bottomWord: DRIFT!
+    topColour: {r: 0.18431373, g: 0.9019608, b: 0.9411765, a: 1}
+    bottomColour: {r: 1, g: 1, b: 1, a: 1}
+    shadowColour: {r: 1, g: 0.18039216, b: 0.53333336, a: 1}
+    glowColour: {r: 0.18, g: 0.9, b: 0.94, a: 0.55}
+  spinEnabled: 1
+  spinOnRivals: 1
+  spinDegreesPerSecond: 540
+  spinAxis: 2
+  ringAngle: {x: 0, y: 0, z: 0}
+  spinSameWayAsTyre: 1
+  popTime: 0.15
+  tyreStyles:
+  - id: hud_ring
+    displayName: HUD RING
+    line: Targeting ring that spins with the tyre.
+    prefab: {fileID: 2046483904174888914, guid: 160a1555e08f01c468eaa1811012844f, type: 3}
+    scale: 0.3
+    outFromTyre: 0.15
+    formedAfter: 0.6
+    holdParts:
+    - FlipbookShapeOutlines01
+    - FlipbookRotatingShape01
+    - FlipbookRotatingShape02
+    - BeamCenterAB
+    onceOnlyPart: RisingParticles01
+    hiddenParts:
+    - CylinderMesh01
+    - CylinderMesh02
+    - BeamCenter01Add
+    tintedParts:
+    - FlipbookShapeOutlines01
+    - CircleShockwaves01
+    - RisingParticles01
+  - id: impact_core
+    displayName: IMPACT CORE
+    line: Blue and red energy core on the rims.
+    prefab: {fileID: 2627571794316893018, guid: 89984e95cf6db0448aad61f769bc75e7, type: 3}
+    scale: 0.3
+    outFromTyre: 0.15
+    formedAfter: 0.25
+    holdParts:
+    - CircleGradient01
+    - Circle01
+    - Shape01
+    - Circle02
+    - Shape02
+    - BeamCenterAB
+    onceOnlyPart: 
+    hiddenParts:
+    - CenterStretchedCylinders
+    - HalfCylindersImpact01
+    - HalfCylindersImpact02
+    tintedParts:
+    - Circle02
+    - StretchedImpactParticles01
+  - id: off
+    displayName: OFF
+    line: No tyre effect. The drift words still show.
+    prefab: {fileID: 0}
+    scale: 0.3
+    outFromTyre: 0.15
+    formedAfter: 0.6
+    holdParts: []
+    onceOnlyPart: 
+    hiddenParts: []
+    tintedParts: []
+  tierTints:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 0.8392157, b: 0, a: 1}
+  - {r: 1, g: 0.47058824, b: 0.078431375, a: 1}
+  textEnabled: 1
+  font: {fileID: 11400000, guid: 063f5646dedbf4ead847a548ec2dbe47, type: 2}
+  topSize: 0.42
+  bottomSize: 0.5
+  lineGap: 0.06
+  sideOffset: 1.7
+  flipWhenNoRoom: 1
+  aheadOffset: -2.4
+  alongRoadStretch: 1.5
+  tilt: 6
+  lift: 0.12
+  slant: 14
+  textSharpness: 0.4
+  outlineWidth: 0.22
+  shadowOffset: {x: 0.55, y: -0.55}
+  shadowDilate: 0.4
+  letterStagger: 0.045
+  letterRise: 0.16
+  riseDistance: 0.35
+  bottomDelay: 0.12
+  hold: 0.5
+  fadeOut: 0.18
+  landPunch: 0.08
+  punchTime: 0.12
+  jitter: 0.015
+  perTierExtra: 0.5
+  punchTwist: 2.5

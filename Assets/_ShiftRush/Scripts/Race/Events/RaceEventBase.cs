@@ -31,10 +31,16 @@ namespace ShiftRush.Race
 
         internal virtual Reading Hud => default;
 
-        protected static void Report(string title, string detail, int bonus = 0)
+        /// <summary>True when this component runs as a modifier on top of another event (RaceModifier).</summary>
+        internal bool modifier;
+
+        protected void Report(string title, string detail, int bonus = 0)
         {
-            RaceHudDocument.EventResult(title, detail, bonus);
+            RaceHudDocument.EventResult(title, detail, bonus, modifier);
         }
+
+        /// <summary>The opening stamp. A modifier stays quiet so the core event's stamp reads clearly.</summary>
+        protected void Intro(string title, string detail) { if (!modifier) Stamp(title, detail, 3.5f); }
 
         protected RaceManager race;
         protected RaceManager.Racer Player => race != null ? race.Player : null;
@@ -88,8 +94,21 @@ namespace ShiftRush.Race
                 case RaceEventType.ShadowDuel: go.AddComponent<ShadowDuel>(); break;
                 case RaceEventType.PowerCut: go.AddComponent<PowerCut>(); break;
                 case RaceEventType.ReverseGrid: go.AddComponent<ReverseGridEvent>(); break;
+                case RaceEventType.Relay: go.AddComponent<RelayEvent>(); break;
             }
             if (QuickRaceRules.ChatDecidesNow) go.AddComponent<ChatDecides>();
+            // Modifiers sit on their own object so the HUD still finds the core event on "Race Event".
+            var mods = QuickRaceRules.ModifiersNow;
+            if (mods == RaceModifier.None) return;
+            var modGo = new GameObject("Race Modifiers");
+            void Add<T>(RaceModifier m) where T : RaceEventBase
+            {
+                if ((mods & m) != 0 && go.GetComponent<T>() == null) modGo.AddComponent<T>().modifier = true;
+            }
+            Add<AnalogEvent>(RaceModifier.Analog);
+            Add<PowerCut>(RaceModifier.PowerCut);
+            Add<ReverseGridEvent>(RaceModifier.ReverseGrid);
+            Add<CourierEvent>(RaceModifier.Cargo);
         }
     }
 

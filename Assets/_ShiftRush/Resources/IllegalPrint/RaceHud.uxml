@@ -1,112 +1,233 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:Template name="RaceNotice" src="RaceNotice.uxml" />
-    <ui:Template name="FanDare" src="FanDare.uxml" />
-    <Style src="RaceHud.uss" />
-    <Style src="RaceNotices.uss" />
-    <ui:VisualElement name="race-hud" class="race-hud" picking-mode="Ignore">
-        <ui:VisualElement name="live" class="full" picking-mode="Ignore">
-            <ui:VisualElement name="standings-stack" class="standings-stack">
-                <ui:VisualElement name="race-status" class="cluster race-status" style="display: none;">
-                    <ui:VisualElement class="line">
-                        <ui:Label text="● LIVE" class="stamp warm" /><ui:Label name="race-format" class="stamp" />
-                    </ui:VisualElement>
-                    <ui:Label name="race-title" text="RACE" class="race-status-title" />
-                    <ui:VisualElement name="road-position" class="road-position">
-                        <ui:Label name="road-label" text="ROAD POSITION" class="stamp" />
-                        <ui:Label name="road-rank" class="road-rank" />
-                        <ui:VisualElement name="race-status-meter" class="meter status-meter" style="display: none;"><ui:VisualElement name="race-status-fill" class="fill coral" /></ui:VisualElement>
-                        <ui:Label name="race-status-detail" class="race-goal" />
-                        <ui:Label name="race-goal" text="Be first across the finish." class="race-goal" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="line spread race-status-row">
-                        <ui:Label name="progress-label" class="stamp" /><ui:Label name="race-progress" class="stamp" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="line spread race-status-row">
-                        <ui:Label text="RACE" class="stamp" /><ui:Label name="race-clock" class="stamp" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement name="score" class="cluster score">
-                    <ui:VisualElement class="line spread">
-                        <ui:VisualElement><ui:Label text="POSITION" class="stamp warm" /><ui:VisualElement class="line baseline"><ui:Label name="position" class="large" /><ui:Label name="field" class="field" /></ui:VisualElement></ui:VisualElement>
-                        <ui:VisualElement class="right"><ui:Label text="LAP" class="stamp warm" /><ui:Label name="lap" class="value" /></ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="line spread ruled"><ui:Label text="RACE" class="stamp" /><ui:Label name="time" class="stamp" /></ui:VisualElement>
-                    <ui:VisualElement class="line spread ruled"><ui:Label text="BEST LAP" class="stamp" /><ui:Label name="best" class="stamp" /></ui:VisualElement>
-                    <ui:VisualElement name="standings" />
-                </ui:VisualElement>
-                <ui:Instance template="FanDare" />
+  <ui:Template name="RaceNotice" src="RaceNotice.uxml"/>
+  <ui:Template name="FanDare" src="FanDare.uxml"/>
+  <Style src="SFTheme.uss"/>
+  <Style src="RaceHud.uss"/>
+  <Style src="RaceNotices.uss"/>
+  <Style src="StreetFrequencyRace.uss"/>
+  <ui:VisualElement name="race-hud" class="race-hud" picking-mode="Ignore">
+    <ui:VisualElement name="live" class="full" picking-mode="Ignore">
+      <ui:VisualElement name="standings-stack" class="standings-stack">
+        <ui:VisualElement name="race-status" class="cluster race-status" style="display: none;">
+          <ui:VisualElement class="line">
+            <ui:Label text="● LIVE" class="stamp warm"/>
+            <ui:Label name="race-format" class="stamp"/>
+          </ui:VisualElement>
+          <ui:Label name="race-title" text="RACE" class="race-status-title"/>
+          <ui:VisualElement name="road-position" class="road-position">
+            <ui:Label name="road-label" text="ROAD POSITION" class="stamp"/>
+            <ui:Label name="road-rank" class="road-rank"/>
+            <ui:VisualElement name="race-status-meter" class="meter status-meter" style="display: none;">
+              <ui:VisualElement name="race-status-fill" class="fill coral"/>
             </ui:VisualElement>
-            <ui:VisualElement name="mirror" class="mirror">
-                <ui:VisualElement name="mirror-image" class="full mirror-pic" />
-                <ui:Label text="REAR CAMERA" class="stamp mirror-caption" />
+            <ui:Label name="race-status-detail" class="race-goal"/>
+            <ui:Label name="race-goal" text="Be first across the finish." class="race-goal"/>
+          </ui:VisualElement>
+          <ui:VisualElement class="line spread sf-status-foot">
+            <ui:VisualElement class="line race-status-row">
+              <ui:Label name="progress-label" class="stamp"/>
+              <ui:Label name="race-progress" class="stamp"/>
             </ui:VisualElement>
-            <ui:VisualElement name="feed" class="feed">
-                <ui:VisualElement class="cluster feed-head line spread"><ui:Label text="● LIVE / CH 13" class="stamp warm" /><ui:Label name="viewers" class="stamp" /></ui:VisualElement>
-                <ui:VisualElement class="cluster"><ui:VisualElement class="line spread"><ui:Label name="hype" class="value warm" /><ui:Label name="streak" class="stamp" /></ui:VisualElement><ui:VisualElement class="meter"><ui:VisualElement name="streak-fill" class="fill coral" /></ui:VisualElement></ui:VisualElement>
-                <ui:Label name="chat" class="chat" />
-                <ui:VisualElement name="race-notices" class="race-notices">
-                    <ui:Instance template="RaceNotice" name="risk-notice" class="risk-notice" />
-                    <ui:Instance template="RaceNotice" name="reward-notice" />
-                </ui:VisualElement>
-                <ui:VisualElement name="drift" class="cluster" style="display: none;"><ui:Label name="drift-tier" class="value warm" /><ui:Label name="drift-angle" class="stamp" /><ui:VisualElement class="meter"><ui:VisualElement name="drift-fill" class="fill coral" /></ui:VisualElement></ui:VisualElement>
+            <ui:VisualElement class="line race-status-row">
+              <ui:Label text="RACE" class="stamp sf-quiet"/>
+              <ui:Label name="race-clock" class="stamp"/>
             </ui:VisualElement>
-            <ui:VisualElement name="rivals" class="full" picking-mode="Ignore" />
-            <ui:VisualElement name="map" class="cluster map">
-                <ui:VisualElement name="map-window" class="map-window"><ui:VisualElement name="map-image" class="map-image" /><ui:VisualElement name="map-dots" class="full" /><ui:Label name="map-player" text="▲" class="map-player" /></ui:VisualElement>
-                <ui:Label name="venue" class="stamp" />
-            </ui:VisualElement>
-            <ui:VisualElement name="console" class="console">
-                <ui:VisualElement name="health" class="cluster player-health"><ui:VisualElement name="battery" class="battery" /></ui:VisualElement>
-                <ui:VisualElement name="moves" class="line moves">
-                    <ui:VisualElement class="cluster move"><ui:Label text="ROLL" class="stamp" /><ui:Label name="roll" class="move-state" /></ui:VisualElement>
-                    <ui:VisualElement class="cluster move"><ui:Label text="FWD ROLL" class="stamp" /><ui:Label name="forward-roll" class="move-state" /></ui:VisualElement>
-                    <ui:VisualElement class="cluster move"><ui:Label text="DRIFT" class="stamp" /><ui:Label name="drift-ready" class="move-state" /></ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement class="cluster speed">
-                    <ui:VisualElement class="line spread"><ui:Label text="SPEED" class="stamp" /><ui:Label name="gear" class="value cool" /></ui:VisualElement>
-                    <ui:VisualElement class="line baseline"><ui:Label name="speed" class="speed-number" /><ui:Label name="units" class="value cool units" /></ui:VisualElement>
-                    <ui:VisualElement class="meter"><ui:VisualElement name="rpm" class="fill coral" /></ui:VisualElement>
-                    <ui:VisualElement name="nitro-group"><ui:Label text="NITRO" class="stamp" /><ui:VisualElement class="meter"><ui:VisualElement name="nitro" class="fill mint" /></ui:VisualElement></ui:VisualElement>
-                </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement name="skills" class="skills">
-                <ui:Label name="skill-hint" class="stamp skill-hint" />
-                <ui:VisualElement name="skill-cards" class="line cards" />
-            </ui:VisualElement>
-            <ui:Label name="hint" class="stamp hint" text="ESC / MENU  PAUSE   ·   WHEEL / D-PAD  SWITCH SKILL" />
-            <ui:Button name="pause" class="cluster pause" text="Pause" />
+          </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="cue" class="centre cue" style="display: none;"><ui:Label name="cue-title" class="cue-title" /></ui:VisualElement>
-        <ui:VisualElement name="count" class="centre count" style="display: none;"><ui:Label name="count-venue" class="stamp" /><ui:Label name="count-number" class="count-number" /><ui:VisualElement name="count-pips" class="line pips" /></ui:VisualElement>
-        <ui:VisualElement name="shift" class="centre cluster shift" style="display: none;">
-            <ui:Label text="SHIFT / TIMING WINDOW" class="stamp warm" />
-            <ui:VisualElement class="diamonds"><ui:VisualElement name="shift-outer" class="diamond outer" /><ui:VisualElement name="shift-target" class="diamond target" /></ui:VisualElement>
-            <ui:Label text="PRESS SHIFT / X AS THE DIAMONDS MEET" class="stamp" />
-            <ui:VisualElement name="shift-pips" class="line pips" />
-        </ui:VisualElement>
-        <ui:VisualElement name="results" class="full results" style="display: none;">
-            <ui:VisualElement name="race-report-card" class="report">
-                <ui:VisualElement class="report-columns">
-                    <ui:VisualElement class="report-left">
-                        <ui:Label name="report-kicker" text="CHANNEL 13 / OFFICIAL RESULTS" class="stamp ink-red" />
-                        <ui:Label name="report-title" text="RACE REPORT" class="report-title" />
-                        <ui:Label name="report-rank" class="report-rank ink-red" />
-                        <ui:Label name="report-venue" class="report-value" />
-                        <ui:Label name="report-time" class="report-value" />
-                        <ui:Label name="report-laps" class="report-note" />
-                        <ui:Label name="report-peak" class="report-note" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="report-right">
-                        <ui:Label name="report-table-label" text="TOP THREE" class="stamp ink-red" /><ui:VisualElement name="report-standings" />
-                        <ui:Label name="report-event-detail" class="report-note" />
-                        <ui:Label name="report-event-bonus" class="report-total ink-red" />
-                        <ui:Label name="report-payout-heading" text="HYPE PAYOUT" class="stamp ink-red payout-heading" /><ui:VisualElement name="report-payout" />
-                        <ui:Label name="report-total" class="report-total ink-red" /><ui:Label name="report-balance" class="stamp" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement class="line report-actions"><ui:Button name="again" class="report-button" text="RACE AGAIN" /><ui:Button name="leave" class="report-button" text="MAIN MENU" /></ui:VisualElement>
+        <ui:VisualElement name="score" class="cluster score">
+          <ui:VisualElement class="line spread">
+            <ui:VisualElement>
+              <ui:Label text="POSITION" class="stamp warm"/>
+              <ui:VisualElement class="line baseline">
+                <ui:Label name="position" class="large"/>
+                <ui:Label name="field" class="field"/>
+              </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label text="ARROWS / D-PAD  MOVE   ·   ENTER / A  SELECT" class="stamp hint" />
+            <ui:VisualElement class="right">
+              <ui:Label text="LAP" class="stamp warm"/>
+              <ui:Label name="lap" class="value"/>
+            </ui:VisualElement>
+          </ui:VisualElement>
+          <ui:VisualElement class="line spread ruled">
+            <ui:Label text="RACE" class="stamp"/>
+            <ui:Label name="time" class="stamp"/>
+          </ui:VisualElement>
+          <ui:VisualElement class="line spread ruled">
+            <ui:Label text="BEST LAP" class="stamp"/>
+            <ui:Label name="best" class="stamp"/>
+          </ui:VisualElement>
+          <ui:VisualElement name="standings"/>
         </ui:VisualElement>
+        <ui:Instance template="FanDare"/>
+      </ui:VisualElement>
+      <ui:VisualElement name="mirror" class="mirror">
+        <ui:VisualElement name="mirror-image" class="full mirror-pic"/>
+        <ui:Label text="REAR CAMERA" class="stamp mirror-caption"/>
+      </ui:VisualElement>
+      <ui:VisualElement name="feed" class="feed">
+        <ui:VisualElement class="cluster feed-head line spread">
+          <ui:Label text="● LIVE / CH 13" class="stamp warm"/>
+          <ui:Label name="viewers" class="stamp"/>
+        </ui:VisualElement>
+        <ui:VisualElement class="cluster">
+          <ui:VisualElement class="line spread">
+            <ui:Label name="hype" class="value warm"/>
+            <ui:Label name="streak" class="stamp"/>
+          </ui:VisualElement>
+          <ui:VisualElement class="meter">
+            <ui:VisualElement name="streak-fill" class="fill coral"/>
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="chat" class="chat"/>
+        <ui:VisualElement name="race-notices" class="race-notices">
+          <ui:Instance template="RaceNotice" name="risk-notice" class="risk-notice"/>
+          <ui:Instance template="RaceNotice" name="reward-notice"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="drift" class="cluster" style="display: none;">
+          <ui:Label name="drift-tier" class="value warm"/>
+          <ui:Label name="drift-angle" class="stamp"/>
+          <ui:VisualElement class="meter">
+            <ui:VisualElement name="drift-fill" class="fill coral"/>
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="rivals" class="full" picking-mode="Ignore"/>
+      <ui:VisualElement name="threat" class="full sf-threat" picking-mode="Ignore" style="display: none;"/>
+      <ui:VisualElement name="radio" class="sf-radio" picking-mode="Ignore" style="display: none;">
+        <ui:VisualElement class="line spread sf-radio-head">
+          <ui:Label name="radio-host" class="stamp sf-radio-host"/>
+          <ui:Label name="radio-step" class="stamp sf-radio-step"/>
+        </ui:VisualElement>
+        <ui:Label name="radio-title" class="sf-radio-title"/>
+        <ui:Label name="radio-voice" class="sf-radio-voice"/>
+        <ui:VisualElement name="radio-command" class="line sf-radio-command">
+          <ui:Label name="radio-key" class="stamp sf-radio-key"/>
+          <ui:Label name="radio-action" class="sf-radio-action"/>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="map" class="cluster map">
+        <ui:VisualElement name="map-window" class="map-window">
+          <ui:VisualElement name="map-image" class="map-image"/>
+          <ui:VisualElement name="map-dots" class="full"/>
+          <ui:Label name="map-player" text="▲" class="map-player"/>
+        </ui:VisualElement>
+        <ui:Label name="venue" class="stamp"/>
+      </ui:VisualElement>
+      <ui:VisualElement name="console" class="console">
+        <ui:VisualElement name="health" class="cluster player-health">
+          <ui:Label text="HEALTH" class="stamp sf-health-label"/>
+          <ui:VisualElement name="battery" class="battery"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="moves" class="line moves">
+          <ui:VisualElement class="cluster move">
+            <ui:Label text="ROLL" class="stamp"/>
+            <ui:Label name="roll" class="move-state"/>
+          </ui:VisualElement>
+          <ui:VisualElement class="cluster move">
+            <ui:Label text="FWD" class="stamp"/>
+            <ui:Label name="forward-roll" class="move-state"/>
+          </ui:VisualElement>
+          <ui:VisualElement class="cluster move">
+            <ui:Label text="DRIFT" class="stamp"/>
+            <ui:Label name="drift-ready" class="move-state"/>
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="cluster speed">
+          <ui:VisualElement class="line baseline sf-speed-line">
+            <ui:Label name="speed" class="speed-number"/>
+            <ui:Label name="units" class="value cool units"/>
+            <ui:Label name="gear" class="value cool sf-gear"/>
+          </ui:VisualElement>
+          <ui:VisualElement class="meter sf-rpm">
+            <ui:VisualElement name="rpm" class="fill coral"/>
+          </ui:VisualElement>
+          <ui:VisualElement name="nitro-group" class="line sf-nitro">
+            <ui:Label text="NITRO" class="stamp"/>
+            <ui:VisualElement class="meter">
+              <ui:VisualElement name="nitro" class="fill mint"/>
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="skills" class="skills">
+        <ui:Label name="skill-hint" class="stamp skill-hint"/>
+        <ui:VisualElement name="skill-cards" class="line cards"/>
+      </ui:VisualElement>
+      <ui:Label name="hint" class="stamp hint" text="ESC / MENU  PAUSE   ·   WHEEL / D-PAD  SWITCH SKILL"/>
+      <ui:Button name="pause" class="cluster pause" text="Pause"/>
     </ui:VisualElement>
+    <ui:VisualElement name="cue" class="centre cue" style="display: none;">
+      <ui:Label name="cue-title" class="cue-title"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="count" class="centre count" style="display: none;">
+      <ui:Label name="count-venue" class="stamp"/>
+      <ui:Label name="count-number" class="count-number"/>
+      <ui:VisualElement name="count-pips" class="line pips"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="shift" class="centre cluster shift" style="display: none;">
+      <ui:Label text="SHIFT / TIMING WINDOW" class="stamp warm"/>
+      <ui:VisualElement class="diamonds">
+        <ui:VisualElement name="shift-outer" class="diamond outer"/>
+        <ui:VisualElement name="shift-target" class="diamond target"/>
+      </ui:VisualElement>
+      <ui:Label text="PRESS SHIFT / X AS THE DIAMONDS MEET" class="stamp"/>
+      <ui:VisualElement name="shift-pips" class="line pips"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="results" class="full results sf-results" style="display: none;">
+      <ui:VisualElement class="full sf-res-photo" picking-mode="Ignore"/>
+      <ui:VisualElement class="sf-res-wash" picking-mode="Ignore"/>
+      <ui:VisualElement class="full sf-res-fade" picking-mode="Ignore">
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 40.0%; background-color: rgba(10, 11, 16, 0.655);"/>
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 41.8%; background-color: rgba(10, 11, 16, 0.589);"/>
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 43.6%; background-color: rgba(10, 11, 16, 0.524);"/>
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 45.4%; background-color: rgba(10, 11, 16, 0.458);"/>
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 47.2%; background-color: rgba(10, 11, 16, 0.393);"/>
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 49.0%; background-color: rgba(10, 11, 16, 0.327);"/>
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 50.8%; background-color: rgba(10, 11, 16, 0.262);"/>
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 52.6%; background-color: rgba(10, 11, 16, 0.196);"/>
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 54.4%; background-color: rgba(10, 11, 16, 0.131);"/>
+        <ui:VisualElement class="sf-res-fade-step" picking-mode="Ignore" style="left: 56.2%; background-color: rgba(10, 11, 16, 0.065);"/>
+      </ui:VisualElement>
+      <ui:VisualElement name="res-stripe" class="sf-res-stripe" picking-mode="Ignore"/>
+      <ui:VisualElement name="res-stripe-pink" class="sf-res-stripe sf-res-stripe-pink" picking-mode="Ignore"/>
+      <ui:VisualElement name="report-car" class="sf-report-car" picking-mode="Ignore"/>
+      <ui:VisualElement name="res-bug" class="line sf-res-bug">
+        <ui:Label text="● LIVE" class="stamp sf-res-live"/>
+        <ui:Label name="report-peak-live" class="stamp sf-res-peak" text="CH 13 / REPLAY"/>
+      </ui:VisualElement>
+      <ui:VisualElement name="race-report-card" class="report sf-res-card">
+        <ui:Label name="report-kicker" text="CHANNEL 13 / OFFICIAL RESULTS" class="stamp ink-red sf-res-kicker"/>
+        <ui:VisualElement name="res-place" class="line sf-res-place">
+          <ui:Label name="report-rank" class="report-rank sf-res-rank"/>
+          <ui:Label name="report-field" class="sf-res-field"/>
+        </ui:VisualElement>
+        <ui:Label name="report-title" text="RACE REPORT" class="report-title sf-res-title"/>
+        <ui:Label name="report-venue" class="sf-res-goal"/>
+      </ui:VisualElement>
+      <ui:VisualElement name="res-dock" class="sf-res-dock">
+        <ui:VisualElement name="res-stats" class="line sf-res-stats">
+          <ui:VisualElement class="sf-res-tile"><ui:Label text="TRACK" class="stamp sf-res-key"/><ui:Label name="report-stat-track" class="sf-res-value"/></ui:VisualElement>
+          <ui:VisualElement class="sf-res-tile"><ui:Label text="RACE TIME" class="stamp sf-res-key"/><ui:Label name="report-time" class="sf-res-value"/></ui:VisualElement>
+          <ui:VisualElement class="sf-res-tile"><ui:Label name="report-stat-best-key" text="BEST LAP" class="stamp sf-res-key"/><ui:Label name="report-stat-best" class="sf-res-value"/></ui:VisualElement>
+          <ui:VisualElement class="sf-res-tile sf-res-tile-hype"><ui:Label text="HYPE PAYOUT" class="stamp sf-res-key"/><ui:Label name="report-total" class="sf-res-value sf-res-hype"/><ui:Label name="report-event-bonus" class="stamp sf-res-bonus"/></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="report-event-detail" class="sf-res-detail"/>
+        <ui:VisualElement class="line report-actions sf-res-actions">
+          <ui:Button name="again" class="report-button sf-res-button" text="RACE AGAIN"/>
+          <ui:Button name="leave" class="report-button sf-res-button" text="MAIN MENU"/>
+          <ui:Button name="details-toggle" class="report-button sf-report-toggle sf-res-button" text="DETAILS / Y"/>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:ScrollView name="report-detail-scroll" class="sf-report-scroll sf-res-drawer" style="display: none;" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
+        <ui:Label name="report-laps" class="report-note"/>
+        <ui:Label name="report-peak" class="report-note"/>
+        <ui:Label name="report-table-label" text="TOP THREE" class="stamp ink-red"/>
+        <ui:VisualElement name="report-standings"/>
+        <ui:Label name="report-payout-heading" text="HYPE PAYOUT" class="stamp ink-red payout-heading"/>
+        <ui:VisualElement name="report-payout"/>
+        <ui:Label name="report-balance" class="stamp"/>
+      </ui:ScrollView>
+      <ui:Label text="ARROWS / D-PAD  MOVE   ·   ENTER / A  SELECT   ·   Y  DETAILS" class="stamp hint sf-res-hint"/>
+    </ui:VisualElement>
+  </ui:VisualElement>
 </ui:UXML>

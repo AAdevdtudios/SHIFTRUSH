@@ -57,6 +57,29 @@ namespace ShiftRush.Core
     [CreateAssetMenu(menuName = "SHIFT RUSH/Race Catalog", fileName = "RaceCatalog")]
     public class RaceCatalog : ScriptableObject
     {
+        /// <summary>
+        /// Per-car garage camera. Every value starts neutral (0 or 1): the showroom already sizes the shot to the car,
+        /// these nudge it for a model that still sits wrong. Distances read 0 as 1 so older saved cars stay neutral.
+        /// </summary>
+        [System.Serializable]
+        public class ShowroomCamera
+        {
+            [Tooltip("Metres to move the garage camera's aim up (+) or down (-) for this car.")]
+            [Range(-1.5f, 1.5f)] public float lookHeight;
+            [Tooltip("Garage camera distance, x the usual. Below 1 = closer.")]
+            [Range(0.6f, 1.6f)] public float distance = 1f;
+            [Tooltip("Extra downward tilt of the garage camera, degrees.")]
+            [Range(-10f, 25f)] public float pitch;
+            [Tooltip("Spoiler close-up: metres to raise (+) the camera above the rear deck.")]
+            [Range(-1f, 2f)] public float spoilerHeight;
+            [Tooltip("Spoiler close-up distance, x the usual.")]
+            [Range(0.6f, 1.6f)] public float spoilerDistance = 1f;
+            [Tooltip("Tyre close-up distance, x the usual.")]
+            [Range(0.6f, 1.6f)] public float tyreDistance = 1f;
+
+            public static float Scale(float v) => v <= 0f ? 1f : v;
+        }
+
         [System.Serializable]
         public class Car
         {
@@ -93,6 +116,10 @@ namespace ShiftRush.Core
             public float cameraDistance = 0f;
             [Tooltip("Metres above the car. 0 = the track's own setting. Raise it so a tall vehicle doesn't hide the road.")]
             public float cameraHeight = 0f;
+
+            [Header("Showroom camera")]
+            [Tooltip("How the garage camera frames this car. Tune it in SHIFT RUSH → Cars → Car Setup with Preview on.")]
+            public ShowroomCamera showroomCamera = new ShowroomCamera();
 
             [Header("Nitro")]
             [Tooltip("The effect at each exhaust while nitro burns: any particle prefab (a GabrielAguiar Sci-Fi Thruster, say). Empty = the game's own neon flame.")]

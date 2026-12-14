@@ -16,6 +16,9 @@ MonoBehaviour:
   demoTracks:
   - countyline
   - valley
+  - meridian
+  - harbourheights
+  - drycreek
   demoEpisodes: 2
   demoOverrides:
   - episodeId: ep01

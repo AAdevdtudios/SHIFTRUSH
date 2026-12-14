@@ -83,6 +83,10 @@ namespace ShiftRush.VFX
             }
 
             DriftMoves.TierUp += OnTier;
+
+            // Toon drift look: cartoon spin on the rear tyres, and the drift words on the road (player only).
+            if (GetComponent<DriftTyreSpin>() == null) gameObject.AddComponent<DriftTyreSpin>();
+            if (GetComponent<DriftRoadText>() == null) gameObject.AddComponent<DriftRoadText>();
         }
 
         void OnDestroy() { DriftMoves.TierUp -= OnTier; }

@@ -1,3 +1,4 @@
+using ShiftRush.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,6 +9,7 @@ namespace ShiftRush.UI
         readonly VisualElement root;
         readonly Label percent, state;
         readonly VisualElement progress;
+        readonly EventRoutePreview route;
 
         PrintLoadingView(VisualElement root)
         {
@@ -15,6 +17,8 @@ namespace ShiftRush.UI
             percent = root.Q<Label>("percent");
             state = root.Q<Label>("state");
             progress = root.Q("progress");
+            route = new EventRoutePreview { pickingMode = PickingMode.Ignore };
+            root.Q("loading-route")?.Add(route);
         }
 
         public static PrintLoadingView Create(Transform parent)
@@ -37,7 +41,7 @@ namespace ShiftRush.UI
             return new PrintLoadingView(root);
         }
 
-        public void Open(string title, string subtitle, string tip, Sprite photo)
+        public void Open(string title, string subtitle, string tip, Sprite photo, RaceCatalog.Track track)
         {
             int paper = PlayerPrefs.GetInt("GripPro.MenuPaper", 2);
             root.EnableInClassList("dim", paper == 0);
@@ -46,6 +50,7 @@ namespace ShiftRush.UI
             root.Q<Label>("subtitle").text = subtitle;
             root.Q<Label>("tip").text = tip;
             root.Q("image").style.backgroundImage = photo != null ? new StyleBackground(photo) : new StyleBackground(StyleKeyword.None);
+            route.style.display = track != null && route.SetTrack(track) ? DisplayStyle.Flex : DisplayStyle.None;
             root.style.display = DisplayStyle.Flex;
             Alpha(0f);
             SetProgress(0f);

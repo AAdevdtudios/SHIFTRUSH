@@ -33,7 +33,7 @@ namespace ShiftRush.Race
                 lamps[Mathf.Clamp((int)(d / line.length * Sections), 0, Sections - 1)].Add(l);
             }
             ambient0 = RenderSettings.ambientIntensity; sun0 = sun != null ? sun.intensity : 0f;
-            Stamp("POWER CUT", "THE GRID IS FAILING. DISTRICT BY DISTRICT.", 3.5f);
+            Intro("POWER CUT", "THE GRID IS FAILING. DISTRICT BY DISTRICT.");
         }
 
         void Update()

@@ -24,9 +24,7 @@ namespace ShiftRush.UI
         string screen, garageReturn = "home", openDialog;
         string previousFocus;
         int paper;
-        float nextFeed;
         Vector2 previousStick;
-        RenderTexture preview;
         Camera previewCamera, displayCamera;
         bool storyLaunching;
         bool initialized;
@@ -74,14 +72,20 @@ namespace ShiftRush.UI
             CreatePreview();
             Vehicles.ControlBindings.Apply();
             initialized = true;
+            PlayerProfile.Changed += SyncMast;
+            if (feed != null) feed.PresentationChanged += SyncMast;
             Go(StoryProgress.TakeReturnToBoard() ? "board" : MenuRouter.TakeReturnToEventBoard() ? "tracks" : "home");
         }
 
         void BindUi()
         {
+            var navigation = desk.Q("sf-main-nav");
+            AddButton(navigation, "HOME", () => Go("home"), "link-home");
+            AddButton(navigation, "EVENTS", () => Go("tracks"), "link-tracks");
+            AddButton(navigation, "GARAGE", () => OpenGarage("home"), "link-car");
             hype = AddLabel(mast, "", "brand");
             viewers = AddLabel(mast, "", "micro");
-            AddButton(mast, "The Feed  +", ToggleFeed, "feed");
+            AddButton(mast, "THE FEED +", ToggleFeed, "feed");
             paperButton = AddButton(mast, "", () => SetPaper((paper + 1) % 3), "paper");
             AddButton(mast, "Credits", () => { if (openDialog == null) Go("credits"); }, "credits-link");
             audience = drawer.Q<Label>("audience");
@@ -96,6 +100,7 @@ namespace ShiftRush.UI
             Wire(home, "open-track", () => Go("tracks"));
             Wire(home, "open-garage", () => OpenGarage("home"));
             Wire(home, "open-settings", () => Go("settings"));
+            Wire(home, "open-credits", () => Go("credits"));
             Wire(home, "open-quit", () => OpenDialog("quit"));
 #if UNITY_WEBGL
             home.Q<Button>("open-quit").style.display = DisplayStyle.None;
@@ -124,8 +129,10 @@ namespace ShiftRush.UI
             desk.EnableInClassList("event-board-live", screen == "tracks");
             page = pages[destination];
             page.style.display = DisplayStyle.Flex;
-            // The garage shows the workshop full screen behind its cards; other pages show it in a framed photo.
-            bool live = screen is "car" or "driver";
+            foreach (string link in new[] { "home", "tracks", "car" })
+                desk.Q("link-" + link).EnableInClassList("selected", screen == link || (link == "car" && screen == "driver"));
+            // The garage projects the existing workshop directly behind its controls.
+            bool live = screen is "car" or "driver" or "home"; // Home sits over the live workshop too
             desk.EnableInClassList("garage-live", live);
             // In the garage the empty screen belongs to the camera (drag to look around): only the cards take clicks.
             var through = live ? PickingMode.Ignore : PickingMode.Position;
@@ -137,16 +144,16 @@ namespace ShiftRush.UI
             page.Query(className: "garage-bottom").ForEach(e => e.pickingMode = through);
             if (previewCamera != null)
             {
-                previewCamera.targetTexture = live ? null : preview;
-                previewCamera.enabled = screen is "home" or "car" or "driver";
+                previewCamera.enabled = live;
             }
             if (screen != "driver") showroom?.HideDriver();
+            if (screen != "car" && showroom?.ShownModel != null) VFX.DriftFxPreview.Show(showroom.ShownModel, null);
             switch (screen)
             {
-                case "home": ShowHome(); break;
+                case "home": ShowHomeGarage(); break;
                 case "car": DrawCar(); break;
                 case "driver": DrawDriver(); break;
-                case "tracks": DrawTracks(); break;
+                case "tracks": eventOpen = false; DrawTracks(); break;
                 case "board": DrawBoard(); break;
                 case "brief": DrawBrief(); break;
                 case "settings": DrawSettings(); break;
@@ -159,7 +166,8 @@ namespace ShiftRush.UI
                 entering.schedule.Execute(() => entering.style.opacity = 1f).StartingIn(18);
             }
             var hint = screen == "home" ? "ESC / B  SIGN OFF" : "ESC / B  BACK";
-            desk.Q<Label>("hint").text = "ARROWS / D-PAD  MOVE     ENTER / A  SELECT     " + hint + "     F / MENU  FEED";
+            var tabHint = screen is "car" or "settings" or "tracks" ? "     Q E / LB RB  CHANGE TAB" : "";
+            desk.Q<Label>("hint").text = "ARROWS / D-PAD  MOVE     ENTER / A  SELECT     " + hint + tabHint + "     F / MENU  FEED";
             FocusFirst(page);
             SyncMast();
         }
@@ -188,11 +196,6 @@ namespace ShiftRush.UI
             bool hidden = SceneLoader.IsLoading || ShiftRush.Comic.ComicIntro.Playing || PreRaceTalk.Running || StoryLiftOff.Running || storyLaunching;
             desk.style.visibility = hidden ? Visibility.Hidden : Visibility.Visible;
             if (hidden) return;
-            if (Time.unscaledTime >= nextFeed)
-            {
-                nextFeed = Time.unscaledTime + .35f;
-                SyncMast();
-            }
             if (screen == "credits") AdvanceCredits();
             if (rebindOperation != null || Time.frameCount <= rebindEndFrame) return;
             var keyboard = Keyboard.current;
@@ -207,9 +210,12 @@ namespace ShiftRush.UI
                 ToggleFeed();
                 return;
             }
+            int tabStep = pad?.leftShoulder.wasPressedThisFrame == true || keyboard?.qKey.wasPressedThisFrame == true ? -1 :
+                pad?.rightShoulder.wasPressedThisFrame == true || keyboard?.eKey.wasPressedThisFrame == true ? 1 : 0;
+            if (openDialog == null && tabStep != 0 && StepScreenTab(tabStep)) return;
             var view = openDialog == null ? page : openDialog == "feed" ? drawer : signOff;
             var focused = desk.focusController?.focusedElement as VisualElement;
-            if (MenuInput.Submit && focused is Button button && (view.Contains(button) || openDialog == null && mast.Contains(button)) && button.enabledInHierarchy)
+            if (MenuInput.Submit && focused is Button button && (view.Contains(button) || openDialog == null && desk.Q("mast").Contains(button)) && button.enabledInHierarchy)
             {
                 (button.userData as Action)?.Invoke();
                 return;
@@ -233,6 +239,25 @@ namespace ShiftRush.UI
             }
         }
 
+        bool StepScreenTab(int step)
+        {
+            switch (screen)
+            {
+                case "car":
+                    SelectFitTab((fitTab + step + FitNames.Length) % FitNames.Length);
+                    break;
+                case "settings":
+                    SelectSettingsGroup((settingsGroup + step + groupNames.Length) % groupNames.Length);
+                    break;
+                case "tracks":
+                    if (!StepEventVenue(step)) return false;
+                    break;
+                default: return false;
+            }
+            MenuSounds.Tick();
+            return true;
+        }
+
         void Back()
         {
             MenuSounds.Back();
@@ -245,8 +270,13 @@ namespace ShiftRush.UI
 #endif
                     break;
                 case "driver": Go("car"); break;
-                case "car": Go(garageReturn); break;
+                case "car":
+                    if (fitTab == BodyMapTab) SelectFitTab(0);
+                    else if (fitTab != 0) SelectFitTab(BodyMapTab);
+                    else Go(garageReturn);
+                    break;
                 case "brief": Go("board"); break;
+                case "tracks" when eventOpen: CloseEventDetail(); break;
                 default: Go("home"); break;
             }
         }
@@ -316,27 +346,22 @@ namespace ShiftRush.UI
 #endif
         }
 
-        void ShowHome()
+        // Home shows the live workshop with the current car, framed wide behind the title and tiles.
+        void ShowHomeGarage()
         {
-            showroom?.FrameGarage();
-            if (showroom != null)
-            {
-                showroom.PreviewLensScale = 1.1f; // home: a touch wider so the stream screen fits
-                if (showroom.ShownCar != RaceSession.Car) showroom.Show(RaceSession.Car);
-            }
-            if (preview != null) SetPreview(page.Q("home-art"), "CHANNEL 13 / UNDERGROUND LEAGUE");
+            if (showroom == null) return;
+            showroom.FrameGarage();
+            showroom.PreviewLensScale = .98f;
+            showroom.ScreenShift = Vector2.zero;
+            showroom.CloseUpLift = 0f;
+            var car = RaceSession.Car;
+            if (car != null && showroom.ShownCar != car) showroom.Show(car);
         }
 
         void CreatePreview()
         {
             previewCamera = Camera.main;
             if (previewCamera == null || showroom == null) return;
-            // Sized to the screen (16:9, up to 2560 wide), not a fixed 1280x720: on a Retina or 1440p screen the
-            // home photo frame is far bigger than 1280 pixels and a small picture stretched into it looks pixelated.
-            int pw = Mathf.Clamp(Screen.width, 1280, 2560);
-            preview = new RenderTexture(pw, Mathf.RoundToInt(pw * 9f / 16f), 24) { name = "Illegal Print Showroom", antiAliasing = 2 };
-            preview.Create();
-            previewCamera.targetTexture = preview;
             var output = new GameObject("Menu display camera");
             output.transform.SetParent(transform, false);
             displayCamera = output.AddComponent<Camera>();
@@ -351,19 +376,18 @@ namespace ShiftRush.UI
 
         void SetPreview(VisualElement stage, string caption)
         {
-            stage.Q("picture").style.backgroundImage = Background.FromRenderTexture(preview);
             stage.Q<Label>("caption").text = caption;
         }
 
         void OnDestroy()
         {
+            PlayerProfile.Changed -= SyncMast;
+            if (feed != null) feed.PresentationChanged -= SyncMast;
             DisposeRebind();
             if (previewCamera != null)
             {
-                previewCamera.targetTexture = null;
                 previewCamera.enabled = true;
             }
-            if (preview != null) Destroy(preview);
             if (blurredPhoto != null) Destroy(blurredPhoto);
             if (blurMaterial != null) Destroy(blurMaterial);
             if (beamTexture != null) Destroy(beamTexture);
@@ -468,8 +492,8 @@ namespace ShiftRush.UI
 
         void MoveFocus(VisualElement view, VisualElement current, Vector2 direction, bool tab, bool reverse)
         {
-            var options = Focusables(openDialog == null && tab ? desk : view);
-            if (openDialog == null && tab) options.RemoveAll(x => !view.Contains(x) && !mast.Contains(x));
+            var options = Focusables(openDialog == null ? desk : view);
+            if (openDialog == null) options.RemoveAll(x => !view.Contains(x) && !desk.Q("mast").Contains(x));
             if (options.Count == 0) return;
             int index = options.IndexOf(current);
             VisualElement next = null;

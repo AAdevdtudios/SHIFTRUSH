@@ -46,7 +46,7 @@ namespace ShiftRush.Weather
             if (cat == null) return null;
             var e = StoryProgress.ActiveEpisode;
             var pick = e != null ? cat.Find(e.weather) : cat.Find(Quick);
-            if (e == null && ShiftRush.Core.QuickRaceRules.EventNow == ShiftRush.Core.RaceEventType.PowerCut) pick = cat.Find("night") ?? pick; // Power Cut is a night race
+            if (e == null && (ShiftRush.Core.QuickRaceRules.EventNow == ShiftRush.Core.RaceEventType.PowerCut || ShiftRush.Core.QuickRaceRules.HasNow(ShiftRush.Core.RaceModifier.PowerCut))) pick = cat.Find("night") ?? pick; // Power Cut is a night race
             if (pick == null && track != null) pick = cat.Find(track.defaultWeather);
             return pick;
         }

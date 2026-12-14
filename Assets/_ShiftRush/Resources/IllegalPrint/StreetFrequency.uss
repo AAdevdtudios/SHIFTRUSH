@@ -1,0 +1,554 @@
+/* Street Frequency. Scene-owned cameras, shared UI components. */
+.sf-menu.desk, .sf-loading.desk { background-color: var(--sf-ink); color: var(--sf-cream); }
+.sf-menu.garage-live { background-color: rgba(0,0,0,0); }
+.sf-menu .registration { display: none; }
+.sf-menu .mast, .sf-menu .footer, .sf-loading .mast, .sf-loading .footer { border-color: #556143; color: var(--sf-cream); }
+.sf-menu .brand, .sf-loading .brand { color: var(--sf-lime); }
+.sf-menu .sheet, .sf-loading .sheet { background-color: #18191a; color: var(--sf-cream); border-color: #59644a; border-width: 1px; }
+.sf-menu .stamp, .sf-loading .stamp { color: #d4e8a0; }
+.sf-menu .ticket, .sf-menu.garage-live .mast .ticket { background-color: #232421; color: var(--sf-cream); border-color: #606850; }
+.sf-menu .primary, .sf-menu .ticket.selected { background-color: var(--sf-lime); color: var(--sf-ink); border-color: var(--sf-lime); }
+.sf-menu .ticket:focus, .sf-menu .ticket:hover { border-color: var(--sf-cream); }
+.sf-menu .primary:focus { border-color: var(--sf-cream); }
+.sf-menu .meter-fill, .sf-loading .meter-fill { background-color: var(--sf-lime); }
+
+.sf-menu #home { flex-direction: column; align-items: stretch; background-color: #0f1012; border-color: var(--sf-lime); overflow: hidden; }
+.sf-menu .home-art { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: 100%; }
+.sf-menu .home-art .caption { display: none; }
+.sf-home-scrim { position: absolute; left: 0; right: 68%; top: 0; bottom: 0; background-color: rgba(13,14,17,.77); }
+.sf-menu .home-copy { flex-grow: 1; flex-basis: auto; background-color: rgba(0,0,0,0); justify-content: flex-start; padding: 33px 24px 14px; }
+.sf-menu .home-title { font-size: 170px; color: var(--sf-cream); white-space: normal; margin: 0; -unity-text-outline-width: 2px; -unity-text-outline-color: var(--sf-ink); }
+.sf-menu .home-kicker .stamp { color: var(--sf-lime); }
+.sf-menu .home-slash { background-color: var(--sf-lime); }
+.sf-menu .home-copy .lede { background-color: var(--sf-lime); color: var(--sf-ink); padding: 3px 10px; align-self: flex-start; }
+.sf-menu .sf-home-dock { flex-direction: row; align-items: stretch; margin-top: auto; padding: 0; }
+.sf-menu #home .sf-home-entry { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 98px; padding: 10px 15px; margin: 0 6px 0 0; font-size: 35px; border-bottom-width: 5px; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; background-color: rgba(20,22,19,.94); }
+.sf-menu #home .sf-home-entry.primary { background-color: var(--sf-lime); color: var(--sf-ink); }
+.sf-menu #home .sf-home-entry:focus { border-color: var(--sf-cream); }
+
+.sf-menu .event-board { background-color: #171917; padding: 12px 16px 14px; }
+.sf-menu .event-board-head { margin-bottom: 8px; border-color: #737e5c; }
+.sf-menu .event-kicker, .sf-menu .event-board .stamp { color: #d4e8a0; }
+.sf-menu .event-slash { background-color: var(--sf-lime); }
+.sf-menu .event-board .sf-venue-strip { background-color: #222522; padding: 7px 10px; margin-bottom: 10px; }
+.sf-menu .event-venues { height: 112px; }
+.sf-menu .event-venues .sf-track-card { justify-content: flex-end; height: 104px; min-height: 104px; padding: 0; -unity-background-scale-mode: scale-and-crop; overflow: hidden; }
+.sf-menu .sf-track-card > Label { background-color: rgba(15,17,13,.88); color: var(--sf-cream); margin: 0; padding: 5px 8px; white-space: normal; font-size: 20px; }
+.sf-menu .event-board .ticket.selected { background-color: var(--sf-lime); color: #10130d; border-color: var(--sf-lime); }
+.sf-menu .event-board .ticket:focus { border-color: var(--sf-cream); }
+.sf-menu .track-top { align-items: stretch; }
+.sf-menu .event-venue { margin-right: 12px; }
+.sf-menu .event-map { border-color: #899676; }
+.sf-menu .event-map-shade { background-color: rgba(12,15,11,.25); }
+.sf-event-desk { width: 34%; flex-shrink: 0; min-height: 0; background-color: #1b1e1b; border-top-width: 4px; border-color: var(--sf-lime); }
+.sf-menu .sf-event-ticket { width: 100%; flex-grow: 1; flex-basis: 0; padding: 10px 12px 5px; background-color: #24281f; color: var(--sf-cream); }
+.sf-menu .sf-event-roster { width: 100%; height: 26%; min-height: 100px; margin: 0; padding: 6px 10px 3px; }
+.sf-menu .event-nameplate { background-color: #111511; border-left-color: var(--sf-lime); margin-bottom: 6px; }
+.sf-menu .event-ticket-title { font-size: 39px; }
+.sf-menu .event-start { margin-top: 5px; }
+.sf-menu .event-roster-number { color: #d4e8a0; }
+.sf-menu .event-scroll .selected .event-roster-number { color: var(--sf-ink); }
+.sf-menu .event-board .event-weather { background-color: #1d211a; color: var(--sf-cream); }
+.sf-menu .event-board .event-start .primary { background-color: var(--sf-lime); color: var(--sf-ink); }
+
+.sf-menu .garage-title, .sf-menu .garage-ident { rotate: 0deg; background-color: rgba(17,20,16,.87); border-left-width: 5px; border-left-color: var(--sf-lime); }
+.sf-menu .garage-side { top: 145px; width: 380px; background-color: rgba(19,23,18,.83); }
+.sf-menu .garage-side .sf-fit-tabs { flex-direction: row; flex-wrap: wrap; }
+.sf-menu .garage-side .sf-fit-tabs .ticket { width: 46%; min-height: 57px; margin-right: 5px; font-size: 24px; -unity-font-style: italic; }
+.sf-menu .garage-ident.compact { width: 425px; }
+.sf-menu .garage-ident.compact .h2 { font-size: 40px; }
+.sf-menu .garage-ident .label { font-size: 22px; }
+.sf-menu .garage-strip, .sf-menu .garage-stats { background-color: rgba(16,18,15,.90); }
+.sf-menu .sf-part-impact { color: var(--sf-lime); white-space: normal; margin: 4px 0; }
+.sf-menu .sf-collection .garage-side { top: 0; }
+.sf-menu .sf-collection .garage-ident { width: 430px; }
+.sf-menu .sf-chart-column { flex-grow: 0; flex-shrink: 0; width: 388px; min-height: 182px; }
+.sf-menu .sf-chart-column .stat-cell { min-height: 20px; }
+.sf-menu .garage-stats .sf-chart-content { flex-grow: 1; min-height: 128px; }
+.sf-menu .sf-chart-tabs { align-self: flex-start; }
+.sf-menu .sf-chart-tabs .ticket { min-height: 30px; font-size: 16px; padding: 2px 6px; margin: 0 4px 2px 0; }
+.sf-menu .sf-chart-bars .stat-cell { flex-direction: row; align-items: center; margin: 0 0 2px; }
+.sf-menu .sf-chart-bars .stat-name { width: 115px; font-size: 13px; }
+.sf-menu .sf-chart-bars .stat-read { width: 42px; font-size: 18px; }
+.sf-menu .sf-chart-bars .meter { flex-grow: 1; width: auto; }
+
+.sf-menu .sf-settings .settings-body { flex-grow: 1; }
+.sf-menu .sf-settings .settings-panel { width: 100%; flex-grow: 1; margin-right: 0; padding: 7px 12px; }
+.sf-menu .sf-settings .settings-tabs { margin-bottom: 8px; }
+.sf-menu .sf-settings .settings-tabs .ticket { flex-grow: 1; flex-basis: 0; -unity-text-align: middle-center; font-size: 28px; }
+.sf-menu .sf-settings #setting-rows .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+.sf-menu .sf-settings .setting-row { width: 32%; min-height: 120px; margin: 3px 1% 4px 0; padding: 8px 12px; flex-direction: column; align-items: flex-start; justify-content: space-between; background-color: #232820; border-top-width: 2px; border-color: #657352; }
+.sf-menu .sf-settings .setting-row .ticket, .sf-menu .sf-settings .setting-row .unity-slider { width: 98%; }
+.sf-menu .sf-settings .setting-note { width: 100%; margin: 7px 0 0; padding: 6px 12px; flex-direction: row; align-items: center; }
+.sf-menu .sf-settings .setting-note .note-heading { font-size: 24px; margin: 0 13px; }
+.sf-menu .sf-settings .setting-note .label { font-size: 19px; margin: 0; flex-shrink: 1; }
+
+.sf-menu .sf-case-board .case-file { width: 34%; margin-left: 12px; margin-right: 0; rotate: 0deg; }
+.sf-menu .sf-case-board .photos { flex-grow: 1; }
+.sf-menu .sf-case-board .case-footer .sheet { border-top-width: 4px; border-top-color: var(--sf-lime); }
+.sf-menu .sf-briefing .brief-body { position: relative; flex-grow: 1; }
+.sf-menu .sf-briefing .brief-art { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: 100%; margin: 0; }
+.sf-menu .sf-briefing .brief-copy { width: auto; padding: 15px 18px 8px; margin-top: auto; background-color: rgba(17,21,17,.94); }
+.sf-menu .sf-briefing .missions { flex-direction: row; flex-wrap: wrap; }
+.sf-menu .sf-briefing .missions .sheet { flex-grow: 1; min-width: 24%; margin: 2px 6px 2px 0; padding: 8px; }
+.sf-menu .sf-briefing .brief-bottom { margin-top: 9px; }
+.sf-menu .sf-credits .credits-body { flex-direction: column; align-items: center; }
+.sf-menu .sf-credits .roll-window { width: 62%; flex-grow: 1; flex-basis: 0; padding: 12px 25px; }
+.sf-menu .sf-credits .crew { width: 100%; rotate: 0deg; background-color: rgba(0,0,0,0); border-width: 0; align-items: center; padding: 7px; }
+.sf-menu .sf-credits .crew .lede { display: none; }
+.sf-menu .sf-credits .crew .headline { font-size: 65px; margin: 0; }
+.sf-menu .sf-credits .crew .ticket { position: absolute; right: 0; top: 12px; }
+
+.sf-loading .loading-body { position: relative; margin: 8px 0 5px; }
+.sf-loading .loading-art { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: 100%; margin: 0; border-width: 0; }
+.sf-loading .loading-art .caption { display: none; }
+.sf-loading-wash { position: absolute; left: 0; right: 0; top: 70%; bottom: 0; background-color: rgba(13,16,12,.85); }
+.sf-loading-route { position: absolute; left: 63%; right: 3%; top: 12%; bottom: 28%; }
+.sf-loading .loading-notes { position: absolute; left: 22px; right: 22px; bottom: 12px; padding: 0; }
+.sf-loading .loading-notes > .headline { -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; font-size: 114px; margin: 0; -unity-text-outline-width: 2px; -unity-text-outline-color: var(--sf-ink); }
+.sf-loading .loading-progress { padding: 8px 12px; }
+.sf-chart-key { position: absolute; color: var(--sf-cream); font-size: 14px; margin: 0; }
+.sf-stat-0 { top: 0; left: 39%; }
+.sf-stat-1 { top: 25%; left: 68%; }
+.sf-stat-2 { top: 64%; left: 68%; }
+.sf-stat-3 { bottom: 0; left: 43%; }
+.sf-stat-4 { top: 64%; right: 68%; }
+.sf-stat-5 { top: 25%; right: 68%; }
+.sf-menu .garage-stats.sf-chart-column { padding: 7px 11px; flex-direction: column; }
+.sf-menu .sf-chart-column .sf-chart-tabs { flex-shrink: 0; }
+.sf-menu .sf-chart-bars .stat-cell { width: 100%; max-width: none; }
+.sf-menu .sf-chart-bars .meter { height: 4px; }
+.sf-menu .sf-body-map-open .garage-strip { display: none; }
+.sf-menu .sf-body-map-open .garage-ident { align-self: flex-start; width: 380px; }
+.sf-menu .sf-body-map-open .garage-side { background-color: rgba(15,19,15,.88); }
+.sf-menu .strip-rail .ticket { white-space: normal; overflow: hidden; }
+
+.sf-menu .home-art .picture { background-image: url("../../Art/UI/StreetFrequency/T_HomeNight.jpg"); }
+.sf-menu .home-copy { padding-top: 75px; }
+.sf-menu .home-title { font-size: 170px; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.sf-menu .home-copy .home-lede { color: var(--sf-lime); }
+.sf-menu .sf-home-dock { width: 100%; }
+.sf-menu #home .sf-home-entry {
+    flex-grow: 1; min-height: 129px; margin: 0 9px 0 0; padding: 39px 13px 7px;
+    -unity-background-scale-mode: scale-and-crop; -unity-text-align: lower-left; font-size: 31px;
+    -unity-text-outline-width: 1px; -unity-text-outline-color: #0b0c10; background-color: #14181e; color: var(--sf-cream);
+}
+.sf-menu #home #open-story { background-image: url("../../Art/UI/StreetFrequency/T_StoryTile.jpg"); }
+.sf-menu #home #open-track { background-image: url("../../Art/UI/StreetFrequency/T_EventTile.jpg"); }
+.sf-menu #home #open-garage { background-image: url("../../Art/UI/StreetFrequency/T_GarageTile.jpg"); }
+.sf-home-shortcuts { flex-direction: row; align-items: flex-end; flex-grow: 0; flex-shrink: 0; }
+.sf-menu #home .sf-home-shortcuts .sf-home-entry { flex-grow: 0; flex-basis: auto; width: auto; font-size: 21px; padding: 4px 9px; min-height: 43px; -unity-text-outline-width: 0; margin-right: 3px; border-bottom-width: 2px; }
+.sf-menu .sf-main-nav .ticket { background-color: rgba(0,0,0,0); border-width: 0; border-bottom-width: 2px; border-color: rgba(0,0,0,0); }
+.sf-menu .sf-main-nav .selected { color: var(--sf-lime); border-color: var(--sf-lime); }
+.sf-menu .sf-main-nav .ticket:focus { border-color: var(--sf-cream); }
+
+.sf-menu .sf-case-board .page-heading { flex-direction: column; align-items: center; }
+.sf-menu .sf-case-board .page-heading > VisualElement { align-items: center; }
+.sf-menu .sf-case-board .page-heading .h2 { -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; font-size: 92px; }
+.sf-menu .sf-case-board .board-body { flex-direction: column; }
+.sf-menu .sf-case-board .photo-row { align-items: stretch; }
+.sf-menu .sf-case-board .case-file { flex-shrink: 0; width: 100%; min-height: 95px; margin: 8px 0 0; flex-direction: row; align-items: center; padding: 7px 11px; }
+.sf-menu .sf-case-board .case-file .h2 { font-size: 32px; margin: 0; }
+.sf-story-summary { width: 35%; padding-right: 12px; }
+.sf-story-summary .label { font-size: 18px; }
+.sf-case-values { flex-grow: 1; flex-basis: 0; margin-right: 12px; }
+.sf-case-values .label { margin: 2px 0; font-size: 17px; }
+.sf-menu .sf-case-board #open-episode { min-width: 24%; }
+.sf-menu .sf-case-board .photo { background-color: #22231f; }
+.sf-menu .sf-settings .page-heading .headline { -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; font-size: 98px; }
+.sf-menu .sf-settings .settings-tabs .ticket { -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.sf-menu #car .garage-side { width: 425px; top: 12px; }
+.sf-menu #car .garage-side .garage-ident { width: 100%; padding: 8px 0; border-width: 0; }
+.sf-menu #car .garage-side .garage-ident .h2 { font-size: 48px; }
+.sf-menu #car .garage-bottom { justify-content: flex-start; }
+.sf-menu #car .garage-side #tool-left { margin-bottom: 2px; }
+.sf-menu #car .garage-side #tool-mid { display: none; }
+.sf-menu.night .strip-rail .ticket.selected, .sf-menu.dim .strip-rail .ticket.selected { background-color: var(--sf-lime); border-color: var(--sf-lime); color: var(--sf-ink); }
+.sf-menu #car.sf-body-map-open .garage-side { top: 48px; }
+.sf-menu .event-board .event-setting .ticket { background-color: #191d15; color: var(--sf-cream); border-color: #6d7b56; }
+.sf-menu .sf-credits .crew .headline { -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; font-size: 95px; }
+.sf-menu .sf-credits #credits-art { background-image: url("../../Art/UI/StreetFrequency/T_HomeNight.jpg"); }
+.sf-menu .sf-credits #credit-rows .unity-scroll-view__content-container { align-items: center; }
+.sf-menu .sf-credits .roll-window { background-color: rgba(0,0,0,0); border-width: 0; }
+
+/* Event Weekend board, in Street Frequency lime. Scenic backdrop, wide photo strip, big venue name, light event desk. */
+.sf-menu .event-board { background-color: var(--sf-night); padding: 12px 18px 14px; overflow: hidden; }
+.sf-event-backdrop { position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; }
+.sf-event-wash { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(10,11,16,.66); }
+.sf-menu .event-board-head { border-color: var(--sf-rule); }
+.sf-menu .event-board .sf-venue-strip { background-color: rgba(0,0,0,0); padding: 0; margin-bottom: 12px; }
+.sf-menu .event-board .sf-venue-strip .stamp { color: var(--sf-cream); }
+.sf-menu .event-venues { height: 132px; margin-top: 5px; }
+.sf-menu .event-venues .sf-track-card { width: 350px; min-width: 350px; height: 126px; min-height: 126px; margin: 0 10px 0 0; padding: 0; border-width: 0; border-bottom-width: 6px; border-color: rgba(0,0,0,0); background-color: #14161b; }
+.sf-menu .event-venues .sf-track-card.selected { border-left-width: 0; padding-left: 0; border-color: var(--sf-lime); background-color: #14161b; }
+.sf-menu .event-venues .sf-track-card:focus { padding: 0; border-color: var(--sf-cream); }
+.sf-menu .event-venues .sf-track-card > Label { font-size: 29px; padding: 6px 11px 5px; background-color: rgba(8,8,16,.82); -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.sf-menu .event-board .event-map { border-width: 1px; border-color: rgba(255,255,255,.2); }
+.sf-menu .event-map-shade { background-color: rgba(7,9,23,.28); }
+.sf-menu .event-map-heading { left: 22px; right: 18px; top: 16px; }
+.sf-menu .event-board .event-map-name .stamp { color: #ffffff; font-size: 18px; }
+.sf-menu .event-board .event-map-title { font-size: 108px; color: #ffffff; -unity-font-definition: var(--sf-font-display); -unity-font-style: normal; text-shadow: 0 5px 12px rgba(3,4,10,.6); white-space: normal; }
+.sf-menu .event-board .event-weather { background-color: #15141a; border-color: rgba(255,255,255,.25); color: #ffffff; }
+.sf-menu .event-board .caption { background-color: rgba(12,9,26,.92); color: #ffffff; }
+.sf-event-desk { background-color: rgba(0,0,0,0); border-top-width: 0; }
+.sf-menu .sf-event-ticket { background-color: var(--sf-paper); color: var(--sf-paper-ink); border-bottom-width: 7px; border-color: var(--sf-lime); padding: 14px 16px 10px; margin-bottom: 8px; }
+.sf-menu .sf-event-ticket .event-nameplate { background-color: rgba(0,0,0,0); border-left-width: 0; padding: 0; margin-bottom: 4px; color: var(--sf-paper-ink); }
+.sf-menu .sf-event-ticket .stamp, .sf-menu .sf-event-ticket .event-nameplate .stamp { color: #4b4a52; }
+.sf-menu .sf-event-ticket .event-ticket-title { font-size: 62px; color: var(--sf-paper-ink); -unity-font-definition: var(--sf-font-display); }
+.sf-menu .sf-event-ticket .event-goal, .sf-menu .sf-event-ticket .event-detail { color: var(--sf-paper-ink); }
+.sf-menu .sf-event-ticket .event-spec { border-color: var(--sf-paper-line); }
+.sf-menu .sf-event-ticket .event-spec Label { color: var(--sf-paper-ink); }
+.sf-menu .sf-event-ticket .event-settings { border-color: var(--sf-paper-line); }
+.sf-menu .event-board .sf-event-ticket .event-setting .ticket { background-color: var(--sf-panel-2); color: #ffffff; border-color: var(--sf-panel-2); }
+.sf-menu .event-board .sf-event-ticket .event-setting .ticket:focus { border-color: var(--sf-lime); }
+.sf-menu .sf-event-roster { background-color: rgba(0,0,0,0); padding: 0; }
+.sf-menu .sf-event-roster > .stamp { color: var(--sf-cream); }
+.sf-menu .event-board .event-scroll .ticket { background-color: var(--sf-tile); border-color: var(--sf-tile-edge); color: var(--sf-cream); }
+.sf-menu .event-board .event-scroll .ticket.selected { background-color: var(--sf-lime); border-color: var(--sf-lime); color: var(--sf-ink); }
+.sf-menu .event-board .event-scroll .ticket:focus { border-color: var(--sf-cream); }
+.sf-event-wash { background-color: rgba(10,11,16,.84); }
+.sf-menu .event-board-head { margin-bottom: 6px; padding-bottom: 4px; }
+.sf-menu .event-board .event-board-title { font-size: 44px; }
+.sf-menu .event-board .event-slash { height: 30px; margin-top: 3px; }
+.sf-menu .event-venues { height: 112px; }
+.sf-menu .event-venues .sf-track-card { height: 106px; min-height: 106px; }
+.sf-menu .event-board .sf-venue-strip { margin-bottom: 10px; }
+.sf-menu .sf-event-ticket { padding: 10px 14px 8px; }
+.sf-menu .sf-event-ticket .event-ticket-title { font-size: 50px; }
+.sf-menu .sf-event-ticket .event-goal { font-size: 24px; margin-bottom: 4px; }
+.sf-menu .sf-event-ticket .event-detail { font-size: 19px; margin: 2px 0 6px; }
+.sf-menu .sf-event-roster { height: 34%; }
+.sf-menu .event-board .event-scroll .ticket { height: 38px; min-height: 38px; }
+.sf-menu .event-board .event-scroll .event-roster-name { font-size: 24px; }
+
+/* Home over the live workshop, tiles and shortcuts matched to docs/ai/menu-designs/grip-pro-ui-chosen.html. */
+.sf-menu.garage-live #home { background-color: rgba(0,0,0,0); border-width: 0; }
+.sf-menu.garage-live #home .home-art .picture { display: none; }
+.sf-menu.garage-live .sf-home-scrim { right: 62%; background-color: rgba(8,9,20,.62); }
+.sf-menu #home .sf-home-tile { flex-direction: column; justify-content: flex-end; align-items: flex-start; min-height: 170px; padding: 0 18px 14px; margin: 0 10px 0 0; border-width: 0; border-bottom-width: 6px; border-color: var(--sf-lime); -unity-background-image-tint-color: #a9a9b4; background-color: #14181e; }
+.sf-menu #home .sf-home-tile.primary { background-color: #14181e; border-color: var(--sf-lime); }
+.sf-menu #home .sf-home-tile:focus, .sf-menu #home .sf-home-tile:hover { border-color: var(--sf-cream); -unity-background-image-tint-color: #ffffff; }
+.sf-tile-title { margin: 0; padding: 0; font-size: 60px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; text-shadow: 0 3px 8px rgba(3,4,10,.8); white-space: nowrap; }
+.sf-tile-sub { margin: 2px 0 0; padding: 0; font-size: 17px; letter-spacing: 3px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-mono); -unity-font-style: normal; text-shadow: 0 2px 5px rgba(3,4,10,.9); }
+.sf-tile-arrow { position: absolute; right: 14px; bottom: 16px; margin: 0; font-size: 34px; color: var(--sf-lime); -unity-font-definition: var(--sf-font-mono); }
+.sf-menu #home .sf-home-shortcuts { align-self: flex-end; margin-left: 12px; padding-bottom: 10px; }
+.sf-menu #home .sf-home-shortcuts .sf-home-entry { background-color: rgba(0,0,0,0); border-width: 0; border-bottom-width: 2px; border-color: rgba(0,0,0,0); min-height: 0; padding: 2px 4px; margin: 0 0 0 18px; font-size: 26px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-display); -unity-font-style: normal; text-shadow: 0 2px 5px rgba(3,4,10,.9); }
+.sf-menu #home .sf-home-shortcuts .sf-home-entry:focus, .sf-menu #home .sf-home-shortcuts .sf-home-entry:hover { border-color: var(--sf-lime); color: var(--sf-lime); }
+.sf-menu #home .home-title { text-shadow: 0 6px 18px rgba(3,4,10,.7); -unity-text-outline-width: 0; }
+.sf-menu.garage-live #home .home-art { background-color: rgba(0,0,0,0); border-width: 0; }
+.sf-menu #home .sf-home-shortcuts .sf-home-entry { white-space: nowrap; flex-shrink: 0; }
+.sf-menu #home .sf-home-shortcuts { flex-shrink: 0; }
+.sf-menu.garage-live .sf-home-scrim { right: 66%; background-color: rgba(8,9,20,.38); }
+
+/* Header matched to the HTML: lime italic GRIP PRO, CH 13 tag, centred caps nav, hype and THE FEED on the right. */
+.sf-menu .mast { height: 74px; padding: 14px 0 10px; border-bottom-width: 1px; border-color: var(--sf-rule); background-color: rgba(0,0,0,0); align-items: center; }
+.sf-menu.garage-live .mast { background-color: rgba(0,0,0,0); border-color: var(--sf-rule); padding-left: 18px; padding-right: 18px; height: 74px; }
+.sf-brand-lockup { align-items: center; flex-shrink: 0; }
+.sf-menu .mast .sf-brand, .sf-loading .mast .sf-brand { font-size: 46px; color: var(--sf-lime); -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; margin: 0; }
+.sf-brand-rule { width: 1px; height: 26px; background-color: rgba(248,241,227,.45); margin: 0 10px 0 8px; }
+.sf-menu .mast .sf-brand-ch, .sf-loading .mast .sf-brand-ch { font-size: 19px; margin-left: 0; color: var(--sf-cream); -unity-font-definition: var(--sf-font-mono); -unity-font-style: normal; margin-top: 0; margin-bottom: 0; margin-right: 0; }
+.sf-menu .sf-main-nav { position: absolute; left: 0; right: 0; top: 14px; bottom: 10px; justify-content: center; align-items: center; }
+.sf-menu .sf-main-nav .ticket { font-size: 24px; margin: 0 14px; padding: 4px 6px; min-height: 0; color: var(--sf-cream); -unity-font-definition: var(--sf-font-body); -unity-font-style: normal; border-bottom-width: 3px; }
+.sf-menu .mast-actions { align-items: center; }
+.sf-menu .mast-actions .brand { font-size: 19px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-mono); -unity-font-style: normal; letter-spacing: 2px; }
+.sf-menu .mast-actions .micro { font-size: 19px; color: var(--sf-cream); margin-left: 18px; -unity-font-definition: var(--sf-font-mono); letter-spacing: 2px; }
+.sf-menu .mast-actions #feed { margin-left: 18px; font-size: 24px; padding: 5px 12px; background-color: var(--sf-panel-2); border-color: rgba(248,241,227,.35); border-width: 1px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-display); }
+.sf-menu .mast-actions #feed:focus, .sf-menu .mast-actions #feed:hover { border-color: var(--sf-lime); }
+.sf-menu .mast-actions #paper, .sf-menu .mast-actions #credits-link { display: none; }
+
+/* Event Board: track photo runs full screen behind the header. The board itself drops its own header block. */
+.sf-event-backdrop, .sf-event-wash { display: none; }
+.sf-menu.event-board-live .sf-event-backdrop, .sf-menu.event-board-live .sf-event-wash { display: flex; }
+.sf-menu.event-board-live { background-color: var(--sf-night); }
+.sf-menu .event-board { background-color: rgba(0,0,0,0); padding: 6px 0 10px; }
+.sf-menu .event-board .event-board-head { display: none; }
+.sf-menu.event-board-live .footer { border-color: var(--sf-rule); }
+.sf-menu .event-board .sf-venue-strip .row.between { display: none; }
+.sf-menu .event-venues { height: 124px; margin-top: 0; }
+.sf-menu .event-venues .sf-track-card { width: 300px; min-width: 300px; height: 116px; min-height: 116px; }
+
+/* Story case board, closer to the HTML: cream photo frames, lime selected frame, case values as stat tiles. */
+.sf-menu .sf-case-board .photo { background-color: #efe5d2; border-width: 0; padding: 9px 9px 8px; }
+.sf-menu .sf-case-board .photo.selected { background-color: var(--sf-lime); }
+.sf-menu .sf-case-board .photo:focus, .sf-menu .sf-case-board .photo:hover { background-color: var(--sf-cream); }
+.sf-menu .sf-case-board .photo.selected:focus { background-color: var(--sf-lime); }
+.sf-menu .sf-case-board .photo .snapshot { background-color: #2a2230; }
+.sf-menu .sf-case-board .photo .micro { color: #3b3a44; margin-top: 6px; }
+.sf-menu .sf-case-board .photo-title { color: #17161c; font-size: 34px; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; margin: 0; }
+.sf-menu .sf-case-board .case-file { background-color: rgba(0,0,0,0); border-width: 0; padding: 0; align-items: stretch; }
+.sf-menu .sf-story-summary { background-color: var(--sf-panel); border-top-width: 3px; border-color: var(--sf-lime); padding: 8px 12px; margin-right: 8px; }
+.sf-menu .sf-case-values { flex-direction: row; align-items: stretch; margin-right: 8px; }
+.sf-menu .sf-case-values .case-line { flex-direction: column; align-items: flex-start; justify-content: center; flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 8px 0 0; padding: 6px 12px; background-color: var(--sf-panel); border-top-width: 3px; border-color: var(--sf-lime); }
+.sf-menu .sf-case-values .case-line > Label { font-size: 14px; color: var(--sf-muted); margin: 0; -unity-font-definition: var(--sf-font-mono); }
+.sf-menu .sf-case-values .case-line .amount { max-width: none; -unity-text-align: middle-left; font-size: 32px; color: var(--sf-cream); white-space: normal; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.sf-menu .sf-case-board #open-episode { -unity-font-definition: var(--sf-font-display); font-size: 30px; -unity-text-align: middle-center; }
+.sf-menu .sf-case-board .case-footer .sheet { background-color: var(--sf-panel); }
+.sf-menu .sf-case-board .case-footer .label { -unity-font-definition: var(--sf-font-mono); font-size: 15px; color: var(--sf-muted); }
+.sf-menu .sf-case-board .case-footer .micro { -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; font-size: 26px; color: var(--sf-cream); }
+
+/* ===== Event Board grid (13 Dec 2026) =====
+   Grid mode: icon tiles fill the right column. First pick = lime + name. Pick again = detail card.
+   Tile size is set in code from the column height (3 rows). Gap is EventGridGap in PrintMenuDocument.Pages.cs. */
+.sf-menu .sf-event-desk.sf-event-grid .sf-event-ticket { display: none; }
+.sf-menu .sf-event-desk.sf-event-grid .sf-event-roster { height: auto; flex-grow: 1; min-height: 0; }
+.sf-menu .sf-event-desk.sf-event-open .sf-event-roster { display: none; }
+.sf-menu .sf-event-desk.sf-event-open .sf-event-ticket { flex-grow: 1; }
+
+.sf-menu .sf-event-roster-head { margin-bottom: 8px; align-items: center; }
+.sf-menu .sf-event-roster .sf-event-pick-hint { color: var(--sf-lime); }
+.sf-menu .sf-event-grid-scroll { flex-grow: 1; min-height: 0; }
+.sf-menu .sf-event-grid-row { flex-shrink: 0; margin-bottom: 6px; }
+.sf-menu .sf-event-pick-name { display: none; }
+
+.sf-menu .event-board .event-scroll .ticket.sf-event-tile {
+    height: auto; min-height: 0; flex-shrink: 0;
+    margin: 0 6px 0 0; padding: 8px 9px;
+    flex-direction: column; align-items: stretch; justify-content: space-between;
+    background-color: var(--sf-tile); border-width: 2px; border-color: var(--sf-tile-edge);
+    color: var(--sf-cream);
+    transition-property: scale, background-color, border-color; transition-duration: .14s;
+}
+.sf-menu .event-board .event-scroll .ticket.sf-event-tile:hover { border-color: var(--sf-tile-hover); }
+.sf-menu .event-board .event-scroll .ticket.sf-event-tile:focus { border-color: var(--sf-cream); padding: 8px 9px; scale: 1.04 1.04; }
+.sf-menu .event-board .event-scroll .ticket.sf-event-tile.selected { background-color: var(--sf-lime); border-color: var(--sf-lime); color: var(--sf-ink); }
+.sf-menu .event-board .event-scroll .ticket.sf-event-tile.selected:focus { border-color: var(--sf-cream); }
+
+.sf-menu .sf-event-tile .sf-event-tile-number { font-size: 14px; color: var(--sf-muted); margin: 0; -unity-text-align: upper-left; }
+.sf-menu .sf-event-tile.selected .sf-event-tile-number { color: var(--sf-ink); }
+.sf-menu .sf-event-tile .sf-event-icon { flex-grow: 1; margin: 4px 12%; color: var(--sf-cream); }
+.sf-menu .sf-event-tile.selected .sf-event-icon { color: var(--sf-ink); }
+.sf-menu .sf-event-tile .sf-event-tile-name {
+    display: none; margin: 0; font-size: 25px; white-space: normal;
+    -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; -unity-text-align: lower-left; color: var(--sf-ink);
+}
+.sf-menu .sf-event-tile.selected .sf-event-tile-name { display: flex; }
+
+.sf-menu .sf-event-plate-top { align-items: center; }
+.sf-menu .event-board .sf-event-ticket .ticket.sf-event-close {
+    height: auto; min-height: 0; margin: 0; padding: 4px 10px;
+    background-color: var(--sf-panel-2); border-width: 2px; border-color: var(--sf-panel-2); color: var(--sf-cream);
+    font-size: 15px; -unity-font-definition: var(--sf-font-mono);
+}
+.sf-menu .event-board .sf-event-ticket .ticket.sf-event-close:focus,
+.sf-menu .event-board .sf-event-ticket .ticket.sf-event-close:hover { border-color: var(--sf-lime); color: var(--sf-lime); }
+.sf-menu .sf-event-grid-scroll .unity-scroll-view__content-container { flex-direction: column; }
+/* Home and garage header: clear like the other pages (the garage-live ticket rule was giving the nav tabs a dark box). */
+.sf-menu.garage-live .mast .sf-main-nav .ticket { background-color: rgba(0,0,0,0); border-color: rgba(0,0,0,0); }
+.sf-menu.garage-live .mast .sf-main-nav .ticket.selected { border-color: var(--sf-lime); }
+.sf-menu.garage-live .mast .sf-main-nav .ticket:focus { border-color: var(--sf-cream); }
+/* Header tabs use the theme on every page (Home and garage had their own ticket colours winning). */
+.sf-menu .mast .sf-main-nav .ticket { color: var(--sf-cream); background-color: rgba(0,0,0,0); }
+.sf-menu .mast .sf-main-nav .ticket:hover { color: var(--sf-lime); }
+.sf-menu .mast .sf-main-nav .ticket.selected { color: var(--sf-lime); border-color: var(--sf-lime); }
+/* Home hero title: GRIP and PRO stacked tight. Size here, line overlap is the margin-top on line 2. */
+.sf-menu #home .sf-home-title-stack { align-items: flex-start; }
+.sf-menu #home .home-title.sf-title-line { font-size: 205px; white-space: nowrap; }
+.sf-menu #home .home-title.sf-title-line-2 { margin-top: -62px; }
+/* Event modifiers: chips on the event detail card that stack on the event (Analog, Power Cut, Reverse Grid, Fragile Cargo). */
+.sf-menu .event-board .sf-event-ticket .sf-mod-head { margin-top: 14px; color: var(--sf-paper-ink); }
+.sf-menu .event-board .sf-event-ticket .sf-mod-row { flex-wrap: wrap; margin-top: 6px; }
+.sf-menu .event-board .sf-event-ticket .ticket.sf-mod-chip {
+    height: auto; min-height: 0; margin: 0 6px 6px 0; padding: 5px 10px;
+    background-color: rgba(0,0,0,0); border-width: 2px; border-color: var(--sf-paper-ink); color: var(--sf-paper-ink);
+    font-size: 15px; -unity-font-definition: var(--sf-font-mono);
+}
+.sf-menu .event-board .sf-event-ticket .ticket.sf-mod-chip:hover,
+.sf-menu .event-board .sf-event-ticket .ticket.sf-mod-chip:focus { border-color: var(--sf-ink); background-color: var(--sf-paper-line); }
+.sf-menu .event-board .sf-event-ticket .ticket.sf-mod-chip.selected { background-color: var(--sf-lime); border-color: var(--sf-ink); color: var(--sf-ink); }
+.sf-menu .event-board .sf-event-ticket .sf-mod-note { margin-top: 2px; }
+
+/* Workshop (garage Body Map / Catalogue). Only the new map shows: the old side panel, title card and pins are hidden. */
+.sf-menu #car.sf-body-map-open .garage-head,
+.sf-menu #car.sf-body-map-open .garage-side,
+.sf-menu #car.sf-body-map-open .garage-bottom,
+.sf-menu #car.sf-body-map-open .garage-strip { display: none; }
+.sf-body-map { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.sf-menu .sf-body-map .sf-wb-head { position: absolute; left: 24px; top: 18px; padding-left: 20px; border-left-width: 7px; border-left-color: var(--sf-lime); }
+.sf-menu .sf-body-map .sf-wb-kicker { font-size: 20px; color: var(--sf-pink-soft); letter-spacing: 2px; }
+.sf-menu .sf-body-map .sf-wb-name {
+    margin: -6px 0 -10px 0; font-size: 120px; color: var(--sf-cream); white-space: nowrap;
+    -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; text-shadow: 0 4px 16px rgba(0,0,0,.6);
+}
+.sf-menu .sf-body-map .sf-wb-toggle { position: absolute; right: 24px; top: 22px; }
+.sf-menu .sf-body-map .sf-wb-toggle .ticket {
+    height: auto; min-height: 0; margin: 0 0 0 6px; padding: 8px 18px; font-size: 26px;
+    -unity-font-definition: var(--sf-font-display); -unity-font-style: italic;
+    background-color: var(--sf-tile); border-width: 2px; border-color: var(--sf-tile-edge); color: var(--sf-cream);
+}
+.sf-menu .sf-body-map .sf-wb-toggle .ticket:hover { border-color: var(--sf-tile-hover); }
+.sf-menu .sf-body-map .sf-wb-toggle .ticket.selected { background-color: var(--sf-lime); border-color: var(--sf-lime); color: var(--sf-ink); }
+.sf-menu .sf-body-map .sf-wb-toggle .ticket:focus { border-color: var(--sf-cream); }
+.sf-menu .sf-body-map .sf-wb-pins { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.sf-menu .sf-body-map .sf-wb-pin-dot {
+    position: absolute; width: 18px; height: 18px; border-radius: 9px;
+    background-color: var(--sf-lime); border-width: 3px; border-color: var(--sf-ink);
+}
+/* Cards: big italic title, mono line, corner arrow. Same card on the map and on the shelf. */
+.sf-menu .sf-body-map .ticket.sf-wb-card {
+    height: auto; min-height: 0; margin: 0; padding: 12px 18px 14px 20px; flex-direction: column; align-items: stretch;
+    background-color: rgba(14,17,14,.94); border-width: 2px; border-color: rgba(219,251,86,.55); border-left-width: 7px; border-left-color: var(--sf-lime);
+}
+.sf-menu .sf-body-map .ticket.sf-wb-pin { position: absolute; width: 300px; }
+.sf-menu .sf-body-map .ticket.sf-wb-card:hover { border-color: var(--sf-lime); }
+.sf-menu .sf-body-map .ticket.sf-wb-card:focus { background-color: var(--sf-lime); border-color: var(--sf-cream); }
+.sf-menu .sf-body-map .sf-wb-card-top { align-items: flex-start; }
+.sf-menu .sf-body-map .sf-wb-card-title {
+    margin: 0; font-size: 50px; color: var(--sf-cream); white-space: nowrap;
+    -unity-font-definition: var(--sf-font-display); -unity-font-style: italic;
+}
+.sf-menu .sf-body-map .sf-wb-card-line { margin: 2px 0 0 0; font-size: 17px; color: var(--sf-cream); letter-spacing: 2px; }
+.sf-menu .sf-body-map .sf-wb-arrow { width: 30px; height: 30px; margin-top: 6px; color: var(--sf-lime); }
+.sf-menu .sf-body-map .ticket.sf-wb-card:focus .sf-wb-card-title,
+.sf-menu .sf-body-map .ticket.sf-wb-card:focus .sf-wb-card-line,
+.sf-menu .sf-body-map .ticket.sf-wb-card:focus .sf-wb-arrow { color: var(--sf-ink); }
+/* Catalogue: a paper shelf under the car instead of pins. */
+.sf-menu .sf-body-map .sf-wb-catalogue {
+    position: absolute; left: 24px; right: 24px; bottom: 24px; padding: 14px 22px 22px 22px;
+    background-color: var(--sf-paper); border-top-width: 8px; border-top-color: var(--sf-lime);
+}
+.sf-menu .sf-body-map .sf-wb-catalogue-title {
+    margin: 0 0 10px 0; font-size: 64px; color: var(--sf-paper-ink);
+    -unity-font-definition: var(--sf-font-display); -unity-font-style: italic;
+}
+.sf-menu .sf-body-map .sf-wb-catalogue-row { justify-content: space-between; }
+.sf-menu .sf-body-map .ticket.sf-wb-shelf-card {
+    flex-grow: 1; flex-basis: 0; margin-right: 14px; padding-top: 18px;
+    background-color: #f6f3ea; border-width: 2px; border-color: var(--sf-paper-line); border-bottom-width: 5px; border-left-width: 2px; border-left-color: var(--sf-paper-line);
+}
+.sf-menu .sf-body-map .ticket.sf-wb-shelf-card:hover { border-color: var(--sf-paper-ink); }
+.sf-menu .sf-body-map .ticket.sf-wb-shelf-card .sf-wb-card-title,
+.sf-menu .sf-body-map .ticket.sf-wb-shelf-card .sf-wb-card-line { color: var(--sf-paper-ink); }
+.sf-menu .sf-body-map .ticket.sf-wb-shelf-card .sf-wb-arrow { color: var(--sf-paper-ink); }
+.sf-menu .sf-body-map .ticket.sf-wb-shelf-card:focus { background-color: var(--sf-lime); border-color: var(--sf-ink); }
+/* Footer: change car and the preview tag. Lifts above the shelf in Catalogue view. */
+.sf-menu .sf-body-map .sf-wb-foot { position: absolute; left: 24px; right: 24px; bottom: 24px; align-items: flex-end; }
+.sf-menu .sf-body-map.sf-wb-catalogue-open .sf-wb-foot { bottom: 290px; }
+.sf-menu .sf-body-map .ticket.sf-wb-change {
+    height: auto; min-height: 0; margin: 0; padding: 10px 18px; font-size: 30px;
+    -unity-font-definition: var(--sf-font-display); -unity-font-style: italic;
+    background-color: var(--sf-panel-2); border-width: 2px; border-color: var(--sf-tile-edge); color: var(--sf-cream);
+}
+.sf-menu .sf-body-map .ticket.sf-wb-change:hover,
+.sf-menu .sf-body-map .ticket.sf-wb-change:focus { border-color: var(--sf-lime); color: var(--sf-lime); }
+.sf-menu .sf-body-map .sf-wb-preview { padding: 8px 14px; font-size: 20px; letter-spacing: 2px; color: var(--sf-cream); background-color: var(--sf-night); }
+/* Garage v2: Collection and part drawer, built in code (PrintMenuDocument.Garage). The old panels stay hidden. */
+.sf-menu #car.sf-garage-v2 .garage-head,
+.sf-menu #car.sf-garage-v2 .garage-side,
+.sf-menu #car.sf-garage-v2 .garage-bottom,
+.sf-menu #car.sf-garage-v2 .garage-strip,
+.sf-menu #driver.sf-garage-v2 .garage-head,
+.sf-menu #driver.sf-garage-v2 .garage-side,
+.sf-menu #driver.sf-garage-v2 .garage-bottom,
+.sf-menu #driver.sf-garage-v2 .garage-strip { display: none; }
+.sf-menu .sf-garage .sf-g-left { position: absolute; left: 24px; top: 300px; width: 520px; }
+.sf-menu .sf-garage .sf-g-stats { padding: 16px 18px; background-color: rgba(14,17,14,.92); border-width: 2px; border-color: rgba(219,251,86,.55); border-top-width: 5px; border-top-color: var(--sf-lime); }
+.sf-menu .sf-garage .sf-g-stats-top { align-items: center; margin-bottom: 6px; }
+.sf-menu .sf-garage .sf-g-stats-title { font-size: 22px; color: var(--sf-cream); letter-spacing: 3px; }
+.sf-menu .sf-garage .sf-chart-tabs .ticket { height: auto; min-height: 0; margin: 0 0 0 4px; padding: 5px 10px; font-size: 20px; -unity-font-definition: var(--sf-font-display); background-color: var(--sf-panel-2); border-width: 1px; border-color: var(--sf-tile-edge); color: var(--sf-cream); }
+.sf-menu .sf-garage .sf-chart-tabs .ticket.selected { background-color: var(--sf-lime); border-color: var(--sf-lime); color: var(--sf-ink); }
+.sf-menu .sf-garage .sf-chart-tabs .ticket:focus { border-color: var(--sf-cream); }
+.sf-menu .sf-garage .sf-g-note { margin-top: 8px; font-size: 15px; color: var(--sf-muted); letter-spacing: 1px; }
+.sf-menu .sf-garage .ticket.sf-g-cta {
+    height: auto; min-height: 0; margin: 12px 0 0 0; padding: 12px 18px; font-size: 34px; -unity-text-align: middle-left;
+    -unity-font-definition: var(--sf-font-display); -unity-font-style: italic;
+    background-color: var(--sf-lime); border-width: 3px; border-color: var(--sf-lime); color: var(--sf-ink);
+}
+.sf-menu .sf-garage .ticket.sf-g-cta:focus { border-color: var(--sf-cream); }
+.sf-menu .sf-garage .ticket.sf-g-cta:disabled { background-color: var(--sf-panel-2); border-color: var(--sf-tile-edge); color: var(--sf-muted); }
+/* Collection shelf: tier tabs, balance, car row. */
+.sf-menu .sf-garage .sf-g-shelf { position: absolute; left: 580px; right: 24px; bottom: 24px; }
+.sf-menu .sf-garage .sf-g-shelf-bar { align-items: flex-end; margin-bottom: 8px; }
+.sf-menu .sf-garage .ticket.sf-g-tier {
+    height: auto; min-height: 0; margin: 0 6px 0 0; padding: 6px 14px; font-size: 32px;
+    -unity-font-definition: var(--sf-font-display); background-color: var(--sf-tile); border-width: 2px; border-color: var(--sf-tile-edge); color: var(--sf-cream);
+}
+.sf-menu .sf-garage .ticket.sf-g-tier.selected { background-color: var(--sf-lime); border-color: var(--sf-lime); color: var(--sf-ink); }
+.sf-menu .sf-garage .ticket.sf-g-tier:focus { border-color: var(--sf-cream); }
+.sf-menu .sf-garage .sf-g-balance { font-size: 22px; color: var(--sf-cream); letter-spacing: 3px; }
+.sf-menu .sf-garage .sf-g-rail .unity-scroll-view__content-container { flex-direction: row; }
+.sf-menu .sf-garage .ticket.sf-g-car {
+    width: 300px; height: 176px; min-height: 0; margin: 0 10px 0 0; padding: 0 16px 10px 16px; justify-content: flex-end; align-items: flex-start;
+    background-color: rgba(14,17,14,.94); border-width: 0; border-bottom-width: 4px; border-bottom-color: rgba(219,251,86,.35);
+}
+.sf-menu .sf-garage .sf-g-car-pic { position: absolute; left: 10px; right: 10px; top: 6px; height: 96px; -unity-background-scale-mode: scale-to-fit; }
+.sf-menu .sf-garage .sf-g-car-name { margin: 0; font-size: 44px; color: var(--sf-cream); white-space: nowrap; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.sf-menu .sf-garage .sf-g-car-tag { margin: 0; font-size: 16px; color: var(--sf-cream); letter-spacing: 2px; }
+.sf-menu .sf-garage .ticket.sf-g-car.selected { background-color: #4a2440; border-bottom-color: var(--sf-lime); }
+.sf-menu .sf-garage .ticket.sf-g-car:hover { border-bottom-color: var(--sf-lime); }
+.sf-menu .sf-garage .ticket.sf-g-car:focus { background-color: var(--sf-lime); border-bottom-color: var(--sf-cream); }
+.sf-menu .sf-garage .ticket.sf-g-car:focus .sf-g-car-name,
+.sf-menu .sf-garage .ticket.sf-g-car:focus .sf-g-car-tag { color: var(--sf-ink); }
+/* Part drawer: options left, receipt right, under the close-up. */
+.sf-menu .sf-garage .sf-g-stage-foot { position: absolute; left: 24px; right: 24px; bottom: 372px; align-items: flex-end; }
+.sf-menu .sf-garage .sf-g-drawer { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 334px; align-items: stretch; }
+.sf-menu .sf-garage .sf-g-desk { flex-grow: 1; margin-right: 14px; padding: 14px 18px; background-color: rgba(14,17,14,.95); border-top-width: 6px; border-top-color: var(--sf-lime); }
+.sf-menu .sf-garage .sf-g-desk-head { align-items: center; margin-bottom: 10px; }
+.sf-menu .sf-garage .ticket.sf-g-back {
+    height: auto; min-height: 0; margin: 0 16px 0 0; padding: 6px 12px; font-size: 22px;
+    -unity-font-definition: var(--sf-font-display); background-color: var(--sf-panel-2); border-width: 2px; border-color: var(--sf-tile-edge); color: var(--sf-cream);
+}
+.sf-menu .sf-garage .ticket.sf-g-back:focus, .sf-menu .sf-garage .ticket.sf-g-back:hover { border-color: var(--sf-lime); color: var(--sf-lime); }
+.sf-menu .sf-garage .sf-g-desk-title { margin: 0; font-size: 64px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.sf-menu .sf-garage .sf-g-items { flex-grow: 1; }
+.sf-menu .sf-garage .sf-g-items .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; }
+.sf-menu .sf-garage .ticket.sf-g-item {
+    width: 32%; height: auto; min-height: 0; margin: 0 1% 8px 0; padding: 8px 14px 10px 16px; align-items: flex-start; justify-content: flex-start;
+    background-color: #2a1c2a; border-width: 1px; border-color: rgba(248,241,227,.18); border-left-width: 5px; border-left-color: var(--sf-pink);
+}
+.sf-menu .sf-garage .ticket.sf-g-item.selected { background-color: var(--sf-lime); border-color: var(--sf-lime); }
+.sf-menu .sf-garage .ticket.sf-g-item:hover { border-color: var(--sf-tile-hover); }
+.sf-menu .sf-garage .ticket.sf-g-item:focus { border-color: var(--sf-cream); border-width: 3px; border-left-width: 5px; }
+.sf-menu .sf-garage .sf-g-item-title { margin: 0; font-size: 38px; color: var(--sf-cream); white-space: nowrap; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.sf-menu .sf-garage .sf-g-item-price { margin: 0; font-size: 16px; color: var(--sf-cream); letter-spacing: 2px; }
+.sf-menu .sf-garage .sf-g-item-impact { margin: 2px 0 0 0; font-size: 17px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-body); white-space: normal; }
+.sf-menu .sf-garage .ticket.sf-g-item.selected .sf-g-item-title,
+.sf-menu .sf-garage .ticket.sf-g-item.selected .sf-g-item-price,
+.sf-menu .sf-garage .ticket.sf-g-item.selected .sf-g-item-impact { color: var(--sf-ink); }
+.sf-menu .sf-garage .sf-g-receipt { width: 27%; padding: 14px 18px; background-color: rgba(14,17,14,.95); border-top-width: 6px; border-top-color: var(--sf-lime); }
+.sf-menu .sf-garage .sf-g-receipt-name { margin: 0 0 6px 0; font-size: 52px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-display); white-space: normal; }
+.sf-menu .sf-garage .sf-g-setup { padding: 6px 12px; margin-bottom: 6px; background-color: rgba(248,241,227,.06); border-left-width: 4px; border-left-color: var(--sf-lime); }
+.sf-menu .sf-garage .sf-g-setup-title { font-size: 15px; color: var(--sf-muted); letter-spacing: 2px; }
+.sf-menu .sf-garage .sf-g-receipt-row { margin: 2px 0; }
+.sf-menu .sf-garage .sf-g-receipt-key, .sf-menu .sf-garage .sf-g-receipt-value { margin: 0; font-size: 26px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-body); }
+.sf-menu .sf-garage .sf-g-lime { color: var(--sf-lime); }
+.sf-menu .sf-garage .sf-g-receipt-line { margin: 2px 0; font-size: 19px; color: var(--sf-cream); white-space: normal; -unity-font-definition: var(--sf-font-body); }
+.sf-menu .sf-garage .sf-g-receipt .ticket.sf-g-cta { margin-top: auto; font-size: 28px; padding: 8px 16px; }
+.sf-menu .sf-garage .sf-g-stats .sf-chart-content { height: 270px; }
+.sf-menu .sf-garage .sf-chart-bars .stat-cell { flex-basis: auto; flex-grow: 0; flex-shrink: 0; min-height: 36px; margin: 0 0 4px 0; }
+.sf-menu .sf-garage .sf-chart-bars .stat-name { width: 170px; font-size: 17px; color: var(--sf-cream); }
+.sf-menu .sf-garage .sf-chart-bars .stat-read { width: 60px; font-size: 26px; color: var(--sf-cream); }
+.sf-menu .sf-garage .sf-g-receipt-name { font-size: 44px; margin-bottom: 4px; }
+.sf-menu .sf-garage .sf-g-receipt-key, .sf-menu .sf-garage .sf-g-receipt-value { font-size: 22px; }
+.sf-menu .sf-garage .sf-g-setup { padding: 4px 12px 6px 12px; }
+.sf-menu .sf-garage .sf-g-setup .sf-g-receipt-row { margin: 0; }
+/* Driver wardrobe: same drawer as the part pages, with group tabs, slot chips, picture tiles and a gloss/grit read. */
+.sf-menu .sf-driver .sf-d-toggles { position: absolute; left: 24px; top: 296px; }
+.sf-menu .sf-driver .sf-d-toggles .sf-wb-toggle { position: relative; left: 0; top: 0; right: auto; margin: 0 40px 0 0; flex-shrink: 0; }
+.sf-menu .sf-driver .sf-d-groups { margin-bottom: 8px; }
+.sf-menu .sf-driver .sf-d-slots { margin-bottom: 10px; }
+.sf-menu .sf-driver .ticket.sf-d-slot {
+    height: auto; min-height: 0; margin: 0 6px 0 0; padding: 4px 12px; font-size: 18px; letter-spacing: 2px;
+    -unity-font-definition: var(--sf-font-mono); background-color: rgba(248,241,227,.06); border-width: 1px; border-color: var(--sf-tile-edge); color: var(--sf-cream);
+}
+.sf-menu .sf-driver .ticket.sf-d-slot.selected { background-color: var(--sf-pink); border-color: var(--sf-pink); color: var(--sf-ink); }
+.sf-menu .sf-driver .ticket.sf-d-slot:focus { border-color: var(--sf-cream); }
+.sf-menu .sf-driver .ticket.sf-g-item.sf-d-item { width: 24%; flex-direction: row; align-items: center; padding: 6px 10px 6px 8px; }
+.sf-menu .sf-driver .sf-d-item-pic { width: 56px; height: 56px; flex-shrink: 0; margin-right: 10px; background-color: rgba(0,0,0,.35); -unity-background-scale-mode: scale-to-fit; }
+.sf-menu .sf-driver .sf-d-item-words { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
+.sf-menu .sf-driver .sf-d-item .sf-g-item-title { font-size: 30px; }
+.sf-menu .sf-driver .sf-d-lean { height: 10px; margin: 6px 0 4px 0; align-items: stretch; }
+.sf-menu .sf-driver .sf-d-gloss, .sf-menu .sf-driver .sf-d-grit { height: 10px; }
+.sf-menu .sf-driver .sf-d-gloss { background-color: var(--sf-lime); }
+.sf-menu .sf-driver .sf-d-grit { background-color: var(--sf-pink); }
+.sf-menu .sf-driver .sf-d-gloss-text { font-size: 15px; color: var(--sf-lime); letter-spacing: 2px; }
+.sf-menu .sf-driver .sf-d-grit-text { font-size: 15px; color: var(--sf-pink); letter-spacing: 2px; }
+.sf-menu .sf-driver .sf-d-swatches { margin: 2px 0 6px 0; align-items: center; }
+.sf-menu .sf-driver .sf-d-swatch-label { margin: 0 10px 0 0; }
+.sf-menu .sf-driver .sf-g-receipt-name { font-size: 38px; margin-bottom: 2px; }
+.sf-menu .sf-driver .sf-g-receipt .ticket.sf-g-cta { margin-top: 6px; }
+.sf-menu .sf-driver .ticket.swatch { width: 40px; height: 32px; min-height: 32px; margin: 0 6px 0 0; padding: 0; border-width: 2px; border-color: rgba(248,241,227,.25); }
+.sf-menu .sf-driver .ticket.swatch.selected { border-width: 4px; border-color: var(--sf-lime); }
+.sf-menu .sf-driver .ticket.swatch:focus { border-color: var(--sf-cream); }
+/* Relay lineup chips: picked cars lime, ones filled in for you lime with a dashed feel (lighter). */
+.sf-menu .event-board .sf-event-ticket .sf-relay-row { flex-wrap: wrap; }
+.sf-menu .event-board .sf-event-ticket .ticket.sf-mod-chip.sf-relay-auto { background-color: rgba(219,251,86,.45); }

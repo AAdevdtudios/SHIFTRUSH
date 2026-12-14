@@ -1,0 +1,228 @@
+.race-hud .cluster, .race-hud .line.score { background-color: rgba(15,18,14,.88); border-color: #71805c; }
+.race-hud .cool, .race-hud .road-rank, .race-hud .move-state { color: var(--sf-lime); }
+.race-hud .battery-fill { background-color: var(--sf-lime); }
+.race-hud .speed-number { -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.race-hud .race-status { border-left-color: var(--sf-lime); }
+
+/* Street Frequency race HUD, matched to docs/ai/menu-designs/grip-pro-ui-chosen.html. No boxes, lime rules, big italic speed. */
+.race-hud { text-shadow: 0 2px 6px rgba(3,4,10,.8); }
+.race-hud .cluster { background-color: rgba(0,0,0,0); border-width: 0; padding: 0; }
+.race-hud .stamp { -unity-font-definition: var(--sf-font-mono); -unity-font-style: normal; letter-spacing: 2px; color: var(--sf-cream); }
+.race-hud .warm, .race-hud .cool { color: var(--sf-lime); }
+.race-hud .race-status, .race-hud .score { border-left-width: 4px; border-left-color: var(--sf-lime); border-top-width: 0; padding: 2px 0 4px 14px; width: 300px; }
+.race-hud .race-status-title { font-size: 34px; color: var(--sf-cream); }
+.race-hud .road-rank, .race-hud .large { font-size: 80px; color: var(--sf-cream); letter-spacing: 0; -unity-font-definition: var(--sf-font-display); margin: -4px 0 0; }
+.race-hud .field { color: var(--sf-cream); }
+.race-hud .race-goal { -unity-font-definition: var(--sf-font-body); font-size: 20px; color: #dfe6ff; }
+.race-hud .road-position, .race-hud .race-status-row, .race-hud .ruled { border-top-color: rgba(248,241,227,.25); padding: 4px 0; }
+.race-hud .standing { background-color: rgba(10,11,16,.45); border-color: rgba(248,241,227,.15); }
+.race-hud .standing.player { background-color: var(--sf-lime); color: var(--sf-ink); text-shadow: 0 0 0 rgba(0,0,0,0); }
+.race-hud .mirror { border-width: 0; border-bottom-width: 3px; border-color: var(--sf-lime); }
+.race-hud .mirror-caption { background-color: rgba(10,11,16,.85); }
+.race-hud .feed { align-items: flex-end; }
+.race-hud .feed > .cluster { width: 100%; margin-bottom: 4px; }
+.race-hud .feed-head { border-bottom-width: 0; }
+.race-hud #hype { font-size: 42px; -unity-font-definition: var(--sf-font-display); color: var(--sf-lime); }
+.race-hud .feed .meter { height: 4px; }
+.race-hud .meter { background-color: rgba(248,241,227,.2); }
+.race-hud .coral, .race-hud .mint { background-color: var(--sf-lime); }
+.race-hud .map-window { border-width: 0; }
+.race-hud .map .stamp { font-size: 17px; }
+.race-hud .console { bottom: 15%; }
+.race-hud .player-health { padding: 0; margin-bottom: 6px; flex-direction: row; }
+.race-hud .moves { border-bottom-width: 1px; border-color: rgba(248,241,227,.3); padding-bottom: 4px; margin-bottom: 0; }
+.race-hud .move { padding: 0; margin-right: 10px; border-bottom-width: 0; flex-direction: row; align-items: center; }
+.race-hud .move .stamp { font-size: 14px; margin-right: 6px; }
+.race-hud .move-state { font-size: 12px; -unity-font-definition: var(--sf-font-mono); }
+.race-hud .speed .spread .stamp { display: none; }
+.race-hud .speed .spread { justify-content: flex-end; }
+.race-hud .speed-number { font-size: 150px; letter-spacing: -6px; margin: -16px 0 -18px; color: var(--sf-cream); }
+.race-hud .units { font-size: 22px; color: var(--sf-lime); margin-bottom: 26px; }
+.race-hud .skills { left: auto; right: 2.55%; width: 19.6%; bottom: 5%; }
+.race-hud .skill-hint { align-self: flex-end; background-color: rgba(10,11,16,.85); }
+.race-hud .skill-card { height: 56px; margin: 0 4px 0 0; padding: 4px 8px; border-width: 0; border-top-width: 2px; border-color: rgba(248,241,227,.4); background-color: rgba(10,11,16,.6); }
+.race-hud .skill-card.selected { background-color: var(--sf-lime); color: var(--sf-ink); border-top-color: var(--sf-lime); rotate: 0deg; translate: 0 0; text-shadow: 0 0 0 rgba(0,0,0,0); }
+.race-hud .skill-name { font-size: 19px; -unity-font-definition: var(--sf-font-body); }
+.race-hud .skill-detail { font-size: 11px; -unity-font-definition: var(--sf-font-mono); }
+.race-hud .pause { top: 3.4%; bottom: auto; right: 24.5%; background-color: rgba(10,11,16,.8); border-width: 0; border-bottom-width: 2px; border-color: var(--sf-lime); }
+.race-hud .cue { background-color: var(--sf-lime); border-bottom-color: var(--sf-ink); rotate: -3deg; }
+.race-hud .skill-card { height: 66px; justify-content: center; }
+.race-hud .skill-name, .race-hud .skill-detail { margin: 0; }
+.race-hud .skill-detail { margin-top: 2px; }
+.race-hud .count-number { -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; font-size: 220px; color: var(--sf-cream); -unity-text-outline-width: 0; }
+.race-hud .player-health .battery { border-color: var(--sf-cream); }
+
+/* Compact pass, matched to the HTML: tighter blocks, gear beside the speed, lap and time on one line. */
+.race-hud .standings-stack { width: 17%; }
+.race-hud .race-status, .race-hud .score { width: 100%; padding: 0 0 2px 14px; }
+.race-hud .race-status-title, .race-hud #road-label { display: none; }
+.race-hud .road-position { border-top-width: 0; padding: 0; }
+.race-hud .road-rank, .race-hud .large { font-size: 72px; margin: -2px 0 -4px; }
+.race-hud .race-goal { font-size: 19px; margin: 0 0 4px; }
+.race-hud .sf-status-foot { border-top-width: 1px; border-color: rgba(248,241,227,.25); padding-top: 4px; }
+.race-hud .sf-status-foot .race-status-row { border-top-width: 0; padding: 0; }
+.race-hud .sf-status-foot .stamp { font-size: 14px; margin-right: 6px; }
+.race-hud .sf-quiet { display: none; }
+.race-hud .score .ruled { padding: 3px 0; }
+.race-hud .score .stamp { font-size: 14px; }
+.race-hud .feed { width: 15%; }
+.race-hud .feed-head { flex-direction: column; align-items: flex-end; }
+.race-hud .feed > .cluster { align-items: flex-end; }
+.race-hud .feed .line.spread { flex-direction: column; align-items: flex-end; }
+.race-hud #viewers { margin-top: 2px; }
+.race-hud #streak { font-size: 13px; }
+.race-hud .mirror { width: 20%; left: 40%; height: 8.5%; }
+.race-hud .map { width: 10%; height: 17%; bottom: 5%; }
+.race-hud .console { width: 15.5%; bottom: 13%; }
+.race-hud .player-health { justify-content: space-between; align-items: center; align-self: stretch; margin-bottom: 4px; }
+.race-hud .sf-health-label { font-size: 15px; }
+.race-hud .player-health .battery { width: 82px; height: 22px; padding: 2px; }
+.race-hud .moves { justify-content: space-between; }
+.race-hud .move { flex-grow: 0; margin-right: 0; }
+.race-hud .sf-speed-line { align-items: flex-end; margin-top: 4px; }
+.race-hud .speed-number { font-size: 132px; margin: -14px 0 -16px; }
+.race-hud .units { font-size: 17px; margin: 0 0 14px 4px; color: var(--sf-cream); }
+.race-hud .sf-gear { font-size: 19px; margin: 0 0 14px auto; -unity-font-definition: var(--sf-font-mono); }
+.race-hud .sf-rpm { display: none; }
+.race-hud .sf-nitro { align-items: center; margin-top: 4px; }
+.race-hud .sf-nitro > .stamp { font-size: 15px; margin-right: 8px; }
+.race-hud .sf-nitro > .meter { flex-grow: 1; height: 5px; border-radius: 3px; margin: 0; }
+.race-hud .sf-nitro .fill { border-radius: 3px; }
+.race-hud .skills { width: 15.5%; bottom: 5.5%; }
+.race-hud .skill-hint { display: none; }
+.race-hud .skill-card { height: 50px; flex-direction: column-reverse; justify-content: center; padding: 3px 7px; margin-right: 3px; }
+.race-hud .skill-name { font-size: 18px; }
+.race-hud .skill-detail { font-size: 11px; margin: 0 0 1px; }
+.race-hud .skill-icon { width: 20px; height: 20px; margin-right: 4px; }
+
+/* Slim radio card: slides in from the left beside the map. Danger stamps in and shakes (code), good is mint lime. */
+.sf-radio { position: absolute; left: 14.5%; bottom: 5%; width: 25%; padding: 10px 16px 12px; background-color: rgba(14,24,48,.9); border-width: 1px; border-color: rgba(117,146,170,.45); border-left-width: 6px; border-left-color: var(--sf-lime); border-top-right-radius: 14px; border-bottom-right-radius: 14px; transition-property: translate, opacity, scale; transition-duration: .23s, .23s, .29s; transition-timing-function: ease-out-cubic; }
+.sf-radio-enter { translate: -60px 0; opacity: 0; }
+.sf-radio-stamp { scale: 1.12 1.12; opacity: 0; rotate: 2deg; }
+.race-hud .sf-radio-host, .race-hud .sf-radio-step { color: var(--sf-lime); font-size: 15px; letter-spacing: 3px; }
+.sf-radio-title { margin: 4px 0 2px; font-size: 54px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; white-space: normal; }
+.sf-radio-voice { margin: 0 0 4px; font-size: 22px; color: #c3d8eb; -unity-font-definition: var(--sf-font-body); white-space: normal; }
+.sf-radio-command { margin-top: 2px; }
+.race-hud .sf-radio-key { color: var(--sf-lime); border-width: 1px; border-color: var(--sf-lime); padding: 2px 7px; margin-right: 10px; font-size: 14px; }
+.sf-radio-action { font-size: 23px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-body); margin: 0; }
+.sf-radio-danger { border-left-color: var(--sf-amber); background-color: rgba(30,16,22,.92); }
+.race-hud .sf-radio-danger .sf-radio-host, .race-hud .sf-radio-danger .sf-radio-step, .race-hud .sf-radio-danger .sf-radio-key { color: var(--sf-amber); border-color: var(--sf-amber); }
+.sf-radio-good { border-left-color: var(--sf-good); }
+.race-hud .sf-radio-good .sf-radio-host, .race-hud .sf-radio-good .sf-radio-step { color: var(--sf-good); }
+.sf-threat { border-left-width: 14px; border-right-width: 14px; border-top-width: 4px; border-bottom-width: 4px; border-color: rgba(255,40,60,.85); background-color: rgba(255,20,40,.07); }
+.race-hud .move > Label { flex-shrink: 0; white-space: nowrap; }
+.race-hud .move .stamp { font-size: 13px; margin-right: 5px; }
+.race-hud .move-state { font-size: 11px; }
+.race-hud .moves { border-bottom-width: 1px; border-color: rgba(248,241,227,.25); padding-bottom: 4px; }
+.race-hud .sf-gear { margin-left: 12px; }
+
+/* Speed row: nothing shrinks, so KM/H and GEAR never sit on the number. */
+.race-hud .sf-speed-line > Label { flex-shrink: 0; }
+.race-hud .speed-number { font-size: 118px; }
+
+/* Fan Dare, matched to the HTML's dare card: dark plate, pink rule, pink header, big italic goal, slides in from the left. */
+.race-hud .track-scars { width: 100%; margin-top: 8px; padding: 8px 12px 10px; background-color: rgba(24,19,32,.96); border-top-width: 0; border-left-width: 5px; border-left-color: var(--sf-pink); border-top-right-radius: 10px; border-bottom-right-radius: 10px; transition-property: translate, opacity; transition-duration: .23s; transition-timing-function: ease-out-cubic; }
+.race-hud .track-scars #dare-state { color: var(--sf-pink-soft); font-size: 14px; letter-spacing: 2px; }
+.race-hud .track-scars #dare-time { color: var(--sf-pink-soft); font-size: 15px; border-width: 1px; border-color: var(--sf-pink-soft); padding: 1px 6px; -unity-font-definition: var(--sf-font-mono); }
+.race-hud .track-scars .dare-goal { font-size: 40px; color: var(--sf-cream); rotate: 0deg; margin: 4px 0 2px; }
+.race-hud .track-scars #dare-source { color: var(--sf-cream); font-size: 18px; margin: 0; -unity-font-definition: var(--sf-font-body); }
+.race-hud .track-scars .ruled { border-top-width: 0; padding: 2px 0 0; }
+.race-hud .track-scars .ruled .stamp { font-size: 13px; color: var(--sf-cream); }
+.race-hud .track-scars #dare-reward { color: var(--sf-lime); }
+.race-hud .track-scars .meter { height: 6px; margin-top: 6px; background-color: #412949; border-radius: 0; }
+.race-hud .track-scars .fill { background-color: var(--sf-pink); border-radius: 0; }
+.race-hud .track-scars.sf-radio-enter { translate: -60px 0; opacity: 0; }
+.race-hud .move { flex-basis: auto; flex-shrink: 0; }
+
+/* Skill slots: the original paper cards (bottom centre, chunky shadow, equipped card tilts up) in theme colours. */
+.race-hud .skills { left: 37.5%; right: auto; width: 27%; bottom: 6.5%; }
+.race-hud .skill-hint { display: flex; align-self: center; background-color: var(--sf-panel); color: var(--sf-cream); border-left-width: 3px; border-color: var(--sf-lime); padding: 3px 8px; margin-bottom: 9px; font-size: 13px; }
+.race-hud .skill-card { flex-grow: 1; flex-basis: 0; height: 70px; flex-direction: column; justify-content: center; margin: 0 5px; padding: 7px 10px; background-color: var(--sf-panel); border-width: 1px; border-right-width: 4px; border-bottom-width: 4px; border-color: rgba(248,241,227,.4); border-right-color: #050507; border-bottom-color: #050507; rotate: 0deg; translate: 0 0; transition-property: rotate, translate, background-color; transition-duration: .16s; }
+.race-hud .skill-card.selected { background-color: var(--sf-cream); color: var(--sf-ink); border-top-width: 6px; border-top-color: var(--sf-lime); border-left-color: var(--sf-cream); rotate: -2deg; translate: 0 -8px; text-shadow: 0 0 0 rgba(0,0,0,0); }
+.race-hud .skill-name { font-size: 22px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-body); margin: 0; }
+.race-hud .skill-card.selected .skill-name { color: var(--sf-ink); }
+.race-hud .skill-detail { font-size: 12px; color: var(--sf-cream); -unity-font-definition: var(--sf-font-mono); letter-spacing: 1px; margin: 3px 0 0; white-space: normal; }
+.race-hud .skill-card.selected .skill-detail { color: var(--sf-ink); }
+.race-hud .skill-icon { width: 24px; height: 24px; margin-right: 6px; }
+/* Radio card sits between the map and the skill cards. */
+.sf-radio { left: 13%; width: 23.5%; }
+
+/* ============ RESULTS / broadcast freeze frame ============
+   Full screen victory shot. Dark wash on the left, lime and pink stripes sweep in behind the car, the finishing
+   position stamps down huge, stat tiles and buttons rise. Animation beats: RaceHudDocument.PlayResultsIntro. */
+.race-hud .sf-results { background-color: var(--sf-night); align-items: stretch; justify-content: flex-start; }
+.sf-res-photo { background-image: url("../../Art/UI/StreetFrequency/T_ResultDusk.jpg"); -unity-background-scale-mode: scale-and-crop; -unity-background-image-tint-color: #6f6d66; }
+.sf-res-wash { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; background-color: rgba(10,11,16,.86); }
+.sf-res-wash-soft { position: absolute; left: 46%; top: 0; bottom: 0; width: 12%; background-color: rgba(10,11,16,.45); }
+.sf-res-stripe { position: absolute; left: 58%; top: -20%; width: 17%; height: 140%; background-color: var(--sf-lime); rotate: 14deg; opacity: .92; transition-property: translate, opacity; transition-duration: .42s; transition-timing-function: ease-out-cubic; }
+.sf-res-stripe-pink { left: 77%; width: 2.4%; background-color: var(--sf-pink); opacity: .95; }
+.sf-res-stripe.sf-in { translate: 900px 0; opacity: 0; }
+.race-hud .sf-report-car { position: absolute; left: 43%; right: 1%; top: 13%; bottom: 25%; -unity-background-scale-mode: scale-to-fit; transition-property: translate, opacity; transition-duration: .5s; transition-timing-function: ease-out-back; }
+.race-hud .sf-report-car.sf-in { translate: 260px 0; opacity: 0; }
+
+/* broadcast bug, top right */
+.sf-res-bug { position: absolute; right: 3%; top: 4.5%; background-color: rgba(10,11,16,.85); padding: 5px 12px; border-left-width: 3px; border-color: var(--sf-lime); transition-property: opacity; transition-duration: .3s; }
+.sf-res-bug.sf-in { opacity: 0; }
+.race-hud .sf-res-live { color: var(--sf-alarm); margin-right: 12px; font-size: 15px; }
+.race-hud .sf-res-peak { color: var(--sf-cream); font-size: 15px; -unity-font-definition: var(--sf-font-mono); letter-spacing: 2px; }
+
+/* left column: kicker, giant place, title, goal */
+.race-hud .sf-res-card { position: absolute; left: 5%; top: 7%; width: 46%; height: auto; min-height: 0; padding: 0; background-color: rgba(0,0,0,0); background-image: none; border-width: 0; rotate: 0deg; color: var(--sf-cream); }
+.race-hud .sf-res-kicker { color: var(--sf-lime); font-size: 17px; letter-spacing: 3px; -unity-font-definition: var(--sf-font-mono); transition-property: opacity, translate; transition-duration: .3s; }
+.race-hud .sf-res-place { align-items: flex-end; margin: -6px 0 -34px -6px; transition-property: scale, opacity, rotate; transition-duration: .32s; transition-timing-function: ease-out-back; transform-origin: left bottom; }
+.race-hud .sf-res-place.sf-in { scale: 1.35 1.35; rotate: -4deg; opacity: 0; }
+.race-hud .sf-res-rank { position: relative; left: auto; right: auto; bottom: auto; margin: 0; font-size: 300px; color: var(--sf-lime); -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; letter-spacing: -6px; -unity-text-outline-width: 0; text-shadow: 6px 8px 0 rgba(3,4,10,.9); }
+.race-hud .sf-res-field { font-size: 58px; color: var(--sf-cream); margin: 0 0 58px 10px; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.race-hud .sf-res-title { font-size: 120px; color: var(--sf-cream); margin: 0; letter-spacing: -2px; -unity-text-align: middle-left; white-space: normal; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; text-shadow: 4px 6px 0 rgba(3,4,10,.9); transition-property: translate, opacity; transition-duration: .3s; transition-timing-function: ease-out-cubic; }
+.race-hud .sf-res-title.sf-in, .race-hud .sf-res-kicker.sf-in, .race-hud .sf-res-goal.sf-in { translate: -80px 0; opacity: 0; }
+.race-hud .sf-res-goal { font-size: 27px; color: var(--sf-muted); margin: 6px 0 0; white-space: normal; -unity-font-definition: var(--sf-font-body); transition-property: translate, opacity; transition-duration: .3s; }
+/* off the podium: smaller number, no lime */
+.race-hud .sf-res-rank.sf-off-podium { color: var(--sf-cream); font-size: 220px; }
+
+/* bottom dock: stat tiles + buttons */
+.sf-res-dock { position: absolute; left: 5%; right: 5%; bottom: 6.5%; }
+.sf-res-stats { align-items: stretch; margin: 0 -5px 12px; }
+.sf-res-tile { flex-grow: 1; flex-basis: 0; margin: 0 5px; padding: 10px 16px 12px; background-color: rgba(21,22,25,.94); border-top-width: 4px; border-color: var(--sf-lime); transition-property: translate, opacity; transition-duration: .28s; transition-timing-function: ease-out-cubic; }
+.sf-res-tile.sf-in { translate: 0 40px; opacity: 0; }
+.sf-res-tile-hype { background-color: rgba(43,24,52,.96); border-color: var(--sf-pink); }
+.race-hud .sf-res-key { font-size: 14px; color: var(--sf-muted); letter-spacing: 2px; -unity-font-definition: var(--sf-font-mono); }
+.race-hud .sf-res-value { font-size: 46px; color: var(--sf-cream); margin: 2px 0 0; white-space: nowrap; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; }
+.race-hud .sf-res-hype { color: var(--sf-lime); }
+.race-hud .sf-res-bonus { color: var(--sf-pink-soft); font-size: 13px; margin-top: 2px; }
+.race-hud .sf-res-detail { font-size: 22px; color: var(--sf-cream); margin: 0 0 10px; white-space: normal; -unity-font-definition: var(--sf-font-body); }
+.race-hud .sf-res-actions { margin-top: 0; }
+.race-hud .sf-res-button { flex-grow: 1; height: 66px; margin: 0 10px 0 0; padding: 0 22px; font-size: 34px; -unity-text-align: middle-left; -unity-font-definition: var(--sf-font-display); -unity-font-style: italic; background-color: rgba(21,22,25,.94); color: var(--sf-cream); border-width: 1px; border-bottom-width: 4px; border-color: rgba(248,241,227,.35); border-radius: 0; }
+.race-hud .sf-res-button.selected { background-color: var(--sf-lime); color: var(--sf-ink); border-color: var(--sf-lime); }
+.race-hud .sf-res-button:focus { border-color: var(--sf-cream); border-width: 1px; border-bottom-width: 4px; padding: 0 22px; }
+.race-hud .sf-res-button.sf-report-toggle { flex-grow: 0; margin-right: 0; font-size: 24px; -unity-text-align: middle-center; }
+.sf-res-dock { transition-property: translate, opacity; transition-duration: .32s; transition-timing-function: ease-out-cubic; }
+.sf-res-dock.sf-in { translate: 0 60px; opacity: 0; }
+.race-hud .sf-res-hint { position: absolute; left: 5%; bottom: 2.2%; font-size: 13px; color: var(--sf-muted); }
+
+/* details drawer, over the car */
+.race-hud .sf-res-drawer { position: absolute; right: 5%; top: 13%; bottom: 33%; width: 34%; left: auto; margin: 0; padding: 12px 18px; background-color: rgba(14,15,20,.97); border-left-width: 4px; border-color: var(--sf-lime); }
+.race-hud .sf-res-drawer .report-note { color: var(--sf-cream); font-size: 20px; white-space: normal; }
+.race-hud .sf-res-drawer .ink-red { color: var(--sf-lime); margin-top: 8px; }
+.race-hud .sf-res-drawer .report-line { border-color: rgba(248,241,227,.2); padding: 4px 0; }
+.race-hud .sf-res-drawer .report-item { color: var(--sf-cream); font-size: 20px; white-space: normal; }
+.race-hud .sf-res-drawer .report-key { flex-shrink: 0; margin-right: 12px; color: var(--sf-muted); -unity-font-definition: var(--sf-font-mono); font-size: 15px; }
+.race-hud .sf-res-drawer .report-reading { -unity-text-align: middle-right; }
+/* results polish: softer wash edge, bigger car, slimmer stripe */
+.sf-res-wash { width: 40%; }
+.sf-res-wash-soft { left: 40%; width: 8%; background-color: rgba(10,11,16,.62); }
+.sf-res-wash-fade { left: 48%; width: 8%; background-color: rgba(10,11,16,.3); }
+.sf-res-stripe { left: 60%; width: 13%; }
+.sf-res-stripe-pink { left: 75.5%; width: 2%; }
+.race-hud .sf-report-car { left: 38%; right: -2%; top: 6%; bottom: 27%; }
+.race-hud .sf-report-car { display: none; } /* no winning car image on results */
+/* results over the live race scene: no photo, no backdrop colour, just a light wash behind the text so it reads */
+.race-hud .sf-results { background-color: rgba(0,0,0,0); }
+.sf-res-photo { display: none; }
+.sf-res-wash { background-color: rgba(10,11,16,.72); }
+.sf-res-wash-soft { background-color: rgba(10,11,16,.45); }
+.sf-res-wash-fade { background-color: rgba(10,11,16,.2); }
+.sf-res-stripe { left: 72%; width: 10%; }
+.sf-res-stripe-pink { left: 84.5%; width: 1.6%; }
+/* smooth fade off the right edge of the wash (10 thin steps, set in RaceHud.uxml) */
+.sf-res-wash { width: 40%; }
+.sf-res-fade-step { position: absolute; top: 0; bottom: 0; width: 1.85%; }

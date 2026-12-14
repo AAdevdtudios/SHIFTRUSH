@@ -255,3 +255,9 @@ docs/comic/intro_[0-9]*.png
 /Assets/RIMS - Lite Edition.meta
 /Assets/WINGS - Lite Edition/
 /Assets/WINGS - Lite Edition.meta
+
+# INab Interactive Dissolve (paid pack)
+/Assets/INab Studio/
+/Assets/INab Studio.meta
+# third-party font download
+/Assets/_ShiftRush/Art/gizastencil.zip*

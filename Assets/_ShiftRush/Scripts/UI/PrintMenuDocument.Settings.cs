@@ -24,15 +24,17 @@ namespace ShiftRush.UI
             for (int i = 0; i < groupNames.Length; ++i)
             {
                 int index = i;
-                AddButton(tabs, groupNames[i], () =>
-                {
-                    settingsGroup = index;
-                    DrawSettings();
-                    page.Q<ScrollView>("setting-rows").scrollOffset = Vector2.zero;
-                    FocusFirst(page, "section-" + index);
-                }, "section-" + i, i == settingsGroup);
+                AddButton(tabs, groupNames[i], () => SelectSettingsGroup(index), "section-" + i, i == settingsGroup);
             }
             ShowSettingRows();
+        }
+
+        void SelectSettingsGroup(int index)
+        {
+            settingsGroup = index;
+            DrawSettings();
+            page.Q<ScrollView>("setting-rows").scrollOffset = Vector2.zero;
+            FocusFirst(page, "section-" + index);
         }
 
         void ShowSettingRows()

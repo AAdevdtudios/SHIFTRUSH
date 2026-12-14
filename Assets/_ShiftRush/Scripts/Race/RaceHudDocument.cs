@@ -15,9 +15,13 @@ namespace ShiftRush.Race
     {
         static RaceHudDocument current;
         internal static bool Active => current != null;
-        static readonly Color Mint = new Color32(135, 218, 204, 255);
-        static readonly Color Coral = new Color32(255, 128, 108, 255);
-        static readonly Color Amber = new Color32(255, 210, 128, 255);
+        // Theme colours. Defaults match SFTheme.uss and are replaced by its --sf-lime / --sf-pink / --sf-amber on load.
+        static Color Mint = new Color32(219, 251, 86, 255);
+        static Color Coral = new Color32(255, 46, 136, 255);
+        static Color Amber = new Color32(255, 196, 116, 255);
+        static readonly CustomStyleProperty<Color> ThemeLime = new("--sf-lime");
+        static readonly CustomStyleProperty<Color> ThemePink = new("--sf-pink");
+        static readonly CustomStyleProperty<Color> ThemeAmber = new("--sf-amber");
         static readonly Color Idle = new Color32(40, 37, 52, 255);
 
         readonly Dictionary<string, VisualElement> views = new();
@@ -68,6 +72,7 @@ namespace ShiftRush.Race
             if (root == null) return false;
             source = hud;
             race = hud.Race;
+            root.RegisterCallback<CustomStyleResolvedEvent>(ReadTheme);
             eventRace = StoryProgress.ActiveEpisode == null;
             eventType = QuickRaceRules.EventNow;
             regularRace = eventRace && eventType == RaceEventType.Race;
@@ -81,6 +86,7 @@ namespace ShiftRush.Race
                 if (!string.IsNullOrEmpty(element.name)) views[element.name] = element;
                 if (element is not Button) element.pickingMode = PickingMode.Ignore;
             });
+            root.Q<ScrollView>("report-detail-scroll").pickingMode = PickingMode.Position;
             playerBattery = new Battery(views["battery"]);
             var leftStack = views["standings-stack"];
             var liveLayer = views["live"];
@@ -99,6 +105,7 @@ namespace ShiftRush.Race
             leave = (Button)views["leave"];
             again.clicked += RaceHUD.RaceAgain;
             leave.clicked += LeaveReport;
+            ((Button)views["details-toggle"]).clicked += ToggleReportDetails;
             ((Button)views["pause"]).clicked += PauseRace;
             root.RegisterCallback<NavigationMoveEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
             root.RegisterCallback<NavigationSubmitEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
@@ -157,6 +164,7 @@ namespace ShiftRush.Race
                 DrawSpeed(player);
                 DrawBroadcast();
                 DrawRaceNotices(!timing && race.CurrentState == RaceManager.State.Racing);
+                DrawRadio(player, !timing && race.CurrentState == RaceManager.State.Racing);
                 DrawMirror();
                 DrawMap(player);
                 DrawRivals(!timing && race.CurrentState == RaceManager.State.Racing);
@@ -176,7 +184,8 @@ namespace ShiftRush.Race
             }
 
             string cue = source.Message;
-            Show("cue", visible && !timing && !countdown && !string.IsNullOrEmpty(cue));
+            // Lap calls go to the radio card (RaceHudDocument.Radio). Only the finish stays a big centre cue.
+            Show("cue", visible && !timing && !countdown && cue == "FINISH");
             Text("cue-title", cue);
             Show("shift", timing);
             if (timing) DrawShift(shift);
@@ -251,13 +260,16 @@ namespace ShiftRush.Race
 
             string outcome = stream.DareOutcome;
             bool dare = stream.DareActive;
-            Show("dare", dare || outcome != null);
-            if (dare || outcome != null)
+            bool dareUp = dare || outcome != null;
+            Show("dare", dareUp);
+            if (dareUp && !dareShowing) Enter(views["dare"], "sf-radio-enter"); // slides in from the left, like the radio card
+            dareShowing = dareUp;
+            if (dareUp)
             {
                 bool won = outcome == "DONE";
-                Text("dare-state", dare ? "FAN DARE" : won ? "DARE COMPLETE" : "DARE MISSED");
+                Text("dare-state", dare ? "THE FEED / FAN DARE" : won ? "DARE COMPLETE" : "DARE MISSED");
                 Text("dare-time", dare ? "0:" + stream.DareSeconds.ToString("00") : "");
-                Text("dare-source", dare ? stream.DareRequester + " asks" : "");
+                Text("dare-source", dare ? stream.DareRequester + " dares you" : "");
                 Text("dare-goal", stream.DareGoal);
                 Text("dare-progress", dare ? stream.DareProgress : "");
                 Text("dare-reward", dare || won ? "+" + stream.DareReward.ToString("N0") + " HYPE" : "NO HYPE CHANGE");
@@ -331,6 +343,14 @@ namespace ShiftRush.Race
         {
             var menu = FindFirstObjectByType<PauseMenu>();
             if (menu != null && !PauseMenu.Blocked) menu.Pause();
+        }
+
+        static void ReadTheme(CustomStyleResolvedEvent evt)
+        {
+            var style = evt.customStyle;
+            if (style.TryGetValue(ThemeLime, out var lime)) Mint = lime;
+            if (style.TryGetValue(ThemePink, out var pink)) Coral = pink;
+            if (style.TryGetValue(ThemeAmber, out var amber)) Amber = amber;
         }
 
         Label LabelValue(string key) => (Label)views[key];

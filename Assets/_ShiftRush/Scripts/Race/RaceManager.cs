@@ -105,6 +105,27 @@ namespace ShiftRush.Race
             Debug.Log(log.ToString());
             CinematicMoment.Play(CinematicMoment.Reason.Finish, 3f);
             Finished?.Invoke(r);
+            if (!r.eliminated) HandToAutopilot(r);
+        }
+
+        /// <summary>
+        /// Past the line the AI takes the player's car for a cool-down run (a circuit keeps lapping slowly, a sprint
+        /// pulls up), so the car doesn't just coast to a stop behind the results.
+        /// </summary>
+        void HandToAutopilot(Racer r)
+        {
+            var go = r.vehicle?.Transform != null ? r.vehicle.Transform.gameObject : null;
+            var field = RivalField.Load();
+            if (go == null || field == null || field.rivals.Count == 0 || go.GetComponent<RivalDriver>() != null) return;
+            var raceField = Instantiate(field);
+            var pilot = go.AddComponent<RivalDriver>();
+            var who = field.rivals[0];
+            pilot.Init(this, r, new RivalField.Rival
+            {
+                name = r.name, color = r.color, grip = who.grip, topSpeedKmh = who.topSpeedKmh,
+                aggression = 0f, driftSkill = who.driftSkill, shortcutChance = 0f,
+            }, raceField, 0f);
+            r.vehicle.SetControllable(true);
         }
         public event System.Action<Racer> FinalLap;
         public event System.Action<Racer> Finished;
@@ -193,6 +214,19 @@ namespace ShiftRush.Race
         }
 
         /// <summary>Registers a car in the race (the player, or later an AI opponent).</summary>
+        /// <summary>The player's car was replaced mid-race (a Relay hand-over): old car, new car.</summary>
+        public event System.Action<IVehicle, IVehicle> PlayerVehicleChanged;
+
+        /// <summary>Puts the player in a new car in the same race slot (same lap, gates and progress).</summary>
+        public void ReplacePlayerVehicle(IVehicle vehicle)
+        {
+            if (Player == null || vehicle == null) return;
+            var old = Player.vehicle;
+            Player.vehicle = vehicle;
+            if (CurrentState == State.Countdown) vehicle.SetControllable(false);
+            PlayerVehicleChanged?.Invoke(old, vehicle);
+        }
+
         public Racer AddRacer(IVehicle vehicle, string displayName, bool isPlayer)
         {
             var r = new Racer { name = displayName, vehicle = vehicle, isPlayer = isPlayer };

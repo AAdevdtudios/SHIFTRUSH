@@ -67,6 +67,9 @@ namespace ShiftRush.UI
         float wait, viewers, viewerTarget, retarget;
         readonly List<string> recentPosts = new List<string>();
 
+        int lastViewerReadout;
+        public event System.Action PresentationChanged;
+
         public IReadOnlyList<string> RecentPosts => recentPosts;
         public int Viewers => Mathf.RoundToInt(viewers > 0f ? viewers : baseViewers);
 
@@ -102,6 +105,12 @@ namespace ShiftRush.UI
             retarget -= dt;
             if (retarget <= 0f) { viewerTarget = Mathf.Max(1000f, viewerTarget + Random.Range(-600f, 900f)); retarget = Random.Range(1.5f, 3.5f); }
             viewers = Mathf.Lerp(viewers, viewerTarget, 1f - Mathf.Exp(-dt * 1.5f));
+            int rounded = Mathf.RoundToInt(Viewers / 100f);
+            if (lastViewerReadout != rounded)
+            {
+                lastViewerReadout = rounded;
+                PresentationChanged?.Invoke();
+            }
             if (viewersText != null) viewersText.text = (viewers / 1000f).ToString("0.0") + "K WATCHING";
         }
 
@@ -117,6 +126,7 @@ namespace ShiftRush.UI
         {
             recentPosts.Add((string.IsNullOrEmpty(line.user) ? line.kind.ToString().ToUpperInvariant() : line.user) + "  /  " + line.text);
             if (recentPosts.Count > 6) recentPosts.RemoveAt(0);
+            PresentationChanged?.Invoke();
             if (messages == null) return;
             var row = new GameObject(line.kind + " Line", typeof(RectTransform), typeof(CanvasGroup));
             row.transform.SetParent(messages, false);

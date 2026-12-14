@@ -64,6 +64,7 @@ namespace ShiftRush.Race.Skills
             bool perfect = m.Evade();
             if (!IsPlayer) return;
             SkillBar.Warn(perfect ? "PERFECT DODGE" : "DODGED");
+            RaceHudDocument.Dodged(perfect);
             SkillFx.Tint(false, perfect ? 0.6f : 0.35f);
             if (perfect && !dodgeSlowMo) StartCoroutine(DodgeSlowMo());
         }
@@ -129,6 +130,16 @@ namespace ShiftRush.Race.Skills
             this.race = race;
             Racer = racer;
             Vehicle = racer.vehicle;
+        }
+
+        /// <summary>Carries the inventory and cooldown over to a new car (Relay hand-over), with a short grace. The new car starts undamaged.</summary>
+        public void TakeOver(SkillUser from, float graceSeconds)
+        {
+            if (from == null) return;
+            for (int i = 0; i < slots.Length; i++) { slots[i] = from.slots[i]; ammo[i] = from.ammo[i]; }
+            Selected = from.Selected;
+            readyAt = from.readyAt;
+            untouchableUntil = Mathf.Max(from.untouchableUntil, Time.time + graceSeconds);
         }
 
         void OnEnable() { All.Add(this); }

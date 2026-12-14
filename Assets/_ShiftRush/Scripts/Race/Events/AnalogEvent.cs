@@ -4,7 +4,7 @@ namespace ShiftRush.Race
     public class AnalogEvent : RaceEventBase
     {
         static readonly int[] Bonus = { 900, 550, 350 };
-        protected override void Begin() { Stamp("ANALOG", "NO PICKUPS. JUST DRIVING.", 3.5f); }
+        protected override void Begin() { Intro("ANALOG", "NO PICKUPS. JUST DRIVING."); }
         protected override void PlayerDone(RaceManager.Racer r)
         {
             int place = race.PositionOf(r);

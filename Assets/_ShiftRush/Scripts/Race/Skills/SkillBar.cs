@@ -371,7 +371,7 @@ namespace ShiftRush.Race.Skills
             float close = Mathf.Clamp01(1f - dist / 120f);
             float rate = Mathf.Lerp(2.5f, 12f, close);
             bool on = Mathf.Repeat(Time.unscaledTime * rate, 1f) < 0.55f;
-            alarmGroup.alpha = on ? 1f : 0.45f;
+            alarmGroup.alpha = RaceHudDocument.Active ? 0f : on ? 1f : 0.45f; // the race HUD shows its own shaking radio warning
             alarmSign.color = on ? new Color(1f, 0.12f, 0.15f) : Skills.Paper;
             alarm.localScale = Vector3.one * (1f + (on ? 0.04f : 0f) + close * 0.08f);
             bool behind = Vector3.Dot(to, t.forward) < 0f;

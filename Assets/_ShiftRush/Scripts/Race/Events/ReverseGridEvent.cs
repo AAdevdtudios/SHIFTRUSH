@@ -8,7 +8,7 @@ namespace ShiftRush.Race
         static readonly int[] Podium = { 1200, 800, 500 };
         int best, startPlace;
         internal override Reading Hud => new("+" + Mathf.Max(0, startPlace - best), "Best gain from the back of the grid.");
-        protected override void Begin() { startPlace = best = race.PositionOf(Player); Stamp("REVERSE GRID", "FROM THE BACK. EVERY PASS PAYS.", 3.5f); }
+        protected override void Begin() { startPlace = best = race.PositionOf(Player); Intro("REVERSE GRID", "FROM THE BACK. EVERY PASS PAYS."); }
 
         void Update()
         {

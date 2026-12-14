@@ -37,7 +37,8 @@ namespace ShiftRush.Race
             int rivalCount = QuickRaceRules.Rivals(race.gameObject.scene.name, f.rivals.Count);
             var evt = QuickRaceRules.Event(race.gameObject.scene.name);
             int total = rivalCount + 1;
-            int playerSlot = evt == RaceEventType.ReverseGrid ? total - 1 : Mathf.Clamp(level.gridSlot, 0, total - 1); // Reverse Grid: from the back
+            bool fromBack = evt == RaceEventType.ReverseGrid || (QuickRaceRules.Modifiers(race.gameObject.scene.name) & RaceModifier.ReverseGrid) != 0;
+            int playerSlot = fromBack ? total - 1 : Mathf.Clamp(level.gridSlot, 0, total - 1); // Reverse Grid: from the back
             var raceField = Object.Instantiate(f); // this race's copy: the asset stays as authored
             raceField.pushFromBehind = level.push;
             raceField.easeOutFront = level.ease;
@@ -59,6 +60,7 @@ namespace ShiftRush.Race
                 player.vehicle.Teleport(pp, pr, 0f);
             }
             if (f.carPrefab == null) return;
+            var pool = TierPool(player, evt, level);
 
             int slot = 0, n = 0;
             for (int i = 0; i < rivalCount; i++)
@@ -75,11 +77,14 @@ namespace ShiftRush.Race
                 Quaternion rot; float lateral;
                 var pos = Slot(line, f, slot, out rot, out lateral);
                 slot++;
-                var v = VehicleSpawn.Rival(f.carPrefab, pos, rot);
+                // RUSH puts every other rival in a car from the player's tier, OVERDRIVE all of them.
+                GameObject prefab = pool.Count > 0 && (level.matchPlayer >= 1f || i % 2 == 0) ? pool[i % pool.Count].prefab : f.carPrefab;
+                var v = VehicleSpawn.Rival(prefab, pos, rot);
+                if (v == null && prefab != f.carPrefab) { prefab = f.carPrefab; v = VehicleSpawn.Rival(prefab, pos, rot); }
                 if (v == null) continue;
                 var go = v.Transform.gameObject;
                 go.name = "Rival - " + rival.name;
-                Paint(go, f.paintToReplace, rival.livery);
+                if (prefab == f.carPrefab) Paint(go, f.paintToReplace, rival.livery);
                 var reset = go.GetComponent<VehicleReset>();
                 if (reset != null) reset.listenForInput = false;
                 if (level.carBoost != 1f) VehicleSpawn.Boost(go, level.carBoost);
@@ -140,6 +145,26 @@ namespace ShiftRush.Race
                 MatchPlayer(go, profile, player, level);
                 go.AddComponent<RivalDriver>().Init(race, racer, profile, raceField, lateral);
             }
+        }
+
+        /// <summary>
+        /// Quick races on RUSH and OVERDRIVE: the catalogue cars in the player's tier (Relay: the lineup's top tier),
+        /// shuffled, for rivals to drive. Street cars and CRUISE keep the rival field's own car. Story sets its own cast.
+        /// </summary>
+        static System.Collections.Generic.List<RaceCatalog.Car> TierPool(RaceManager.Racer player, RaceEventType evt, Difficulty.Tuning level)
+        {
+            var pool = new System.Collections.Generic.List<RaceCatalog.Car>();
+            var cat = RaceCatalog.Instance;
+            if (cat == null || level.matchPlayer <= 0f || StoryProgress.ActiveEpisode != null) return pool;
+            RaceCatalog.Car mine = player != null && player.vehicle != null ? cat.FindCar(player.vehicle.Transform.gameObject) : null;
+            mine ??= RaceSession.Car;
+            var tier = evt == RaceEventType.Relay ? RelayGarage.TopTier() : mine != null ? mine.tier : CarTier.Street;
+            if (tier == CarTier.Street) return pool;
+            foreach (var c in cat.cars) if (c.tier == tier && c.prefab != null) pool.Add(c);
+            for (int i = pool.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (pool[i], pool[j]) = (pool[j], pool[i]); }
+            // The player's own car last, so the field looks like a field and not a mirror.
+            if (mine != null && pool.Remove(mine)) pool.Add(mine);
+            return pool;
         }
 
         static RivalField.Rival Paced(RivalField.Rival r, float pace)

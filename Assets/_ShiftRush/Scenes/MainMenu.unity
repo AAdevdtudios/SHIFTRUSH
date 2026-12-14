@@ -29904,7 +29904,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 897772705}
   m_Follow: {fileID: 1441273918}
   m_Lens:
-    FieldOfView: 33
+    FieldOfView: 36
     OrthographicSize: 5
     NearClipPlane: 0.1
     FarClipPlane: 600

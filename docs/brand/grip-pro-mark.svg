@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 36 760 390">
+  <!-- Grip Pro mark: three chequers running into an angular G, skewed like it's moving.
+       Layers per shape: pink edge, cream rim, gradient core. Draw once in <defs>, reuse. -->
+  <defs>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fbf2a"/>
+      <stop offset=".55" stop-color="#dbfb56"/>
+      <stop offset="1" stop-color="#f4ffc4"/>
+    </linearGradient>
+    <g id="shapes">
+      <polygon points="0,60 80,60 80,140 0,140"/>
+      <polygon points="220,60 300,60 300,140 220,140"/>
+      <polygon points="110,170 190,170 190,250 110,250"/>
+      <path d="M660,60 H410 L340,130 V330 L410,400 H660 V210 H500 V280 H590 V330 H430 L410,310 V150 L430,130 H660 Z"/>
+    </g>
+  </defs>
+  <g transform="skewX(-22) translate(150 0)" stroke-linejoin="miter">
+    <use href="#shapes" fill="none" stroke="#ff2e88" stroke-width="24"/>
+    <use href="#shapes" fill="none" stroke="#f8f1e3" stroke-width="16"/>
+    <use href="#shapes" fill="url(#core)"/>
+  </g>
+</svg>

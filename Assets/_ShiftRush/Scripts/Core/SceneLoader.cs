@@ -55,7 +55,8 @@ namespace ShiftRush.Core
             var loader = Instance;
             if (loader == null) { SceneManager.LoadScene(scene); return; }
             loader.printView ??= UI.PrintLoadingView.Create(loader.transform);
-            loader.printView?.Open(heading, subheading, tipText, heroSprite);
+            var track = RaceCatalog.Instance?.tracks.Find(entry => entry.scene == scene);
+            loader.printView?.Open(heading, subheading, tipText, heroSprite, track);
             if (loader.hero != null) { loader.hero.sprite = heroSprite; loader.hero.enabled = heroSprite != null; }
             loader.StartCoroutine(loader.Run(scene, heading, subheading, tipText));
         }

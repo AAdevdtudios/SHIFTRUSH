@@ -15,6 +15,8 @@ namespace ShiftRush.Vehicles
         };
 
         /// <summary>Makes a car stronger (or weaker): engine torque, top speed and tyre grip, × the factor.</summary>
+        /// <summary>Strips body dents from a car (set by the vehicle backend).</summary>
+        public static System.Action<GameObject> NoDents = car => { };
         public static System.Action<GameObject, float> Boost = (car, factor) => { };
 
         /// <summary>A car's real performance from its physics: top speed (km/h), pull (engine torque per tonne)

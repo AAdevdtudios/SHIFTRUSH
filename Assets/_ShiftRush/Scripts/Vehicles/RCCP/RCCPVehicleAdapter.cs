@@ -149,6 +149,16 @@ namespace ShiftRush.Vehicles
             n.regenerateRate = on ? defaultRegenRate : 0f;
         }
 
+        /// <summary>
+        /// No body dents: RCC's damage module keeps a full copy of every deformable mesh per car (plus the solver),
+        /// which costs RAM for something the game doesn't use. Removed before its Start runs, so nothing is copied.
+        /// </summary>
+        public static void NoDents(GameObject car)
+        {
+            if (car == null) return;
+            foreach (var d in car.GetComponentsInChildren<RCCP_Damage>(true)) { d.enabled = false; Destroy(d); }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void RegisterSpawner()
         {
@@ -158,9 +168,11 @@ namespace ShiftRush.Vehicles
                 if (rc == null) return null;
                 // Not registered as the player: the camera, dashboard and keyboard stay on the player's car.
                 var car = RCCP.SpawnRCC(rc, pos, rot, false, true, true);
+                NoDents(car.gameObject);
                 RCCP.SetExternalControl(car, true);
                 return car.GetComponent<IVehicle>();
             };
+            VehicleSpawn.NoDents = NoDents;
             VehicleSpawn.Boost = (car, factor) =>
             {
                 var engine = car.GetComponentInChildren<RCCP_Engine>(true);
@@ -189,6 +201,7 @@ namespace ShiftRush.Vehicles
                 var rc = prefab != null ? prefab.GetComponent<RCCP_CarController>() : null;
                 if (rc == null) return null;
                 var car = RCCP.SpawnRCC(rc, pos, rot, true, true, true); // the camera and keyboard follow it
+                NoDents(car.gameObject);
                 return car.GetComponent<IVehicle>();
             };
         }

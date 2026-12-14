@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grip Pro: story mode look</title>
+<style>
+@font-face{font-family:Big;src:url(BigShouldersDisplay-Black.ttf)}
+@font-face{font-family:Mono;src:url(JetBrainsMono-Bold.ttf)}
+:root{--pink:#ff2e88;--cyan:#2fe6f0;--gold:#ffc42e;--paper:#faf7f0;--ink:#0a0810}
+*{box-sizing:border-box;margin:0}
+body{background:#120a18;color:var(--paper);font-family:Mono,monospace;padding:40px 0 80px}
+.wrap{width:1280px;margin:0 auto}
+h1{font-family:Big;font-size:72px;letter-spacing:1px;line-height:1}
+h1 b{color:var(--pink)}
+h2{font-family:Big;font-size:40px;margin:56px 0 6px}
+h2 span{color:var(--cyan)}
+p.lead{font-size:15px;line-height:1.6;max-width:900px;color:#d9d3e2;margin-top:12px}
+.note{font-size:13px;color:#b9b0c6;margin:6px 0 14px;max-width:1000px;line-height:1.5}
+
+/* the scene frame */
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;border:4px solid var(--ink);box-shadow:10px 10px 0 var(--pink);background:#000}
+.scene .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.15)}
+.scene .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,8,16,.0) 35%,rgba(10,8,16,.35) 100%)}
+.scene.night .bg{filter:brightness(.45) saturate(.8) hue-rotate(-20deg)}
+.scene.night .shade{background:radial-gradient(ellipse at 75% 60%,rgba(255,46,136,.25),rgba(10,8,16,.7) 70%)}
+
+/* logo badge like the reference, in our colours */
+.badge{position:absolute;left:300px;top:60px;transform:rotate(-6deg)}
+.badge .slab{background:var(--pink);padding:14px 30px 18px;clip-path:polygon(4% 0,100% 6%,94% 100%,0 88%);box-shadow:none}
+.badge .t1{font-family:Big;font-size:30px;color:var(--ink);letter-spacing:3px}
+.badge .t2{font-family:Big;font-size:64px;line-height:.9;color:var(--paper);-webkit-text-stroke:3px var(--ink);paint-order:stroke}
+.badge .live{display:inline-block;background:var(--cyan);color:var(--ink);font-size:13px;padding:3px 8px;margin-top:6px}
+
+/* character cutout */
+.char{position:absolute;bottom:0}
+.char svg{display:block}
+.tag{position:absolute;font-family:Big;font-size:34px;padding:2px 22px;color:var(--ink);transform:skew(-10deg)}
+.arttag{position:absolute;font-size:11px;background:rgba(10,8,16,.8);border:1px dashed var(--gold);color:var(--gold);padding:4px 8px}
+
+/* dialogue */
+.dlg{position:absolute;left:40px;bottom:40px;width:700px;background:var(--paper);color:var(--ink);padding:26px 30px 30px;box-shadow:10px 10px 0 var(--pink)}
+.dlg .who{display:inline-block;font-family:Big;font-size:26px;padding:2px 16px;margin-bottom:10px;transform:skew(-10deg)}
+.dlg .line{font-family:Big;font-size:40px;line-height:1.05;letter-spacing:.5px}
+.dlg .keys{position:absolute;right:16px;bottom:-30px;font-size:12px;color:var(--paper)}
+.radio .who{background:var(--pink);color:var(--paper)}
+.radio{border-left:10px solid var(--pink)}
+.glitch{animation:gl 2.4s infinite steps(1)}
+@keyframes gl{0%,92%{transform:none}93%{transform:translate(3px,-1px)}95%{transform:translate(-3px,1px)}97%{transform:none}}
+
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:12px}
+.cmp figure{background:#1d1226;padding:12px;border:2px solid #2c1c38}
+.cmp img,.cmp .mini{width:100%;display:block}
+.cmp figcaption{font-size:13px;margin-top:10px;line-height:1.5;color:#d9d3e2}
+.cmp figcaption b{font-family:Big;font-size:22px;color:var(--gold);display:block;letter-spacing:1px}
+.mini{aspect-ratio:16/9;overflow:hidden;position:relative}
+.mini .scene{transform:scale(.469);transform-origin:0 0;position:absolute;box-shadow:none}
+
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
+td,th{border:2px solid #2c1c38;padding:12px 14px;text-align:left;vertical-align:top;line-height:1.5}
+th{font-family:Big;font-size:22px;color:var(--cyan);letter-spacing:1px;background:#1d1226}
+td:first-child{font-family:Big;font-size:22px;color:var(--paper);width:180px}
+.pk{color:var(--pink)}
+ol{margin:12px 0 0 22px;line-height:1.9;font-size:15px;color:#d9d3e2}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>STORY MODE LOOK <b>// WHAT I UNDERSTOOD</b></h1>
+<p class="lead">Your reference: a real road from the game as the backdrop, a big painted character standing on the side, and a bold logo badge. For Grip Pro the story scenes would work the same way, on our own tracks, in our toon colours. The rivals and tuners are drawn in full. Slim, the Channel 13 radio host who is secretly the gang king, is only ever a black silhouette. The player is never shown.</p>
+
+<!-- SCENE 1 -->
+<h2>1 <span>// A rival talks before the race</span></h2>
+<p class="note">Daytime County Line straight from the game. Kaito stands big on the right, half body, like the guy in your reference. The CH13 badge takes the place of their logo. Text box bottom left, then the race starts from this exact spot.</p>
+<div class="scene" id="s1">
+  <img class="bg" src="bg_820.jpg" alt="">
+  <div class="shade"></div>
+  <div class="badge"><div class="slab"><div class="t1">CHANNEL 13 // STORY</div><div class="t2">NIGHT ONE</div><span class="live">● LIVE // COUNTY LINE</span></div></div>
+  <div class="char" style="right:40px">
+    <svg width="440" height="640" viewBox="0 0 440 640">
+      <defs><linearGradient id="hood" x1="0" x2="1"><stop offset="0" stop-color="#1fb7c4"/><stop offset="1" stop-color="#0d6f7a"/></linearGradient></defs>
+      <path d="M40 640 C40 470 90 390 220 380 C350 390 400 470 400 640Z" fill="url(#hood)" stroke="#0a0810" stroke-width="8"/>
+      <path d="M150 400 L220 470 L290 400" fill="none" stroke="#0a0810" stroke-width="7"/>
+      <rect x="185" y="300" width="70" height="95" fill="#c98b62" stroke="#0a0810" stroke-width="8"/>
+      <ellipse cx="220" cy="215" rx="98" ry="118" fill="#d99a6c" stroke="#0a0810" stroke-width="8"/>
+      <path d="M118 190 C110 90 200 60 250 80 C300 60 345 110 330 190 C310 140 280 125 250 135 C220 120 160 130 118 190Z" fill="#14101c" stroke="#0a0810" stroke-width="8"/>
+      <path d="M170 215 l35 -6 M240 209 l35 6" stroke="#0a0810" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="190" cy="232" r="7" fill="#0a0810"/><circle cx="255" cy="232" r="7" fill="#0a0810"/>
+      <path d="M195 290 Q230 300 255 280" fill="none" stroke="#0a0810" stroke-width="7" stroke-linecap="round"/>
+      <path d="M60 640 L60 560 M380 640 L380 560" stroke="#0a0810" stroke-width="6"/>
+    </svg>
+  </div>
+  <div class="tag" style="right:110px;bottom:28px;background:var(--cyan)">KAITO // RANK 3</div>
+  <div class="arttag" style="right:40px;top:20px">PLACEHOLDER: real toon art of Kaito goes here</div>
+  <div class="dlg"><div class="who" style="background:var(--cyan)">KAITO</div><div class="line">TWO ROOKIES IS ONE TOO MANY. TRY TO KEEP UP.</div><div class="keys">ENTER / A NEXT &nbsp;&nbsp; ESC / B SKIP</div></div>
+</div>
+
+<!-- SCENE 2 -->
+<h2>2 <span>// Slim on the radio</span></h2>
+<p class="note">Same idea, but darker. Slim is a pure black silhouette with a pink rim light and his radio headset, with one red light on the mic. No face, ever. His line comes in a pink "CH13 RADIO" box with a tiny glitch, so players learn: pink and black means Slim.</p>
+<div class="scene night" id="s2">
+  <img class="bg" src="bg_300.jpg" alt="">
+  <div class="shade"></div>
+  <div class="char" style="right:60px">
+    <svg width="470" height="660" viewBox="0 0 470 660">
+      <defs><filter id="rim"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ff2e88" flood-opacity="1"/></filter></defs>
+      <g filter="url(#rim)">
+        <path d="M20 660 C25 500 80 420 170 400 L150 360 L235 395 L320 360 L300 400 C390 420 445 500 450 660Z" fill="#050308"/>
+        <rect x="200" y="320" width="70" height="80" fill="#050308"/>
+        <ellipse cx="235" cy="230" rx="92" ry="112" fill="#050308"/>
+        <path d="M140 200 C140 100 210 80 250 85 C320 85 345 150 330 210 C320 150 290 120 240 122 C190 120 155 150 140 200Z" fill="#050308"/>
+        <path d="M130 235 C125 130 345 130 340 235" fill="none" stroke="#050308" stroke-width="22"/>
+        <rect x="112" y="215" width="40" height="70" rx="16" fill="#050308"/>
+        <rect x="318" y="215" width="40" height="70" rx="16" fill="#050308"/>
+        <path d="M330 280 Q330 330 280 335" fill="none" stroke="#050308" stroke-width="9"/>
+      </g>
+      <circle cx="276" cy="335" r="9" fill="#ff2a3a"><animate attributeName="opacity" values="1;.3;1" dur="1.4s" repeatCount="indefinite"/></circle>
+    </svg>
+  </div>
+  <div class="tag" style="right:150px;bottom:28px;background:var(--pink);color:var(--paper)">SLIM // CH13 RADIO</div>
+  <div class="dlg radio"><div class="who glitch">SLIM // CH13 RADIO</div><div class="line">NOBODY EXPECTS ANYTHING. FINISH THE LAP AND THEY'LL REMEMBER THE NAME.</div><div class="keys">ENTER / A NEXT &nbsp;&nbsp; ESC / B SKIP</div></div>
+</div>
+
+<!-- SCENE 3 -->
+<h2>3 <span>// Both on screen</span></h2>
+<p class="note">For bigger story moments, a tuner on the left and Slim's silhouette on the right, over the track. Same frame, so it never feels like a separate cutscene.</p>
+<div class="scene" id="s3">
+  <img class="bg" src="bg_200.jpg" alt="">
+  <div class="shade" style="background:linear-gradient(90deg,rgba(10,8,16,.35),rgba(10,8,16,0) 40%,rgba(10,8,16,.55))"></div>
+  <div class="char" style="left:20px">
+    <svg width="380" height="580" viewBox="0 0 440 640">
+      <path d="M40 640 C40 470 90 390 220 380 C350 390 400 470 400 640Z" fill="#ffc42e" stroke="#0a0810" stroke-width="8"/>
+      <rect x="185" y="300" width="70" height="95" fill="#8a5a3c" stroke="#0a0810" stroke-width="8"/>
+      <ellipse cx="220" cy="215" rx="98" ry="118" fill="#9a6644" stroke="#0a0810" stroke-width="8"/>
+      <path d="M122 175 C130 95 310 95 318 175 L318 150 C300 70 140 70 122 150Z" fill="#14101c" stroke="#0a0810" stroke-width="8"/>
+      <path d="M115 165 L330 165 L360 185 L115 185Z" fill="#ff2e88" stroke="#0a0810" stroke-width="7"/>
+      <circle cx="185" cy="230" r="7" fill="#0a0810"/><circle cx="255" cy="230" r="7" fill="#0a0810"/>
+      <path d="M190 285 Q225 305 260 285" fill="none" stroke="#0a0810" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="tag" style="left:70px;bottom:28px;background:var(--gold)">DEE // TUNER</div>
+  <div class="arttag" style="left:20px;top:20px">PLACEHOLDER: real toon art of Dee goes here</div>
+  <div class="char" style="right:30px;opacity:.95">
+    <svg width="400" height="560" viewBox="0 0 470 660">
+      <g filter="url(#rim)">
+        <path d="M20 660 C25 500 80 420 170 400 L150 360 L235 395 L320 360 L300 400 C390 420 445 500 450 660Z" fill="#050308"/>
+        <rect x="200" y="320" width="70" height="80" fill="#050308"/>
+        <ellipse cx="235" cy="230" rx="92" ry="112" fill="#050308"/>
+        <path d="M130 235 C125 130 345 130 340 235" fill="none" stroke="#050308" stroke-width="22"/>
+        <rect x="112" y="215" width="40" height="70" rx="16" fill="#050308"/>
+        <rect x="318" y="215" width="40" height="70" rx="16" fill="#050308"/>
+        <path d="M330 280 Q330 330 280 335" fill="none" stroke="#050308" stroke-width="9"/>
+      </g>
+      <circle cx="276" cy="335" r="9" fill="#ff2a3a"/>
+    </svg>
+  </div>
+  <div class="dlg" style="left:290px;width:700px"><div class="who" style="background:var(--gold)">DEE</div><div class="line">YOU'RE NOT TOP TEN. NOT EVEN CLOSE. BUT I KNOW WHAT YOU CAN DO.</div><div class="keys">ENTER / A NEXT &nbsp;&nbsp; ESC / B SKIP</div></div>
+</div>
+
+<!-- COMPARE -->
+<h2>NOW <span>// vs THIS IDEA</span></h2>
+<div class="cmp">
+  <figure><img src="now.png" alt="current pre-race call screen"><figcaption><b>NOW</b>Small portrait boxes over a dark blurred screen. Clean, but it feels like a menu, and you can't see the world.</figcaption></figure>
+  <figure><div class="mini" id="mini"></div><figcaption><b>THIS IDEA</b>The real track fills the screen. Big characters, the badge on top, the text box below. It feels like a story happening on our roads.</figcaption></figure>
+</div>
+
+<h2>WHO IS SHOWN <span>// AND HOW</span></h2>
+<table>
+<tr><th>Who</th><th>How they appear</th><th>Why</th></tr>
+<tr><td>Rivals<br>Hex, Vex, Kaito</td><td>Full toon half-body, faces, attitude, their colour on the name tag</td><td>Players learn their faces and want to beat them</td></tr>
+<tr><td>Tuners<br>Dee, Kojo, Rook</td><td>Full toon half-body, friendlier poses</td><td>They are your crew</td></tr>
+<tr><td class="pk">Slim</td><td><span class="pk">Black silhouette only</span>, pink rim light, radio headset, one red mic light, glitchy pink radio box</td><td>Players hear him every race but never see him. Saves a big reveal for later</td></tr>
+<tr><td>You</td><td>Never on screen</td><td>The player is the one being talked to</td></tr>
+<tr><td>Backdrop</td><td>A real frame of the track you are about to race, HUD off</td><td>The scene flows straight into the race</td></tr>
+</table>
+
+<h2>HOW A STORY RACE WOULD FLOW</h2>
+<ol>
+<li>Track backdrop fades in, CH13 badge slams on.</li>
+<li>Rival or tuner slides in from the side and talks (1 to 3 lines).</li>
+<li>Slim's silhouette cuts in on the radio with the last word.</li>
+<li>Characters slide out, camera drops behind your car, 3, 2, 1, race.</li>
+</ol>
+<p class="note" style="margin-top:20px">The figures on this page are rough placeholders for layout only. The real characters would be proper toon art, made once per character so they always look the same.</p>
+
+</div>
+<script>
+// copy scene 1 into the small compare box
+const m=document.getElementById('mini');m.appendChild(document.getElementById('s1').cloneNode(true));
+</script>
+</body>
+</html>

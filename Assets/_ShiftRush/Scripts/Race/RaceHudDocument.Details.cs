@@ -25,20 +25,29 @@ namespace ShiftRush.Race
         TimeTrial trial;
         int settledPlace, pendingPlace, lastLap, statusNotice;
         float pendingSince, statusUntil, goalUntil, statusOpacity;
-        string outcomeTitle, outcomeDetail;
-        int eventBonus;
+        string outcomeTitle, outcomeDetail, modTitle, modDetail;
+        int eventBonus, modBonus;
 
         bool HoldFinishPosition => eventRace && finishStatusShown && GameSettings.RaceHudVisible
             && (Time.unscaledTime < statusUntil || statusOpacity > 0f);
 
         internal static bool HasEventCard => Active && current.eventRace;
 
-        internal static void EventResult(string title, string detail, int bonus = 0)
+        /// <summary>The event's result for the report. Modifiers add their line and bonus on top of the core event's.</summary>
+        internal static void EventResult(string title, string detail, int bonus = 0, bool modifier = false)
         {
             if (!HasEventCard) return;
-            current.outcomeTitle = title;
-            current.outcomeDetail = detail;
-            current.eventBonus = bonus;
+            if (!modifier)
+            {
+                current.outcomeTitle = title;
+                current.outcomeDetail = detail;
+                current.eventBonus = bonus;
+                return;
+            }
+            current.modTitle ??= title;
+            if (!string.IsNullOrEmpty(detail))
+                current.modDetail = string.IsNullOrEmpty(current.modDetail) ? detail : current.modDetail + "  ·  " + detail;
+            current.modBonus += bonus;
         }
 
         void DrawRaceStatus(RaceManager.Racer player)
@@ -62,7 +71,7 @@ namespace ShiftRush.Race
                 settledPlace = place;
                 lastLap = player.lap;
                 finalStretchShown = !sprint && race.TotalLaps == 1;
-                activeEvent = FindFirstObjectByType<RaceEventBase>();
+                activeEvent = GameObject.Find("Race Event")?.GetComponent<RaceEventBase>() ?? FindFirstObjectByType<RaceEventBase>();
                 trial = eventType == RaceEventType.TimeTrial ? FindFirstObjectByType<TimeTrial>() : null;
                 RevealRaceStatus(now, true);
             }
@@ -99,7 +108,8 @@ namespace ShiftRush.Race
             if (statusOpacity <= 0f) return;
             var copy = RaceEventPresentation.For(eventType);
             Text("race-format", sprint ? " / SPRINT" : " / CIRCUIT");
-            Text("race-title", eventType == RaceEventType.TimeTrial ? "TIME TRIAL" : QuickRaceRules.EventLabel(eventType).ToUpperInvariant());
+            Text("race-title", eventType == RaceEventType.TimeTrial ? "TIME TRIAL"
+                : QuickRaceRules.TitleWithModifiers(QuickRaceRules.EventLabel(eventType).ToUpperInvariant(), QuickRaceRules.ModifiersNow));
             Text("road-label", copy.metric.ToUpperInvariant());
             Text("progress-label", sprint ? "TO FINISH" : "LAP");
             Text("race-progress", sprint ? (remaining / 1000f).ToString("0.0") + " KM"
@@ -321,6 +331,18 @@ namespace ShiftRush.Race
             var player = race.Player;
             if (player == null) return;
             resultsDrawn = true;
+            var model = player.vehicle?.Transform;
+            var car = model != null ? RaceCatalog.Instance?.FindCar(model.gameObject) ?? RaceSession.Car : RaceSession.Car;
+            if (car?.thumbnail != null) views["report-car"].style.backgroundImage = new StyleBackground(car.thumbnail);
+            int place = race.PositionOf(player);
+            Text("report-rank", place.ToString("00"));
+            Text("report-field", "/ " + race.Racers.Count.ToString("00"));
+            Text("report-stat-track", venue);
+            Text("report-time", RaceManager.FormatTime(player.finishTime));
+            Text("report-stat-best", race.BestLap > 0f ? RaceManager.FormatTime(race.BestLap) : "--");
+            if (stream != null) Text("report-peak-live", "CH 13 / PEAK " + (stream.PeakViewers / 1000f).ToString("0.0") + "K WATCHING");
+            views["report-rank"].EnableInClassList("sf-off-podium", place > 3 || player.eliminated);
+            PlayResultsIntro();
             if (eventRace)
             {
                 DrawEventReport(player);
@@ -330,16 +352,16 @@ namespace ShiftRush.Race
             bool story = !string.IsNullOrEmpty(StoryProgress.Active);
             again.text = story ? "RESTART" : "RACE AGAIN";
             leave.text = story ? "RETURN TO STORY" : "MAIN MENU";
-            Text("report-rank", race.PositionOf(player).ToString("00") + " / " + race.Racers.Count.ToString("00"));
+            Text("report-kicker", "CH 13 / STORY / " + Difficulty.Label.ToUpperInvariant());
+            Text("report-title", place == 1 ? "RACE WON" : place <= 3 ? "PODIUM" : "RACE COMPLETE");
             Text("report-venue", venue + " / " + Difficulty.Label);
-            Text("report-time", "TOTAL " + RaceManager.FormatTime(player.finishTime) + "    BEST " + RaceManager.FormatTime(race.BestLap));
             var laps = new List<string>();
             for (int i = 0; i < player.lapTimes.Count; i++) laps.Add("LAP " + (i + 1) + "    " + RaceManager.FormatTime(player.lapTimes[i]));
             Text("report-laps", string.Join("\n", laps));
             if (stream != null)
             {
                 Text("report-peak", "PEAK " + (stream.PeakViewers / 1000f).ToString("0.0") + "K WATCHING");
-                Text("report-total", "+" + stream.RunHype.ToString("N0") + " HYPE");
+                Text("report-total", "+" + stream.RunHype.ToString("N0"));
                 Text("report-balance", "BALANCE " + PlayerProfile.Hype.ToString("N0") + " HYPE");
                 foreach (var payout in stream.Payout)
                     ResultLine(views["report-payout"], payout.label, "+" + payout.amount.ToString("N0"));
@@ -362,23 +384,29 @@ namespace ShiftRush.Race
             var route = QuickRaceRules.Route(race.gameObject.scene.name);
             int place = race.PositionOf(player);
             views["race-report-card"].AddToClassList("event-report");
-            Text("report-kicker", "CH 13 / " + QuickRaceRules.EventLabel(eventType).ToUpperInvariant());
-            Text("report-title", outcomeTitle ?? (place == 1 ? "RACE WON" : "RACE COMPLETE"));
+            Text("report-kicker", "CH 13 / " + QuickRaceRules.TitleWithModifiers(QuickRaceRules.EventLabel(eventType).ToUpperInvariant(), QuickRaceRules.ModifiersNow));
+            Text("report-title", outcomeTitle ?? (place == 1 ? "RACE WON" : modTitle ?? "RACE COMPLETE"));
             Text("report-venue", copy.goal);
             Text("report-table-label", "OFFICIAL RUN DETAILS");
-            Show("report-rank", false);
-            Show("report-time", false);
+            // Score events (Time Trial, Smoke Show) have no finishing order: the title carries the screen instead.
+            bool ranked = eventType != RaceEventType.TimeTrial && eventType != RaceEventType.SmokeShow;
+            Show("res-place", ranked);
+            if (ranked && player.eliminated) Text("report-rank", "OUT");
+            Show("report-field", ranked && !player.eliminated);
             Show("report-laps", false);
             Show("report-peak", false);
             Show("report-payout-heading", false);
             Show("report-payout", false);
             Show("report-balance", false);
-            Show("report-total", stream != null && stream.RunHype > 0);
-            if (stream != null) Text("report-total", "+" + stream.RunHype.ToString("N0") + " RACE HYPE");
-            Show("report-event-detail", !string.IsNullOrEmpty(outcomeDetail));
-            Text("report-event-detail", outcomeDetail);
-            Show("report-event-bonus", eventBonus > 0);
-            Text("report-event-bonus", "+" + eventBonus.ToString("N0") + " EVENT HYPE");
+            if (stream != null) Text("report-total", "+" + stream.RunHype.ToString("N0"));
+            // Modifier lines and bonuses join the core event's.
+            string detailLine = string.IsNullOrEmpty(modDetail) ? outcomeDetail
+                : string.IsNullOrEmpty(outcomeDetail) ? modDetail : outcomeDetail + "  ·  " + modDetail;
+            int bonusTotal = eventBonus + modBonus;
+            Show("report-event-detail", !string.IsNullOrEmpty(detailLine));
+            Text("report-event-detail", detailLine);
+            Show("report-event-bonus", bonusTotal > 0);
+            Text("report-event-bonus", "+" + bonusTotal.ToString("N0") + " EVENT BONUS");
 
             var rows = views["report-standings"];
             ResultLine(rows, "TRACK", venue);
@@ -397,6 +425,35 @@ namespace ShiftRush.Race
             else RaceHUD.LeaveRace();
         }
 
+        /// <summary>
+        /// The results sting: wash, stripes sweep in, the position stamps down, title slides, tiles and buttons rise in turn.
+        /// Each part starts in its "sf-in" pose (StreetFrequencyRace.uss) and the USS transitions carry it home.
+        /// </summary>
+        void PlayResultsIntro()
+        {
+            (string view, int delay)[] beats =
+            {
+                ("res-stripe", 0), ("res-stripe-pink", 70), ("report-car", 120), ("res-place", 260), ("report-title", 380),
+                ("report-kicker", 440), ("report-venue", 500), ("res-stats", 600), ("res-dock", 600), ("res-bug", 700)
+            };
+            bool calm = GameSettings.ReducedMotion;
+            foreach (var (view, delay) in beats)
+            {
+                var element = views[view];
+                if (calm) { element.RemoveFromClassList("sf-in"); continue; }
+                element.AddToClassList("sf-in");
+                element.schedule.Execute(() => element.RemoveFromClassList("sf-in")).ExecuteLater(60 + delay);
+            }
+            var tiles = views["res-stats"].Children();
+            int i = 0;
+            foreach (var tile in tiles)
+            {
+                if (calm) break;
+                tile.AddToClassList("sf-in");
+                tile.schedule.Execute(() => tile.RemoveFromClassList("sf-in")).ExecuteLater(680 + 90 * i++);
+            }
+        }
+
         static void ResultLine(VisualElement parent, string title, string value)
         {
             var row = Element(parent, "line spread report-line");
@@ -406,10 +463,22 @@ namespace ShiftRush.Race
 
         void SelectResult(int index)
         {
-            resultChoice = index;
-            again.EnableInClassList("selected", index == 0);
-            leave.EnableInClassList("selected", index == 1);
-            (index == 0 ? again : leave).Focus();
+            resultChoice = (index + 3) % 3;
+            var details = (Button)views["details-toggle"];
+            again.EnableInClassList("selected", resultChoice == 0);
+            leave.EnableInClassList("selected", resultChoice == 1);
+            details.EnableInClassList("selected", resultChoice == 2);
+            (resultChoice == 0 ? again : resultChoice == 1 ? leave : details).Focus();
+        }
+
+        void ToggleReportDetails()
+        {
+            var scroll = (ScrollView)views["report-detail-scroll"];
+            bool opening = scroll.resolvedStyle.display == DisplayStyle.None;
+            Show("report-detail-scroll", opening);
+            if (opening) scroll.scrollOffset = Vector2.zero;
+            ((Button)views["details-toggle"]).text = opening ? "CLOSE DETAILS / Y" : "DETAILS / Y";
+            MenuSounds.Tick();
         }
 
         void HandleResultsInput()
@@ -417,16 +486,46 @@ namespace ShiftRush.Race
             if (!resultsDrawn) return;
             var keyboard = Keyboard.current;
             var pad = Gamepad.current;
-            if (MenuInput.Left || MenuInput.Right || MenuInput.Up || MenuInput.Down || keyboard?.tabKey.wasPressedThisFrame == true)
+            if (pad?.buttonNorth.wasPressedThisFrame == true || keyboard?.yKey.wasPressedThisFrame == true)
             {
-                SelectResult(1 - resultChoice);
+                ToggleReportDetails();
+                return;
+            }
+            // Details open: Up / Down (arrows, W S, D-pad or either stick) scroll the drawer.
+            bool drawerOpen = views["report-detail-scroll"] is ScrollView details && details.resolvedStyle.display != DisplayStyle.None;
+            if (drawerOpen)
+            {
+                var drawer = (ScrollView)views["report-detail-scroll"];
+                float vertical = 0f;
+                if (keyboard != null)
+                {
+                    if (keyboard.upArrowKey.isPressed || keyboard.wKey.isPressed) vertical += 1f;
+                    if (keyboard.downArrowKey.isPressed || keyboard.sKey.isPressed) vertical -= 1f;
+                }
+                if (pad != null)
+                {
+                    vertical += pad.dpad.y.ReadValue();
+                    float stick = Mathf.Abs(pad.rightStick.y.ReadValue()) > Mathf.Abs(pad.leftStick.y.ReadValue()) ? pad.rightStick.y.ReadValue() : pad.leftStick.y.ReadValue();
+                    if (Mathf.Abs(stick) > .2f) vertical += stick;
+                }
+                vertical = Mathf.Clamp(vertical, -1f, 1f);
+                if (Mathf.Abs(vertical) > .01f)
+                    drawer.scrollOffset = new Vector2(0f, Mathf.Clamp(drawer.scrollOffset.y - vertical * 520f * Time.unscaledDeltaTime, 0f,
+                        Mathf.Max(0f, drawer.contentContainer.layout.height - drawer.contentViewport.layout.height)));
+            }
+            int step = MenuInput.Left ? -1 : MenuInput.Right || keyboard?.tabKey.wasPressedThisFrame == true ? 1 :
+                drawerOpen ? 0 : MenuInput.Up ? -1 : MenuInput.Down ? 1 : 0;
+            if (step != 0)
+            {
+                SelectResult(resultChoice + step);
                 MenuSounds.Tick();
                 return;
             }
             if (MenuInput.Submit)
             {
                 if (resultChoice == 0) RaceHUD.RaceAgain();
-                else LeaveReport();
+                else if (resultChoice == 1) LeaveReport();
+                else ToggleReportDetails();
             }
             else if (keyboard?.mKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true)
                 LeaveReport();

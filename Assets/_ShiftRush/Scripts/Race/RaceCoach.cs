@@ -245,7 +245,7 @@ namespace ShiftRush.Race
         void Think()
         {
             var p = race.Player;
-            if (dash == null) dash = p.vehicle as IVehicleDash;
+            dash = p.vehicle as IVehicleDash; // the car can change mid-race (Relay)
             var shift = ShiftDirector.Instance;
             var shiftState = shift != null ? shift.CurrentState : ShiftDirector.State.Idle;
             float speed = Mathf.Abs(p.vehicle.SpeedKmh);

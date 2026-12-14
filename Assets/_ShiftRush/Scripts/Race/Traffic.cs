@@ -242,7 +242,7 @@ namespace ShiftRush.Race
         void AddPlayerNitro(float share)
         {
             if (share <= 0f || race == null || race.Player == null) return;
-            if (playerTank == null) playerTank = race.Player.vehicle as INitroTank;
+            playerTank = race.Player.vehicle as INitroTank; // the car can change mid-race (Relay)
             if (playerTank == null || playerTank.Nitro01 < 0f) return;
             playerTank.AddNitro(share * Difficulty.Current.bonusNitro);
         }

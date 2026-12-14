@@ -1,0 +1,35 @@
+/*
+  GRIP PRO THEME / Street Frequency
+  Change a colour or font here and every menu and race HUD screen picks it up.
+  The race HUD code reads --sf-lime, --sf-pink and --sf-amber too (live bars, pips, dare state).
+  Fonts sit in Assets/_ShiftRush/Art/Fonts. Swap the file name to change a font everywhere.
+*/
+:root, .race-hud, .desk {
+    /* Main colours */
+    --sf-lime: #dbfb56;        /* the highlight: selected items, hype, rules, buttons */
+    --sf-cream: #f8f1e3;       /* main text */
+    --sf-ink: #111015;         /* text on lime and cream */
+    --sf-pink: #ff2e88;        /* fan dares, rivals, hits */
+    --sf-pink-soft: #ff8eaf;   /* pink text on dark */
+    --sf-amber: #ffc474;       /* danger and warnings (Shunt) */
+    --sf-good: #9cf1bb;        /* clean dodge, good news */
+    --sf-alarm: #ff283c;       /* red screen edge */
+    --sf-muted: #c9c6bd;       /* small labels */
+
+    /* Panels */
+    --sf-panel: #151619;       /* stat tiles, cards */
+    --sf-panel-2: #1d1c22;     /* buttons */
+    --sf-night: #0d0e12;       /* page behind photos */
+    --sf-tile: rgba(17,18,22,.88);         /* event tiles and list rows */
+    --sf-tile-edge: rgba(248,241,227,.14); /* tile outline */
+    --sf-tile-hover: rgba(248,241,227,.55);/* tile outline under the mouse */
+    --sf-rule: rgba(248,241,227,.28);      /* thin line under the header */
+    --sf-paper: #eae6dc;                   /* event detail card */
+    --sf-paper-ink: #202029;               /* text on the detail card */
+    --sf-paper-line: #c9c2b0;              /* lines on the detail card */
+
+    /* Fonts */
+    --sf-font-display: url("../../Art/Fonts/BigShouldersDisplay-Black.ttf");  /* big italic titles, numbers */
+    --sf-font-mono: url("../../Art/Fonts/JetBrainsMono-Bold.ttf");            /* stamps, labels, timers */
+    --sf-font-body: url("../../Art/Fonts/BarlowCondensed-Bold.ttf");          /* sentences, buttons */
+}

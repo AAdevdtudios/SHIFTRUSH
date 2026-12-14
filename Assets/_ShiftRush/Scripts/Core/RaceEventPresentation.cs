@@ -28,6 +28,7 @@ namespace ShiftRush.Core
             RaceEventType.HeatRun => new("Police pursuit", "Reach the finish without getting busted.", "Bust meter", "Escape bonus scales with finish position"),
             RaceEventType.ShadowDuel => new("Head to head", "Lead by 60 m for 15 seconds to win early.", "Lead held", "Early win or finish-line result"),
             RaceEventType.PowerCut => new("Night race", "Finish as the city goes dark.", "Blackouts", "Standard race payout"),
+            RaceEventType.Relay => new("Car swap", "Run three of your cars, one lap each.", "Car on track", "Standard race payout"),
             RaceEventType.ReverseGrid => new("Chase the pack", "Climb from the back of the grid.", "Places gained", "60 Hype per place plus a podium bonus"),
             _ => new("Circuit or sprint", "Be first across the finish.", "Road position", "Standard race payout")
         };

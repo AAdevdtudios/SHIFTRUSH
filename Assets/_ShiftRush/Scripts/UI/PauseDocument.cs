@@ -137,6 +137,8 @@ namespace ShiftRush.UI
             settings.style.display = isOptions ? DisplayStyle.Flex : DisplayStyle.None;
             confirm.style.display = !isActions && !isOptions ? DisplayStyle.Flex : DisplayStyle.None;
             active = isActions ? actions : isOptions ? settings : confirm;
+            root.EnableInClassList("options-open", isOptions);
+            root.EnableInClassList("confirm-open", !isActions && !isOptions);
 
             if (isOptions)
             {

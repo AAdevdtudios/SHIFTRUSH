@@ -12,7 +12,8 @@ namespace ShiftRush.Race
         protected override void Begin()
         {
             ImpactWatch.On(Car(Player)).Hit += OnHit;
-            Stamp("COURIER", "FRAGILE CARGO. EVERY HIT COSTS YOU.", 3.5f);
+            race.PlayerVehicleChanged += (was, now) => ImpactWatch.On(now.Transform.gameObject).Hit += OnHit; // Relay hand-over
+            Intro("COURIER", "FRAGILE CARGO. EVERY HIT COSTS YOU.");
         }
 
         void OnHit(float dv)
