@@ -20,13 +20,13 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_ShiftRush/Scenes/StoryIntroDemo.unity
     guid: 8ed7c8dac54ed4c7bba65b928037d906
-  - enabled: 0
+  - enabled: 1
     path: Assets/_ShiftRush/Scenes/Track_MeridianSix.unity
     guid: aa72ecaf1a6724f48981cbec57fb0298
-  - enabled: 0
+  - enabled: 1
     path: Assets/_ShiftRush/Scenes/Track_HarbourToHeights.unity
     guid: a10d61bc0f17444b99a558ffe09258aa
-  - enabled: 0
+  - enabled: 1
     path: Assets/_ShiftRush/Scenes/Track_DryCreek.unity
     guid: d42c82ac5c3e849cb94cc4e0c4dfe69d
   m_configObjects:

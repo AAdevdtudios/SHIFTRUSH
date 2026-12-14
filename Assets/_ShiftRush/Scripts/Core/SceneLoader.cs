@@ -85,6 +85,14 @@ namespace ShiftRush.Core
             float shown = 0f;
 
             var op = SceneManager.LoadSceneAsync(scene);
+            if (op == null && scene != "MainMenu")
+            {
+                // The scene isn't in this build (left out of the build list). Back to the menu instead of hanging here.
+                Debug.LogError("[SceneLoader] '" + scene + "' isn't in this build. Returning to the menu.");
+                subtitle.text = "Track not in this build";
+                op = SceneManager.LoadSceneAsync("MainMenu");
+            }
+            if (op == null) { IsLoading = false; yield break; }
             op.allowSceneActivation = false;
             float shownProgress = 0f;
             while (op.progress < 0.9f || shown < minimumShow)
